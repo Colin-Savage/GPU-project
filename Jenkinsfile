@@ -12,13 +12,13 @@ pipeline {
         stage('Build Image') {
             steps {
                 sh 'mvn -B clean package'
-                docker build . -t my-image
+                sh 'docker build . -t my-image'
             }
         }
         stage('Smoke Test') {
             steps {
                 sh 'mvn -B test'
-                sh docker run --rm my-image
+                sh 'docker run --rm my-image'
             }
             post {
                 always {
