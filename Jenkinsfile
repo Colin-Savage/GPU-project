@@ -19,6 +19,9 @@ pipeline {
             steps {
                 sh 'mvn -B test'
                 sh docker run --rm my-image
+
+                docker run --rm my-image
+
             }
             post {
                 always {
