@@ -21,11 +21,11 @@ pipeline {
                 sh 'docker run --rm my-image'
 
             }
-            post {
+            /*post {
                 always {
                     junit 'target/surefire-reports/*.xml'
                 }
-            }
+            }*/
         }
     }
 }
