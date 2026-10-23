@@ -1,0 +1,88 @@
+DATABASE SETUP — PostgreSQL / pgAdmin
+======================================
+
+This folder contains schema.sql, a PostgreSQL schema for the trading platform.
+Run it against a NEW, empty database. It is not a repeatable migration: running
+it again after the tables/functions already exist will produce “already exists”
+errors. For later changes, create a new versioned migration rather than editing
+and replaying this schema in a database that contains data.
+
+You need PostgreSQL installed and a database login that owns the target database
+(or has permission to create schemas, tables, functions, triggers and policies).
+Back up any database containing data before applying schema changes.
+
+OPTION A — pgAdmin graphical interface
+--------------------------------------
+1. Open pgAdmin and connect to your PostgreSQL server.
+2. Create a database for this project:
+   - In the Browser tree, right-click Databases > Create > Database…
+   - Enter a name such as trading_platform, select the owner, and click Save.
+   - If you already have an empty project database, use that instead.
+3. Select the new database in the Browser tree, then open Tools > Query Tool.
+   Make sure the Query Tool is connected to the intended database (the database
+   name is shown in the Query Tool connection/tab area).
+4. In Query Tool, use File > Open (or the open-file toolbar button) and open:
+   src/main/resources/db/schema.sql
+   You can also paste the contents of schema.sql into the Query Tool editor.
+5. Click Execute/Refresh (the lightning bolt) or press F5 to run the script.
+6. Check the Messages panel for errors and the Data Output/Messages for success.
+   Refresh the database tree. The tables and functions should appear under the
+   trading schema (Schemas > trading > Tables / Functions).
+
+OPTION B — psql command line
+----------------------------
+Open PowerShell or Command Prompt. Connect to PostgreSQL, replacing the sample
+values with your own. Do not include angle brackets in the actual command:
+
+  psql -h localhost -p 5432 -U your_username -d trading_platform
+
+psql will prompt for the database user's password. At the psql prompt, run the
+schema file (use forward slashes in the Windows path):
+
+  \i 'C:/Users/Administrator/GPU-Project/GPU-project/src/main/resources/db/schema.sql'
+
+Alternatively, run it directly from PowerShell (it will prompt for a password):
+
+  psql -h localhost -p 5432 -U your_username -d trading_platform -f 'C:/Users/Administrator/GPU-Project/GPU-project/src/main/resources/db/schema.sql'
+
+If your repository is in a different location, update the file path. If psql is
+not recognized, add PostgreSQL's bin directory to PATH or run psql.exe using its
+full path. To exit an interactive psql session, type:
+
+  \q
+
+VERIFY THE RESULT
+-----------------
+In pgAdmin, expand the trading schema and check that it contains clients,
+client_sessions, instruments, market_quotes, cash_accounts, positions, orders,
+order_status_events, pricing_decisions, trades, cash_ledger and position_ledger.
+
+Or in psql, run:
+
+  \dt trading.*
+  \df trading.*
+
+IMPORTANT APPLICATION NOTES
+---------------------------
+- This schema targets PostgreSQL. Do not run it in a MySQL or SQL Server Query
+  Tool; PostgreSQL-specific features such as UUIDs, PL/pgSQL and row-level
+  security are used.
+- This creates the database structure, not a complete running application. You
+  still need to configure the application to connect to the same database and
+  implement authentication, market-data ingestion and API/UI behavior.
+- For client-owned database operations, the backend must set the authenticated
+  client context inside each transaction, for example:
+
+    SET LOCAL app.client_id = 'authenticated-client-uuid';
+
+  The value must come from the verified server-side session, never directly from
+  a client-supplied ID. Configure a non-owner application database role and
+  carefully grant it only the required access. Do not connect a public client
+  directly to PostgreSQL or give it database credentials.
+- submit_market_order(...) and execute_market_order(...) are separate stages.
+  The application should commit order submission/acceptance before attempting
+  execution in a separate transaction. The schema does not configure event
+  streaming for live UI updates or a separate analytics warehouse.
+- This starter schema is not a substitute for a production security, financial,
+  regulatory, backup, recovery or deployment review. Test it in a disposable
+  development database first.

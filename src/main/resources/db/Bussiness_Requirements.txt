@@ -1,0 +1,34 @@
+8.1 Identity and Access
+BR-01 A prospective client must be able to register for the platform and sign in securely on return visits.
+BR-02 A client may only view and act on their own positions, cash and order history — never another client’s.
+BR-03 A client’s signed-in session should be time-limited and revocable, so a compromised credential has bounded exposure.
+8.2 Order Placement and Execution
+BR-04 A client must be able to submit an order to buy or sell a supported instrument.
+BR-05 Every order must be checked against the firm’s trading rules (for example, sufficient cash or holding, instrument currently tradable) before it is accepted.
+BR-06 An accepted order must be recorded as a firm commitment before it is executed. Execution happens afterwards and separately, and can fail or be delayed — the record of intent must not depend on execution succeeding.
+BR-07 A client must be able to see an order’s status change — submitted, accepted, filled or rejected — without manually refreshing the page.
+BR-08 An order must be priced against a current market quote at the point of execution, and filled or rejected on that basis.
+BR-09 When an order is filled, the client’s holdings, their cash balance and the permanent trade record must all update together. None of the three may update without the others, even if the platform fails partway through.
+8.3 Positions, Cash and Statements
+BR-10 A client must be able to see their current holdings and cash balance, correct as of their last executed trade.
+BR-11 A client must be able to see a chronological history of their own orders and fills.
+8.4 Market Data and Pricing
+BR-12 The platform must price orders using current market quotes across the instrument classes the firm supports at launch: equities (UK/US and Indian markets), foreign exchange, and crypto assets.
+BR-13 A client should be able to see an indicative price before submitting an order, not only after it is filled.
+8.5 Record-Keeping and Audit
+BR-14 Every accepted order, pricing decision and resulting change to cash or holdings must be permanently recorded and attributable to a specific client and time. This record is the firm’s legal position and must survive any system restart or failed deployment.
+BR-15 For any trade, it must be possible to reconstruct its full lifecycle — when it was placed, how it was priced, what it settled as — for audit or client dispute purposes, without relying on anyone’s memory of what happened.
+8.6 Reporting and Insight
+BR-16 (this will be taken care of at a later date, not needed for the prototype) The business must be able to analyse trading activity over time — by instrument, by period, by client segment — without that analysis slowing down or competing with live client trading.
+BR-17 (this will be taken care of at a later date) The platform should surface a small set of business insights (for example, trading volumes, most active instruments, client activity trends) to internal stakeholders
+8.7 Platform Differentiation
+BR-18 (this will be taken care of at a later date) The delivery team should identify and build one additional capability that extends the platform’s value to clients or to the business, with a stated justification for why it was chosen over other options.
+
+Glossary of terms goint to be used in this project. 
+Order	A client’s instruction to buy or sell a specific quantity of an instrument.
+Fill	The outcome of an order being executed at a price, resulting in a change to holdings and cash.
+Position	A client’s current holding in a given instrument.
+Blotter	A chronological view of a client’s orders and their outcomes.
+Quote	The current price at which an instrument can be bought or sold.
+Instrument	A tradable asset — an equity, a foreign exchange pair, or a crypto asset.
+Audit trail	The permanent record of what happened to an order, from submission to outcome. 

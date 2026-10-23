@@ -1,0 +1,51 @@
+SIMPLE DATABASE OVERVIEW - THREE MINUTE SPEECH
+==============================================
+
+"Our prototype database has seven tables. I'll walk through what each one does
+and how they connect.
+
+CLIENT holds the people who register on the platform: their email and password.
+This covers registering and signing in. Every other client-related table points
+back to a client, so each client only sees their own data.
+
+INSTRUMENT is the list of things that can be traded: equities, foreign exchange
+pairs and crypto assets. QUOTE stores the prices for those instruments over
+time. One instrument has many quotes, but each quote belongs to one instrument.
+Quotes let a client see an indicative price before ordering, and let us price
+the order when it is executed.
+
+TRADING_ORDER is the client's instruction to buy or sell a quantity of an
+instrument, with a status: submitted, accepted, filled or rejected. One client
+can place many orders, and one instrument can appear in many orders, but each
+order belongs to exactly one client and one instrument. The order is saved
+first and executed afterwards, so the record of intent never depends on
+execution succeeding.
+
+TRADE is created when an order is filled. It records the price and the exact
+quote used, plus the time. An order has zero or one trade: none while it is
+pending or rejected, one once it is filled. This is our permanent audit trail,
+so we can reconstruct what happened to any order. A quote can price many trades.
+
+CASH_ACCOUNT holds each client's cash balance. It is one-to-one with the
+client. POSITION holds how much of each instrument a client currently owns.
+A client can hold many instruments, and an instrument can be held by many
+clients, so POSITION is the link table that resolves that many-to-many
+relationship.
+
+When an order is filled, the trade, the cash balance and the position are all
+updated together in one database transaction, so they never get out of step.
+
+The client's order history, the blotter, is simply their orders and trades in
+time order. Analytics and reporting are left for a later phase."
+
+CARDINALITY CHEAT SHEET
+-----------------------
+- CLIENT to CASH_ACCOUNT: one-to-one
+- CLIENT to TRADING_ORDER: one-to-many
+- CLIENT to POSITION: one-to-many
+- INSTRUMENT to QUOTE: one-to-many
+- INSTRUMENT to TRADING_ORDER: one-to-many
+- INSTRUMENT to POSITION: one-to-many
+- CLIENT and INSTRUMENT: many-to-many, through POSITION
+- TRADING_ORDER to TRADE: one-to-zero-or-one
+- QUOTE to TRADE: one-to-many

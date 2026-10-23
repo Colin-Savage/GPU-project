@@ -1,0 +1,53 @@
+erDiagram
+    CLIENT ||--|| CASH_ACCOUNT : has
+    CLIENT ||--o{ POSITION : holds
+    CLIENT ||--o{ TRADING_ORDER : places
+    INSTRUMENT ||--o{ POSITION : "held as"
+    INSTRUMENT ||--o{ QUOTE : "priced by"
+    INSTRUMENT ||--o{ TRADING_ORDER : "ordered in"
+    TRADING_ORDER ||--o| TRADE : "filled as"
+    QUOTE ||--o{ TRADE : prices
+
+    CLIENT {
+        int client_id PK
+        string email
+        string password
+        timestamp created_at
+    }
+    INSTRUMENT {
+        int instrument_id PK
+        string symbol
+        string asset_class
+        string market
+    }
+    QUOTE {
+        int quote_id PK
+        int instrument_id FK
+        decimal price
+        timestamp quoted_at
+    }
+    CASH_ACCOUNT {
+        int client_id PK, FK
+        decimal balance
+    }
+    POSITION {
+        int client_id PK, FK
+        int instrument_id PK, FK
+        decimal quantity
+    }
+    TRADING_ORDER {
+        int order_id PK
+        int client_id FK
+        int instrument_id FK
+        string side
+        decimal quantity
+        string status
+        timestamp submitted_at
+    }
+    TRADE {
+        int trade_id PK
+        int order_id FK
+        int quote_id FK
+        decimal price
+        timestamp executed_at
+    }
