@@ -1,12 +1,13 @@
 erDiagram
-    CLIENT ||--|| CASH_ACCOUNT : has
-    CLIENT ||--o{ POSITION : holds
-    CLIENT ||--o{ TRADING_ORDER : places
+    CLIENT ||--|{ CASH_ACCOUNT : "owns"
+    CLIENT ||--o{ POSITION : "holds"
+    CLIENT ||--o{ TRADING_LOG : "places"
     INSTRUMENT ||--o{ POSITION : "held as"
     INSTRUMENT ||--o{ QUOTE : "priced by"
-    INSTRUMENT ||--o{ TRADING_ORDER : "ordered in"
-    TRADING_ORDER ||--o| TRADE : "filled as"
-    QUOTE ||--o{ TRADE : prices
+    INSTRUMENT ||--o{ TRADING_LOG : "ordered in"
+    TRADING_LOG ||--o| TRADE : "filled as"
+    QUOTE ||--|{ TRADE : "prices here"
+    STATUS ||--o{ TRADING_LOG : "is"
 
     CLIENT {
         int client_id PK
@@ -16,9 +17,9 @@ erDiagram
     }
     INSTRUMENT {
         int instrument_id PK
-        string symbol
-        string asset_class
-        string market
+        varchar(4) symbol
+        varchar(6) asset_class
+        char(3) currency
     }
     QUOTE {
         int quote_id PK
@@ -29,25 +30,30 @@ erDiagram
     CASH_ACCOUNT {
         int client_id PK, FK
         decimal balance
+        char(3) currency
     }
     POSITION {
         int client_id PK, FK
         int instrument_id PK, FK
         decimal quantity
     }
-    TRADING_ORDER {
+    TRADING_LOG {
         int order_id PK
         int client_id FK
         int instrument_id FK
+        int status_ID FK
         string side
         decimal quantity
-        string status
+
         timestamp submitted_at
     }
     TRADE {
         int trade_id PK
         int order_id FK
         int quote_id FK
-        decimal price
         timestamp executed_at
+    }
+    STATUS {
+        int status_id PK
+        string name "submitted, accepted, filled or rejected"
     }
