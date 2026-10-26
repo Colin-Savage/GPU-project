@@ -1,0 +1,1 @@
+This directory should contain the resources used in the JUnit tests.
