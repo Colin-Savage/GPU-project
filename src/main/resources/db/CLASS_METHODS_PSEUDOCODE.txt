@@ -1,0 +1,259 @@
+CLASS METHODS - PSEUDOCODE WALKTHROUGH
+======================================
+Companion to UML_INSTRUCTIONS.txt. Each class from the class diagram is listed with
+its methods, explained in plain pseudocode. Notes marked "WHY" link back to the
+business requirements (BR-xx).
+
+Conventions
+- Money and quantities use BigDecimal (never double).
+- "currentClientId" always comes from the signed-in session token, never from user input (BR-02).
+- "TX" means the steps run inside ONE database transaction.
+
+--------------------------------------------------------------------
+PART 1. ENUMS
+--------------------------------------------------------------------
+AssetClass : equity, fx, crypto
+OrderStatus: submitted, accepted, filled, rejected
+Side       : buy, sell
+Enums have no methods. Store them in the DB as the lowercase text used in simple_schema.sql.
+
+--------------------------------------------------------------------
+PART 2. DOMAIN CLASSES
+--------------------------------------------------------------------
+
+CLASS Client
+  Fields: clientId, email, passwordHash, createdAt
+
+  METHOD register(email, rawPassword)                         (BR-01)
+    IF email is blank or not a valid format -> throw ValidationError
+    IF a client with this email already exists -> throw DuplicateEmailError
+    passwordHash = BCrypt.hash(rawPassword)          // WHY: never store plain passwords
+    TX:
+      insert client(email, passwordHash, now)
+      insert cash_account(clientId, balance = 0)     // every client gets a cash account
+    return the new client
+
+  METHOD login(email, rawPassword) : Token                    (BR-01, BR-03)
+    client = find client by email
+    IF client not found OR BCrypt.matches(rawPassword, client.passwordHash) is false
+       -> throw AuthError("invalid credentials")     // same message for both: no hints to attackers
+    tokenId = new random unique id
+    expiry = now + 30 minutes                        // WHY: bounded exposure (BR-03)
+    return signed JWT(subject = clientId, id = tokenId, expires = expiry)
+
+CLASS CashAccount
+  Fields: clientId, balance
+
+  METHOD debit(amount)
+    IF amount <= 0 -> throw ValidationError
+    IF balance < amount -> throw InsufficientFundsError
+    balance = balance - amount
+
+  METHOD credit(amount)
+    IF amount <= 0 -> throw ValidationError
+    balance = balance + amount
+
+CLASS Instrument
+  Fields: instrumentId, symbol, assetClass, market
+  No behaviour needed in the prototype; it is looked up by id or symbol.
+  OPTIONAL METHOD isTradable(latestQuote, now)
+    return latestQuote exists AND (now - latestQuote.quotedAt) <= 60 seconds
+
+CLASS Quote
+  Fields: quoteId, price, quotedAt, instrumentId
+  METHOD isFresh(now, maxAgeSeconds)
+    return (now - quotedAt) <= maxAgeSeconds
+
+CLASS Position
+  Fields: clientId, instrumentId, quantity
+
+  METHOD increase(qty)                                        (buy fill)
+    quantity = quantity + qty
+
+  METHOD decrease(qty)                                        (sell fill)
+    IF quantity < qty -> throw InsufficientHoldingError
+    quantity = quantity - qty
+
+CLASS TradingOrder
+  Fields: orderId, clientId, instrumentId, side, quantity, status, submittedAt
+  OPTIONAL helper methods for status changes:
+  METHOD markAccepted()  : only allowed from submitted
+  METHOD markFilled()    : only allowed from accepted
+  METHOD markRejected(reason) : allowed from submitted or accepted
+    each: IF current status is not allowed -> throw IllegalStateError
+          ELSE status = new status
+  WHY: this enforces the order-status state diagram so an order can never skip steps.
+
+CLASS Trade
+  Fields: tradeId, orderId, quoteId, price, executedAt
+  Created once, never changed or deleted (BR-14).
+
+--------------------------------------------------------------------
+PART 3. SERVICE CLASSES
+--------------------------------------------------------------------
+
+CLASS QuoteService
+  METHOD latestQuote(instrumentId) : Quote                    (BR-08, BR-12)
+    quote = query newest quote for instrumentId (ORDER BY quotedAt DESC, take 1)
+    IF none -> throw NoQuoteError
+    IF NOT quote.isFresh(now, 60) -> throw StaleQuoteError
+    return quote
+
+  METHOD indicativePrice(instrumentId) : price + quotedAt     (BR-13)
+    quote = latestQuote(instrumentId)
+    return quote.price and quote.quotedAt   // shown to the user before they submit
+
+  METHOD refreshQuotes()   // run on a schedule, e.g. every few seconds (BR-12)
+    FOR EACH instrument:
+      provider = choose provider by instrument.assetClass (equity / fx / crypto)
+      price = provider.fetchPrice(instrument)
+      insert quote(instrumentId, price, now)
+    // prototype: a mock provider may return a random price near the last one
+
+CLASS ValidationService
+  METHOD validate(order) : result (ok or reason)              (BR-05)
+    IF order.quantity <= 0 -> reject "quantity must be positive"
+    instrument = find instrument; IF missing -> reject "unknown instrument"
+    TRY quote = QuoteService.latestQuote(instrument)
+      CATCH NoQuote/Stale -> reject "instrument not currently tradable"
+    IF order.side is buy:
+      cost = order.quantity * quote.price
+      IF cashAccount.balance < cost -> reject "insufficient cash"
+    IF order.side is sell:
+      position = find position(clientId, instrumentId)
+      IF position missing OR position.quantity < order.quantity -> reject "insufficient holding"
+    return ok
+  NOTE: this is an early check. It is checked AGAIN at execution time because
+        balances may change in between.
+
+CLASS OrderService
+  METHOD placeOrder(currentClientId, request) : TradingOrder  (BR-04, BR-06)
+    order = new TradingOrder(currentClientId, request.instrumentId,
+                             request.side, request.quantity, status = submitted)
+    result = ValidationService.validate(order)
+    IF result is not ok:
+      TX: order.markRejected(reason); save order
+      notify client of the new status
+      return order
+    TX:
+      order.markAccepted()
+      save order                         // COMMIT happens here
+    AFTER the commit succeeds:
+      publish message(order.orderId) to the execution queue
+      // WHY: the record of intent must exist even if execution fails (BR-06)
+    notify client of status "accepted"   // BR-07
+    return order
+
+  METHOD getBlotter(currentClientId, page, size) : List<TradingOrder>   (BR-11)
+    return orders joined with their trade (if any)
+           WHERE clientId = currentClientId
+           ORDER BY submittedAt DESC
+           LIMIT size OFFSET page * size
+
+  METHOD getOrder(currentClientId, orderId)                   (BR-02)
+    order = find order by orderId
+    IF order missing OR order.clientId != currentClientId -> throw NotFound
+    // WHY: return "not found" not "forbidden" so other clients' ids are not revealed
+    return order
+
+CLASS ExecutionService
+  METHOD execute(orderId)          // called by the queue listener, separate from the web request
+    order = find order by orderId
+    IF order.status is not accepted -> stop       // already handled: makes retries safe
+    TRY
+      quote = QuoteService.latestQuote(order.instrumentId)    // BR-08
+      fill(order, quote)
+    CATCH NoQuote/Stale/InsufficientFunds/InsufficientHolding as problem
+      TX: order.markRejected(problem.message); save order
+      notify client of status "rejected"
+    CATCH any unexpected error
+      leave order as accepted and log it; a scheduled retry job will re-queue it
+      // WHY: delay or failure must not lose the order (BR-06)
+
+  METHOD fill(order, quote)        // the heart of BR-09 and BR-14
+    cost = order.quantity * quote.price
+    TX (all or nothing):
+      cash = load cash account for order.clientId, LOCK the row
+      position = load position (or create with quantity 0), LOCK the row
+      IF order.side is buy:
+         cash.debit(cost)                 // throws if not enough money
+         position.increase(order.quantity)
+      ELSE:
+         position.decrease(order.quantity) // throws if not enough holding
+         cash.credit(cost)
+      save cash and position
+      insert trade(order.orderId, quote.quoteId, quote.price, now)
+      order.markFilled(); save order
+    END TX            // if any step throws, ALL changes are rolled back
+    notify client of status "filled"      // after commit (BR-07)
+  WHY: the unique order id on trade stops the same order being filled twice.
+
+CLASS PortfolioService
+  METHOD getPortfolio(currentClientId)                        (BR-10)
+    cash = load cash account for currentClientId
+    positions = load all positions for currentClientId WHERE quantity > 0
+    return cash.balance and the list of positions (symbol, quantity)
+
+CLASS AuditService
+  METHOD getOrderAudit(currentClientId, orderId)              (BR-15)
+    order = OrderService.getOrder(currentClientId, orderId)   // ownership check included
+    trade = find trade by orderId (may be none)
+    quote = trade exists ? find quote by trade.quoteId : none
+    return summary:
+      placed at        = order.submittedAt
+      instrument/side/qty
+      priced with      = quote.price at quote.quotedAt
+      settled as       = trade.price at trade.executedAt
+      final status     = order.status
+
+CLASS AuthFilter (security)                                   (BR-02, BR-03)
+  METHOD onEveryRequest(request)
+    token = read bearer token from the request header
+    IF token is missing, badly signed or expired -> respond 401
+    IF token.id is in the revoked list -> respond 401
+    set currentClientId = token.subject for the rest of the request
+
+  METHOD logout(token)
+    add token.id to the revoked list (with its expiry so the list can be cleaned up)
+
+CLASS OrderStatusPublisher                                    (BR-07)
+  METHOD notify(clientId, orderId, status)
+    find the open WebSocket/SSE connection(s) for clientId
+    send {orderId, status} to those connections only
+    IF the client is not connected -> do nothing (they will see it in the blotter)
+
+--------------------------------------------------------------------
+PART 4. CONTROLLERS (thin layer)
+--------------------------------------------------------------------
+POST /register                   -> Client.register
+POST /login                      -> Client.login
+POST /logout                     -> AuthFilter.logout
+POST /orders                     -> OrderService.placeOrder(currentClientId, body)
+GET  /orders                     -> OrderService.getBlotter(currentClientId, page, size)
+GET  /orders/{id}/audit          -> AuditService.getOrderAudit(currentClientId, id)
+GET  /portfolio                  -> PortfolioService.getPortfolio(currentClientId)
+GET  /instruments/{id}/price     -> QuoteService.indicativePrice(id)
+Controllers only: read input, call ONE service method, return the result.
+No business rules live here.
+
+--------------------------------------------------------------------
+PART 5. WORKED EXAMPLE
+--------------------------------------------------------------------
+Client has balance 1000.00 and no holdings. Quote for ABC = 10.00.
+1. placeOrder(buy 5 ABC): validate cost 50.00 <= 1000.00 -> ok.
+2. Order saved as accepted and committed; message published; client told "accepted".
+3. execute(orderId): latest quote 10.00 is fresh.
+4. fill: TX -> balance 950.00, position ABC = 5, trade row (price 10.00), order filled.
+5. Client is told "filled". Portfolio shows cash 950.00 and 5 ABC.
+If step 4 fails halfway, nothing changes and the order is rejected or retried.
+
+--------------------------------------------------------------------
+PART 6. SUGGESTED BUILD ORDER
+--------------------------------------------------------------------
+1. Domain classes and database access.
+2. Client.register / login and AuthFilter.
+3. QuoteService (mock provider first).
+4. ValidationService and OrderService.placeOrder.
+5. ExecutionService.fill with a test proving rollback on failure.
+6. PortfolioService, blotter and AuditService.
+7. OrderStatusPublisher (live updates) last.

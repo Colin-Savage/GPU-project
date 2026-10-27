@@ -1,0 +1,184 @@
+JAVA IMPLEMENTATION GUIDE - HOW TO ACHIEVE THE BUSINESS REQUIREMENTS 
+(subject to change. rough general passover)
+=====================================================================
+Scope: BR-01 to BR-15 (prototype). BR-16, BR-17, BR-18 are deferred.
+Schema reference: simple_schema.sql (client, instrument, quote, cash_account,
+position, trading_order, trade).
+
+0. SUGGESTED STACK 
+------------------
+- Java 17+, Maven (pom.xml already present).
+- Spring Boot (web, security, data-jpa/JDBC, websocket) - or plain Java + JDBC if preferred.
+- Fauxnance (api for 'realtime' ticker/quote updates. DONOT abuse api calls, we are max call limited. )
+- PostgreSQL + PostgreSQL JDBC driver.
+- JWT library (e.g. jjwt) for sessions; BCrypt for password hashing.
+(may use OWASP/OAUTH instead of jwt, but dont have to. Just depends on what we cover in class)
+- Kafka A message queue/in-process queue for asynchronous execution.
+
+1. SUGGESTED PACKAGE LAYOUT (under com.neueda.leap)
+---------------------------------------------------
+  model/        Client, Instrument, Quote, CashAccount, Position, TradingOrder, Trade
+  repository/   ClientRepository, OrderRepository, PositionRepository, ...
+  service/      AuthService, OrderService, ValidationService, ExecutionService,
+                QuoteService, PortfolioService
+  web/          REST controllers + WebSocket/SSE endpoint
+  security/     JWT filter, token store
+  config/       DataSource, security and async configuration
+
+2. IDENTITY AND ACCESS (BR-01, BR-02, BR-03)
+--------------------------------------------
+BR-01 Register and sign in
+- POST /api/register: validate email, hash password with BCrypt
+  (BCryptPasswordEncoder), insert into client, create a cash_account row (balance 0)
+  in the same transaction.
+- POST /api/login: load client by email, passwordEncoder.matches(raw, hash).
+  On success, issue a JWT.
+- NOTE: simple_schema.sql column "password" must store the BCrypt HASH, never plain text.
+
+BR-02 Clients only see their own data
+- Never accept client_id from the request body/URL. Read it from the authenticated
+  principal (the JWT subject) and put it in every query:
+      SELECT ... FROM trading_order WHERE client_id = ?   -- value from token
+- When loading an order by id, also check order.client_id == principal id; otherwise
+  return 404/403.
+
+BR-03 Time-limited, revocable sessions
+- Set a short expiry on the JWT ("exp" claim, e.g. 15-30 minutes).
+- Give each token a unique id ("jti"). Keep revoked jti values (or a per-client
+  "token valid after" timestamp) in a table or cache. The JWT filter rejects any
+  token that is expired or revoked.
+- POST /api/logout adds the token's jti to the revoked list.
+
+3. ORDER PLACEMENT AND EXECUTION (BR-04 to BR-09)
+-------------------------------------------------
+Flow:
+  Client -> POST /api/orders -> validate -> save as 'accepted' (commit)
+         -> publish OrderAccepted message -> (separately) ExecutionService
+         -> price from quote -> fill or reject -> single DB transaction.
+
+BR-04 Submit an order
+- OrderController.placeOrder(OrderRequest{instrumentId, side, quantity}).
+- Use Bean Validation: quantity > 0, side in {buy, sell}.
+
+BR-05 Validate against trading rules (ValidationService)
+- Instrument exists and is currently tradable (e.g. a recent quote exists / market open).
+- BUY: cash_account.balance >= quantity * indicative price.
+- SELL: position.quantity >= order quantity.
+- On failure save/return status 'rejected' with a reason.
+
+BR-06 Record intent before execution
+- OrderService.accept() runs in its own @Transactional method:
+      INSERT trading_order (status='accepted') ... COMMIT
+- Only AFTER the commit, publish the order id to the queue
+  (use @TransactionalEventListener(phase = AFTER_COMMIT) or an outbox table).
+- The ExecutionService consumes the message in a different thread/process. If it
+  fails or is delayed, the accepted order stays safely stored and can be retried
+  (a scheduled job can re-queue orders that are still 'accepted').
+
+BR-07 Live status updates without refresh
+- Use WebSocket (Spring WebSocket/STOMP) or Server-Sent Events (SseEmitter).
+- Whenever the order status changes, push {orderId, status} to the owning client's
+  channel only (see BR-02).
+- Front end subscribes after login and updates the order row.
+
+BR-08 Price at the point of execution
+- In ExecutionService, fetch the LATEST quote for the instrument:
+      SELECT * FROM quote WHERE instrument_id = ? ORDER BY quoted_at DESC LIMIT 1
+- Reject if no quote or the quote is too old (e.g. > 60 seconds).
+- Compute value = quantity * quote.price, then fill or reject.
+
+BR-09 Atomic fill (holdings + cash + trade together)
+- Put everything in ONE @Transactional method (or one JDBC transaction with
+  setAutoCommit(false), commit(), rollback() in catch):
+      1. Lock rows:   SELECT ... FROM cash_account WHERE client_id=? FOR UPDATE
+                      SELECT ... FROM position WHERE client_id=? AND instrument_id=? FOR UPDATE
+      2. Re-check funds/holdings.
+      3. UPDATE cash_account (subtract on buy, add on sell).
+      4. UPSERT position (INSERT ... ON CONFLICT (client_id, instrument_id) DO UPDATE).
+      5. INSERT trade (order_id, quote_id, price, executed_at).
+      6. UPDATE trading_order SET status='filled'.
+- Any exception rolls back all steps, so none update without the others.
+- trade.order_id is UNIQUE, which also prevents the same order being filled twice
+  (makes retries idempotent).
+- Use BigDecimal (never double/float) for money and quantities.
+
+4. POSITIONS, CASH AND STATEMENTS (BR-10, BR-11)
+------------------------------------------------
+BR-10 Holdings and cash
+- GET /api/portfolio -> PortfolioService reads cash_account and position rows for
+  the authenticated client. Values only change at fill time (BR-09), so they are
+  correct as of the last executed trade.
+
+BR-11 Blotter (order/fill history)
+- GET /api/orders -> 
+      SELECT o.*, t.price, t.executed_at
+      FROM trading_order o LEFT JOIN trade t ON t.order_id = o.order_id
+      WHERE o.client_id = ? ORDER BY o.submitted_at DESC
+- Support paging (page, size) for long histories.
+
+5. MARKET DATA AND PRICING (BR-12, BR-13)
+-----------------------------------------
+BR-12 Quotes for equities, FX and crypto
+- Create a QuoteProvider interface:
+      Quote fetchQuote(Instrument i);
+  with implementations per asset class (EquityQuoteProvider for UK/US/India,
+  FxQuoteProvider, CryptoQuoteProvider) that call an external market-data API
+  using java.net.http.HttpClient. Select the provider by instrument.asset_class.
+- A @Scheduled job polls providers and INSERTs rows into quote. For the prototype,
+  a mock provider that generates random prices is acceptable.
+
+BR-13 Indicative price before submitting
+- GET /api/instruments/{id}/indicative-price returns the latest quote price and
+  quoted_at. The UI calls this when the user selects an instrument/quantity and
+  can show estimated cost = quantity * price (labelled "indicative").
+
+6. RECORD-KEEPING AND AUDIT (BR-14, BR-15)
+------------------------------------------
+BR-14 Permanent, attributable records
+- Every state change is a committed database row linked to client_id and a timestamp
+  (trading_order.submitted_at, trade.executed_at, quote.quoted_at).
+- Use a persistent PostgreSQL volume (see Dockerfile/Jenkinsfile) so data
+  survives restarts and failed deployments. Do not use in-memory databases.
+- Never DELETE or UPDATE trade and quote rows (application code has no such
+  methods; optionally revoke UPDATE/DELETE privileges for the app DB user).
+- Use a schema migration tool (Flyway/Liquibase) so deployments never drop data.
+
+BR-15 Reconstruct a trade's lifecycle
+- trade.quote_id points to the exact quote used for pricing, trade.order_id to the order.
+- GET /api/orders/{id}/audit joins trading_order + trade + quote and returns:
+  placed at (submitted_at), instrument/side/quantity, quote used (price, quoted_at),
+  fill price and executed_at, final status.
+- Optional improvement: an order_event table (order_id, status, changed_at, reason)
+  written on every status change to hold the full history including rejections.
+
+7. DEFERRED (NOT FOR THE PROTOTYPE)
+-----------------------------------
+BR-16 Analytics: later, use a read replica or reporting schema fed from trade data.
+BR-17 Insights: later, aggregate queries/dashboard over the reporting store.
+BR-18 Extra capability: to be chosen and justified by the team.
+
+8. CROSS-CUTTING GOOD PRACTICE
+------------------------------
+- Use PreparedStatement / parameterised queries only (prevents SQL injection).
+- Use HTTPS, and never log passwords or tokens.
+- Return consistent errors (@ControllerAdvice).
+- Test with JUnit 5 + Mockito for services, and Testcontainers (PostgreSQL) for the
+  atomic fill and rollback behaviour (BR-09).
+
+9. REQUIREMENT TO CLASS TRACE
+-----------------------------
+BR-01  AuthService.register/login
+BR-02  Principal-based filtering in all repositories/controllers
+BR-03  JwtService (expiry), TokenRevocationService
+BR-04  OrderController, OrderService.placeOrder
+BR-05  ValidationService
+BR-06  OrderService.accept + message queue/outbox
+BR-07  OrderStatusPublisher (WebSocket/SSE)
+BR-08  ExecutionService + QuoteService.latest
+BR-09  ExecutionService.fill (single transaction)
+BR-10  PortfolioService
+BR-11  OrderQueryService (blotter)
+BR-12  QuoteProvider implementations + scheduler
+BR-13  QuoteController.indicativePrice
+BR-14  Persistent DB, no deletes, migrations
+BR-15  AuditService / order_event
