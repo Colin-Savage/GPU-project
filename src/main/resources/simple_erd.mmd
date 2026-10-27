@@ -18,6 +18,7 @@ erDiagram
         string email
         string password
         timestamp created_at
+        string account_status "ACTIVE, SUSPENDED, CLOSED"
     }
     INSTRUMENT {
         int instrument_id PK
@@ -28,49 +29,53 @@ erDiagram
     LIVE_QUOTE {
         int quote_id PK
         int instrument_id FK
-        decimal price
+        double price
+        bool isStale
+        string market_state "OPEN, CLOSED, PRE, POST, UNKNOWN"
         timestamp quoted_at
     }
     CASH_ACCOUNT {
         int cash_account_id PK
         int customer_id FK
         int currency_id FK
-        decimal balance
+        double balance
     }
     POSITION_HELD {
         int customer_id PK, FK
         int instrument_id PK, FK
-        decimal quantity
+        int quantity
     }
     ORDER_LOG {
         int order_log_id PK
         int customer_id FK
         int instrument_id FK
-        int status_ID FK
-        string side
-        decimal quantity
+        int status_id FK
+        string side "BUY, SELL"
+        int quantity
         timestamp submitted_at
     }
     ORDER {
         int order_id PK
         int order_log_id FK
         int quote_id FK
-        int status_ID FK
+        int status_id FK
+        int failure_reason_id FK
         timestamp executed_at
         bool is_customer_accepted
     }
     STATUS {
         int status_id PK
-        string name "submitted, accepted, filled or rejected"
+        string name "SUBMITTED, ACCEPTED, FILLED, REJECTED"
+        string? reason "INSUFFICIENT_FUNDS, PRICE_NOT_MET, INSTRUMENT_NOT_TRADABLE, CANCELLED_BY_CUSTOMER"
     }
     CURRENCY {
         int currency_id PK
-        string name "USD, GBP"
+        char(3) name "USD, GBP"
     }
     FILL_LOG {
         int fill_log_id PK
         int cash_account_id FK
-        decimal pre_order_balance
-        decimal post_order_balance
+        double pre_order_balance
+        double post_order_balance
         timestamp cash_transferred_at
     }
