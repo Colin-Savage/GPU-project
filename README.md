@@ -1,4 +1,6 @@
 # GPU-project
 Repository for Geese Protection Unit Project
 
-[Link to Goose Team Planning Board](https://github.com/users/a822100-e0fe46_neueda/projects/1/views/1)
+## Important Links
+ - [.yaml files](https://github.com/neueda-kestrel/leap-analysts/tree/main/shared/contracts)
+ - [Goose Team Planning Board](https://app.hacknplan.com/p/244489/dashboards/project)
