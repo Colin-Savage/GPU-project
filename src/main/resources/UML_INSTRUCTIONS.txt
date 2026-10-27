@@ -1,0 +1,304 @@
+UML DIAGRAM INSTRUCTIONS
+========================
+Based on Bussiness_Requirements.txt and simple_schema.sql.
+
+1. WHICH DIAGRAMS TO BUILD
+--------------------------
+a) Class diagram     - the domain model (what things exist and how they relate).
+b) Sequence diagram  - the order lifecycle (BR-04 to BR-09, BR-14/15).
+c) Optional: State diagram for order status (submitted -> accepted -> filled/rejected).
+
+2. STEPS FOR THE CLASS DIAGRAM
+------------------------------
+1. Take the glossary terms as candidate classes:
+   Order, Fill (Trade), Position, Quote, Instrument, plus Client and CashAccount.
+2. Add attributes from the tables in simple_schema.sql
+   (e.g. TradingOrder: orderId, side, quantity, status, submittedAt).
+3. Add key methods from the requirements
+   (e.g. Client.register(), Order.validate(), ExecutionService.fill()).
+4. Draw relationships and multiplicities:
+   - Client 1 --- 1 CashAccount
+   - Client 1 --- 0..* Position
+   - Client 1 --- 0..* TradingOrder
+   - Instrument 1 --- 0..* Quote
+   - Instrument 1 --- 0..* Position
+   - Instrument 1 --- 0..* TradingOrder
+   - TradingOrder 1 --- 0..1 Trade (a Trade exists only once the order is filled)
+   - Quote 1 --- 0..* Trade (the quote used for pricing, for audit)
+5. Show Instrument asset class (equity, fx, crypto) and order status as enumerations.
+6. Show services as separate classes with dependencies (dashed arrows):
+   OrderService, ValidationService, ExecutionService, QuoteService.
+7. Keep it readable: one diagram per concern; skip deferred BR-16/17/18.
+
+3. STEPS FOR THE SEQUENCE DIAGRAM
+---------------------------------
+Participants: Client, OrderController, ValidationService, Database,
+Queue, ExecutionService, QuoteService.
+1. Client submits an order -> controller -> validation.
+2. If valid, order saved as "accepted" and committed (BR-06).
+3. Message published to the queue; the controller responds immediately.
+4. ExecutionService (asynchronous) gets the latest quote (BR-08).
+5. In ONE transaction: update cash, update position, insert trade, set 'filled' (BR-09).
+6. Status pushed to the client (BR-07).
+7. Show the reject path using an alt fragment.
+
+4. HOW TO RENDER
+----------------
+Option A: VS Code - install the "PlantUML" extension (jebbs.plantuml), paste the code
+          below into a file ending in .puml and press Alt+D to preview. (Needs Java
+          and Graphviz installed, or set the extension to use the PlantUML server.)
+Option B: Online - paste the code at https://www.plantuml.com/plantuml
+Option C: IntelliJ - PlantUML Integration plugin.
+
+5. PLANTUML CODE - CLASS DIAGRAM
+--------------------------------
+@startuml
+title Trading Platform - Domain Model
+skinparam classAttributeIconSize 0
+
+enum AssetClass {
+  equity
+  fx
+  crypto
+}
+
+enum OrderStatus {
+  submitted
+  accepted
+  filled
+  rejected
+}
+
+enum Side {
+  buy
+  sell
+}
+
+class Client {
+  - clientId : int
+  - email : String
+  - passwordHash : String
+  - createdAt : LocalDateTime
+  + register()
+  + login() : Token
+}
+
+class CashAccount {
+  - balance : BigDecimal
+  + debit(amount : BigDecimal)
+  + credit(amount : BigDecimal)
+}
+
+class Instrument {
+  - instrumentId : int
+  - symbol : String
+  - assetClass : AssetClass
+  - market : String
+}
+
+class Quote {
+  - quoteId : int
+  - price : BigDecimal
+  - quotedAt : LocalDateTime
+}
+
+class Position {
+  - quantity : BigDecimal
+  + increase(qty : BigDecimal)
+  + decrease(qty : BigDecimal)
+}
+
+class TradingOrder {
+  - orderId : int
+  - side : Side
+  - quantity : BigDecimal
+  - status : OrderStatus
+  - submittedAt : LocalDateTime
+}
+
+class Trade {
+  - tradeId : int
+  - price : BigDecimal
+  - executedAt : LocalDateTime
+}
+
+class OrderService {
+  + placeOrder(req) : TradingOrder
+  + getBlotter(clientId) : List<TradingOrder>
+}
+
+class ValidationService {
+  + validate(order) : boolean
+}
+
+class ExecutionService {
+  + execute(orderId : int)
+  - fill(order, quote)
+}
+
+class QuoteService {
+  + latestQuote(instrumentId : int) : Quote
+}
+
+Client "1" -- "1" CashAccount
+Client "1" -- "0..*" Position
+Client "1" -- "0..*" TradingOrder : places
+Instrument "1" -- "0..*" Quote
+Instrument "1" -- "0..*" Position
+Instrument "1" -- "0..*" TradingOrder
+TradingOrder "1" -- "0..1" Trade : filled as
+Quote "1" -- "0..*" Trade : priced by
+
+Instrument --> AssetClass
+TradingOrder --> OrderStatus
+TradingOrder --> Side
+
+OrderService ..> ValidationService
+OrderService ..> TradingOrder
+ExecutionService ..> QuoteService
+ExecutionService ..> Trade
+ExecutionService ..> Position
+ExecutionService ..> CashAccount
+@enduml
+
+6. PLANTUML CODE - SEQUENCE DIAGRAM (ORDER LIFECYCLE)
+-----------------------------------------------------
+@startuml
+title Order Lifecycle
+actor Client
+participant OrderController
+participant ValidationService
+database Database
+queue Queue
+participant ExecutionService
+participant QuoteService
+
+Client -> OrderController : POST /orders
+OrderController -> ValidationService : validate(order)
+alt rules fail
+  ValidationService --> OrderController : rejected
+  OrderController -> Database : save order (rejected)
+  OrderController --> Client : rejected
+else rules pass
+  OrderController -> Database : save order (accepted) + commit
+  OrderController -> Queue : publish(orderId)
+  OrderController --> Client : accepted
+  Queue -> ExecutionService : orderId
+  ExecutionService -> QuoteService : latestQuote(instrument)
+  QuoteService --> ExecutionService : quote
+  alt quote unavailable or funds changed
+    ExecutionService -> Database : status = rejected
+  else quote ok
+    group single transaction
+      ExecutionService -> Database : update cash_account
+      ExecutionService -> Database : update position
+      ExecutionService -> Database : insert trade
+      ExecutionService -> Database : status = filled
+    end
+  end
+  ExecutionService --> Client : status update (WebSocket/SSE)
+end
+@enduml
+
+7. PLANTUML CODE - ORDER STATE DIAGRAM
+--------------------------------------
+@startuml
+title Order Status
+[*] --> submitted
+submitted --> accepted : passes trading rules
+submitted --> rejected : fails trading rules
+accepted --> filled : priced and executed
+accepted --> rejected : no quote / insufficient funds
+filled --> [*]
+rejected --> [*]
+@enduml
+
+8. CHECKLIST
+------------
+- Every glossary term appears as a class.
+- Multiplicities match simple_schema.sql foreign keys.
+- Sequence diagram shows commit BEFORE execution (BR-06) and the single
+  transaction for the fill (BR-09).
+- Deferred requirements (BR-16, BR-17, BR-18) are not drawn.
+
+
+
+
+Extra (plantUML --> mermaid syntax)
+---------
+---
+title: Trading Platform - Domain Model
+---
+classDiagram
+  class Client {
+    - clientId : int
+    - email : String
+    - passwordHash : String
+    - createdAt : LocalDateTime
+    + register()
+    + login() : Token
+  }
+  class CashAccount {
+    - balance : BigDecimal
+    + debit(amount : BigDecimal)
+    + credit(amount : BigDecimal)
+  }
+  class Instrument {
+    - instrumentId : int
+    - symbol : String
+    - assetClass : AssetClass
+    - market : String
+  }
+  class Quote {
+    - quoteId : int
+    - price : BigDecimal
+    - quotedAt : LocalDateTime
+  }
+  class Position {
+    - quantity : BigDecimal
+    + increase(qty : BigDecimal)
+    + decrease(qty : BigDecimal)
+  }
+  class TradingOrder {
+    - orderId : int
+    - side : Side
+    - quantity : BigDecimal
+    - status : OrderStatus
+    - submittedAt : LocalDateTime
+  }
+  class Trade {
+    - tradeId : int
+    - price : BigDecimal
+    - executedAt : LocalDateTime
+  }
+  class OrderService {
+    + placeOrder(req) : TradingOrder
+    + getBlotter(clientId) : List<TradingOrder>
+  }
+  class ValidationService {
+    + validate(order) : boolean
+  }
+  class ExecutionService {
+    + execute(orderId : int)
+    - fill(order, quote)
+  }
+  class QuoteService {
+    + latestQuote(instrumentId : int) : Quote
+  }
+  Client "1" -- "1" CashAccount
+  Client "1" -- "0..*" Position
+  Client "1" -- "0..*" TradingOrder : places
+  Instrument "1" -- "0..*" Quote
+  Instrument "1" -- "0..*" Position
+  Instrument "1" -- "0..*" TradingOrder
+  TradingOrder "1" -- "0..1" Trade : filled as
+  Quote "1" -- "0..*" Trade : priced by
+  Instrument --> AssetClass
+  TradingOrder --> OrderStatus
+  TradingOrder --> Side
+  OrderService ..> ValidationService
+  OrderService ..> TradingOrder
+  ExecutionService ..> QuoteService
+  ExecutionService ..> Trade
+  ExecutionService ..> Position
+  ExecutionService ..> CashAccount
