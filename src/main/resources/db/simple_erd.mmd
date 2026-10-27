@@ -1,59 +1,76 @@
 erDiagram
-    CLIENT ||--|{ CASH_ACCOUNT : "owns"
-    CLIENT ||--o{ POSITION : "holds"
-    CLIENT ||--o{ TRADING_LOG : "places"
-    INSTRUMENT ||--o{ POSITION : "held as"
-    INSTRUMENT ||--o{ QUOTE : "priced by"
-    INSTRUMENT ||--o{ TRADING_LOG : "ordered in"
-    TRADING_LOG ||--o| TRADE : "filled as"
-    QUOTE ||--|{ TRADE : "prices here"
-    STATUS ||--o{ TRADING_LOG : "is"
+    CUSTOMER ||--|{ CASH_ACCOUNT : "owns"
+    CUSTOMER ||--o{ POSITION_HELD : "holds"
+    CUSTOMER ||--o{ ORDER_LOG : "places"
+    INSTRUMENT ||--o{ POSITION_HELD : "held as"
+    INSTRUMENT ||--o{ LIVE_QUOTE : "priced by"
+    INSTRUMENT ||--o{ ORDER_LOG : "ordered in"
+    ORDER_LOG ||--o| ORDER : "filled as"
+    LIVE_QUOTE ||--o{ ORDER : "prices here"
+    STATUS ||--o{ ORDER_LOG : "is"
+    STATUS ||--o{ ORDER : "is"
+    CURRENCY ||--o{ INSTRUMENT : "is"
+    CURRENCY ||--o{ CASH_ACCOUNT : "is"
+    FILL_LOG }o--|{ CASH_ACCOUNT : "is"
 
-    CLIENT {
-        int client_id PK
+    CUSTOMER {
+        int customer_id PK
         string email
         string password
         timestamp created_at
     }
     INSTRUMENT {
         int instrument_id PK
+        int currency_id FK
         varchar(4) symbol
-        varchar(6) asset_class
-        char(3) currency
+        varchar(6) asset_class "equity, foreign exchange pair, crypto asset"
     }
-    QUOTE {
+    LIVE_QUOTE {
         int quote_id PK
         int instrument_id FK
         decimal price
         timestamp quoted_at
     }
     CASH_ACCOUNT {
-        int client_id PK, FK
+        int cash_account_id PK
+        int customer_id FK
+        int currency_id FK
         decimal balance
-        char(3) currency
     }
-    POSITION {
-        int client_id PK, FK
+    POSITION_HELD {
+        int customer_id PK, FK
         int instrument_id PK, FK
         decimal quantity
     }
-    TRADING_LOG {
-        int order_id PK
-        int client_id FK
+    ORDER_LOG {
+        int order_log_id PK
+        int customer_id FK
         int instrument_id FK
         int status_ID FK
         string side
         decimal quantity
-
         timestamp submitted_at
     }
-    TRADE {
-        int trade_id PK
-        int order_id FK
+    ORDER {
+        int order_id PK
+        int order_log_id FK
         int quote_id FK
+        int status_ID FK
         timestamp executed_at
+        bool is_customer_accepted
     }
     STATUS {
         int status_id PK
         string name "submitted, accepted, filled or rejected"
+    }
+    CURRENCY {
+        int currency_id PK
+        string name "USD, GBP"
+    }
+    FILL_LOG {
+        int fill_log_id PK
+        int cash_account_id FK
+        decimal pre_order_balance
+        decimal post_order_balance
+        timestamp cash_transferred_at
     }
