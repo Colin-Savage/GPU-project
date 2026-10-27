@@ -140,6 +140,30 @@ class QuoteService {
   + latestQuote(instrumentId : int) : Quote
 }
 
+class OrderEvent {
+  - eventId : int
+  - fromStatus : OrderStatus
+  - toStatus : OrderStatus
+  - reason : String
+  - changedAt : LocalDateTime
+}
+
+class OrderAudit {
+  - placedAt : LocalDateTime
+  - instrument : String
+  - side : Side
+  - quantity : BigDecimal
+  - quotePrice : BigDecimal
+  - quotedAt : LocalDateTime
+  - fillPrice : BigDecimal
+  - executedAt : LocalDateTime
+  - finalStatus : OrderStatus
+}
+
+class AuditService {
+  + getOrderAudit(clientId : int, orderId : int) : OrderAudit
+}
+
 Client "1" -- "1" CashAccount
 Client "1" -- "0..*" Position
 Client "1" -- "0..*" TradingOrder : places
@@ -148,10 +172,14 @@ Instrument "1" -- "0..*" Position
 Instrument "1" -- "0..*" TradingOrder
 TradingOrder "1" -- "0..1" Trade : filled as
 Quote "1" -- "0..*" Trade : priced by
+TradingOrder "1" -- "1..*" OrderEvent : history
 
 Instrument --> AssetClass
 TradingOrder --> OrderStatus
 TradingOrder --> Side
+OrderEvent --> OrderStatus
+OrderAudit --> OrderStatus
+OrderAudit --> Side
 
 OrderService ..> ValidationService
 OrderService ..> TradingOrder
@@ -159,6 +187,13 @@ ExecutionService ..> QuoteService
 ExecutionService ..> Trade
 ExecutionService ..> Position
 ExecutionService ..> CashAccount
+ExecutionService ..> OrderEvent : records
+OrderService ..> OrderEvent : records
+AuditService ..> TradingOrder : reads
+AuditService ..> Trade : reads
+AuditService ..> Quote : reads
+AuditService ..> OrderEvent : reads
+AuditService ..> OrderAudit : returns
 @enduml
 
 6. PLANTUML CODE - SEQUENCE DIAGRAM (ORDER LIFECYCLE)

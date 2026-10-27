@@ -1,17 +1,19 @@
-JAVA IMPLEMENTATION GUIDE - HOW TO ACHIEVE THE BUSINESS REQUIREMENTS
+JAVA IMPLEMENTATION GUIDE - HOW TO ACHIEVE THE BUSINESS REQUIREMENTS 
+(subject to change. rough general passover)
 =====================================================================
 Scope: BR-01 to BR-15 (prototype). BR-16, BR-17, BR-18 are deferred.
 Schema reference: simple_schema.sql (client, instrument, quote, cash_account,
 position, trading_order, trade).
 
-0. SUGGESTED STACK
+0. SUGGESTED STACK 
 ------------------
 - Java 17+, Maven (pom.xml already present).
 - Spring Boot (web, security, data-jpa/JDBC, websocket) - or plain Java + JDBC if preferred.
+- Fauxnance (api for 'realtime' ticker/quote updates. DONOT abuse api calls, we are max call limited. )
 - PostgreSQL + PostgreSQL JDBC driver.
 - JWT library (e.g. jjwt) for sessions; BCrypt for password hashing.
-- A message queue/in-process queue for asynchronous execution (RabbitMQ/Kafka, or
-  a BlockingQueue / @Async executor for the prototype).
+(may use OWASP/OAUTH instead of jwt, but dont have to. Just depends on what we cover in class)
+- Kafka A message queue/in-process queue for asynchronous execution.
 
 1. SUGGESTED PACKAGE LAYOUT (under com.neueda.leap)
 ---------------------------------------------------
