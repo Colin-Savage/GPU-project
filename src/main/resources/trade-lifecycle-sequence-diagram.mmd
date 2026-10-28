@@ -1,0 +1,43 @@
+%%{init: {'sequence': {'mirrorActors': false}}}%%
+sequenceDiagram
+    actor C as Client
+    participant O as OrderService
+    participant V as ValidationService
+    database D as Database
+    queue Q as Queue
+    participant E as ExecutionService
+    participant QS as QuoteService
+
+    C->>+O: placeOrder(request)
+    O->>+V: validate(order)
+    V-->>-O: validation result
+
+    alt validation fails
+        O->>D: save TradingOrder as rejected
+        O->>D: record OrderEvent
+        O-->>-C: rejected(reason)
+    else validation passes
+        O->>D: save TradingOrder as accepted
+        O->>D: record OrderEvent
+        Note over O,D: Commit accepted order before execution
+        O->>Q: publish(orderId)
+        O-->>-C: accepted
+
+        Q-->>E: orderId
+        E->>QS: latestQuote(instrumentId)
+        QS-->>E: Quote(price, quotedAt)
+
+        alt quote unavailable or funds changed
+            E->>D: set order status to rejected
+            E->>D: record OrderEvent
+            E-->>C: status update: rejected
+        else quote available and funds sufficient
+            Note over E,D: Single transaction
+            E->>D: update CashAccount
+            E->>D: update Position
+            E->>D: insert Trade using Quote
+            E->>D: set order status to filled
+            E->>D: record OrderEvent
+            E-->>C: status update: filled
+        end
+    end
