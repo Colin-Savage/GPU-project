@@ -5,26 +5,23 @@ sequenceDiagram
     participant V as OrderValidator
     participant E as OrderExecutor
     participant P as Portfolio
-    participant I as Instrument
     participant R as SettlementReport
 
-    C->>+O: submit(order)
-    O->>+V: validate(order)
-    V->>P: currentHoldings(client)
-    P-->>V: holdings
+    C->>+O: submit order
+    O->>+V: validate order
+    V->>P: works with trade rules?
+    P-->>V: yes or no
     alt order is valid
         V-->>-O: valid
-        O->>+E: execute(order)
-        E->>I: calculateFee(tradeValue)
-        I-->>E: fee
-        E->>P: adjust(holding, delta)
+        O->>+E: execute order
+        E->>P: update holdings
         P-->>E: updated
-        E->>+R: addEntry(order, fee, accepted)
+        E->>+R: generate report
         R-->>-E: recorded
         E-->>O: executed
     else order is invalid
-        V-->>O: rejected(reason)
-        O->>R: addEntry(order, rejected, reason)
+        V-->>O: invalid with reason
+        O->>R: generate report
         R-->>O: recorded
     end
-    O-->>-C: confirmation
+    O-->>-C: what happened
