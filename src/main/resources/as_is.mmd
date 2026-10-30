@@ -1,0 +1,17 @@
+flowchart TD
+    A([Client wants to trade]) --> B[Client calls the dealing desk]
+    B --> C{Dealer answers the Client's phone call}
+    C -- No Dealer available --> D[P1 Client waits or is called back]
+    D --> B
+    C -- Dealer available --> E[Dealer verifies Client's identity]
+    E --> F[Dealer checks Client's cash or holding in back-office screen]
+    F --> G{Sufficient cash/holdings in Client's account}
+    G -- No --> H[Dealer explains issues to Client and ends call]
+    H --> X([No trade])
+    G -- Yes --> I[Dealer reads back order and indicative price]
+    I --> J[P2 Dealer re-keys order into dealing system]
+    J --> K[Order executed at market]
+    K --> L[Dealer confirms fill to Client]
+    L --> M[P3 Back office posts cash and holding overnight]
+    M --> N[P4 Paper and call recording form the audit trail]
+    N --> O([Client sees cash update next day])

@@ -1,0 +1,16 @@
+flowchart TD
+    A([Client signs in with valid credentials]) --> B[Client selects instrument and sees indicative BUY/SELL price]
+    B --> C[Client enters quantity to BUY/SELL and submits order]
+    C --> D[Platform checks trading rules against Client's order]
+    D --> E{All rules pass}
+    E -- No --> F[Order recorded as REJECTED with the broken trading rule as the logged reason]
+    F --> G([Client sees rejection reason])
+    E -- Yes --> H[Order recorded as NEW]
+    H --> I([Client sees order accepted])
+    H --> J[Executor prices Client's order against current market quote]
+    J --> K{Fill rules met}
+    K -- No --> L[Order status updated to REJECTED]
+    K -- Yes --> M[Order, cash, and position updated together]
+    L --> N[Outcome saved to permanent internal logs]
+    M --> N
+    N --> O([Client sees final status without refreshing the page])
