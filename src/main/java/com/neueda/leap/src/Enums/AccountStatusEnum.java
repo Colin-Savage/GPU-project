@@ -4,7 +4,8 @@ public enum AccountStatusEnum {
 
     ACTIVE("Active"),
     SUSPENDED("Suspended"),
-    CLOSED("Closed");
+    CLOSED("Closed"),
+    PENDING("Pending");
 
     private final String label;
 
