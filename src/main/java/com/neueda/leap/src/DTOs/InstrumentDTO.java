@@ -7,7 +7,8 @@ public class InstrumentDTO {
 
     public InstrumentDTO(String name, String ticker){
         this.name=name;
-        this.ticker=ticker;
+        this.ticker=ticker.toUpperCase();
+        this.price = 0.0;
 
     }
 
@@ -24,7 +25,7 @@ public class InstrumentDTO {
     }
 
     public void setTicker(String ticker) {
-        this.ticker = ticker;
+        this.ticker = ticker.toUpperCase();
     }
 
     public String getName() {
