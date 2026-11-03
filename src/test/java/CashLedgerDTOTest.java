@@ -11,9 +11,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-
-
-
 class CashLedgerDTOTest {
 
     private final UUID clientId = UUID.randomUUID();
