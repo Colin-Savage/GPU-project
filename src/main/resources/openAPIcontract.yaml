@@ -1,0 +1,356 @@
+openapi: 3.1.0
+info: 
+  title: Trading Platform Database API
+  version: 1.0.0
+#Placeholder url
+servers:
+  - url: https://localhost:1234
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/customers:
+    post:
+      summary: Create a customer
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, maxLength: 255 }
+                password: { type: string, format: password }
+      responses:
+        "201":
+          description: Customer created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "409":
+          description: Email already exists
+
+  /api/currencies:
+    get:
+      summary: List currencies
+      responses:
+        "200":
+          description: Currencies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Currency"
+
+  /api/instruments:
+    get:
+      summary: List instruments
+      responses:
+        "200":
+          description: Instruments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Instrument"
+
+  /api/instruments/{instrumentId}/quotes/latest:
+    get:
+      summary: Get the latest quote for an instrument
+      parameters:
+        - name: instrumentId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Latest quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveQuote"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/cash-accounts:
+    get:
+      summary: List the authenticated customer's cash accounts
+      responses:
+        "200":
+          description: Cash accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CashAccount"
+
+  /api/positions:
+    get:
+      summary: List the authenticated customer's positions
+      responses:
+        "200":
+          description: Positions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Position"
+
+  /api/order-logs:
+    post:
+      summary: Record an order instruction
+      description: Creates an order log for the authenticated customer. The backend validates the order against business rules and rejects invalid orders with HTTP status 422.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [instrumentId, side, quantity]
+              properties:
+                instrumentId: { type: integer }
+                side: { type: string, enum: [BUY, SELL] }
+                quantity: { type: integer, minimum: 1 }
+      responses:
+        "201":
+          description: Order instruction recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderLog"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "422":
+          $ref: "#/components/responses/IllegalOrder"
+
+    get:
+      summary: List the authenticated customer's order logs
+      responses:
+        "200":
+          description: Order logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrderLog"
+
+  /api/order-logs/{orderLogId}:
+    get:
+      summary: Get an order log and its execution record, if present
+      parameters:
+        - name: orderLogId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Order log and optional trade order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [orderLog]
+                properties:
+                  orderLog:
+                    $ref: "#/components/schemas/OrderLog"
+                  tradeOrder:
+                    oneOf:
+                      - $ref: "#/components/schemas/TradeOrder"
+                      - type: "null"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/cash-accounts/{cashAccountId}/fill-logs:
+    get:
+      summary: List cash balance changes for an account
+      parameters:
+        - name: cashAccountId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Cash fill logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FillLog"
+        "404":
+          $ref: "#/components/responses/NotFound"
+#JWT auth
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    BadRequest:
+      description: Invalid request
+    IllegalOrder:
+      description: The order violates one or more backend business rules
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    NotFound:
+      description: Resource not found
+
+  schemas:
+    ApiError:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: integer
+          enum: [422]
+          description: HTTP status code for the order validation failure
+        message:
+          type: string
+          description: Explanation of why the order was rejected
+
+    Customer:
+      type: object
+      required: [customerId, email, createdAt, accountStatus]
+      properties:
+        customerId: { type: integer }
+        email: { type: string, format: email }
+        createdAt: { type: string, format: date-time }
+        accountStatus:
+          type: string
+          enum: [ACTIVE, SUSPENDED, CLOSED]
+
+    Currency:
+      type: object
+      required: [currencyId, name]
+      properties:
+        currencyId: { type: integer }
+        name:
+          type: string
+          pattern: "^[A-Z]{3}$"
+
+    Instrument:
+      type: object
+      required: [instrumentId, currencyId, symbol, assetClass]
+      properties:
+        instrumentId: { type: integer }
+        currencyId: { type: integer }
+        symbol: { type: string, maxLength: 10 }
+        assetClass:
+          type: string
+          enum: [equity, "foreign exchange pair", "crypto asset"]
+
+    LiveQuote:
+      type: object
+      required: [quoteId, instrumentId, price, isStale, marketState, quotedAt]
+      properties:
+        quoteId: { type: integer }
+        instrumentId: { type: integer }
+        price: { type: number, exclusiveMinimum: 0 }
+        isStale: { type: boolean }
+        marketState:
+          type: string
+          enum: [OPEN, CLOSED, PRE, POST, UNKNOWN]
+        quotedAt: { type: string, format: date-time }
+
+    CashAccount:
+      type: object
+      required: [cashAccountId, customerId, currencyId, balance]
+      properties:
+        cashAccountId: { type: integer }
+        customerId: { type: integer }
+        currencyId: { type: integer }
+        balance: { type: number }
+
+    Position:
+      type: object
+      required: [customerId, instrumentId, quantity]
+      properties:
+        customerId: { type: integer }
+        instrumentId: { type: integer }
+        quantity: { type: integer }
+
+    Status:
+      type: object
+      required: [statusId, name]
+      properties:
+        statusId: { type: integer }
+        name:
+          type: string
+          enum: [SUBMITTED, ACCEPTED, FILLED, REJECTED]
+        reason:
+          type: [string, "null"]
+          enum:
+            - INSUFFICIENT_FUNDS
+            - PRICE_NOT_MET
+            - INSTRUMENT_NOT_TRADABLE
+            - CANCELLED_BY_CUSTOMER
+            - null
+
+    OrderLog:
+      type: object
+      required:
+        - orderLogId
+        - customerId
+        - instrumentId
+        - status
+        - side
+        - quantity
+        - submittedAt
+      properties:
+        orderLogId: { type: integer }
+        customerId: { type: integer }
+        instrumentId: { type: integer }
+        status:
+          $ref: "#/components/schemas/Status"
+        side:
+          type: string
+          enum: [BUY, SELL]
+        quantity: { type: integer, minimum: 1 }
+        submittedAt: { type: string, format: date-time }
+
+    TradeOrder:
+      type: object
+      required:
+        - orderId
+        - orderLogId
+        - quoteId
+        - status
+        - isCustomerAccepted
+      properties:
+        orderId: { type: integer }
+        orderLogId: { type: integer }
+        quoteId: { type: integer }
+        status:
+          $ref: "#/components/schemas/Status"
+        executedAt:
+          type: [string, "null"]
+          format: date-time
+        isCustomerAccepted: { type: boolean }
+
+    FillLog:
+      type: object
+      required:
+        - fillLogId
+        - cashAccountId
+        - preOrderBalance
+        - postOrderBalance
+        - cashTransferredAt
+      properties:
+        fillLogId: { type: integer }
+        cashAccountId: { type: integer }
+        preOrderBalance: { type: number }
+        postOrderBalance: { type: number }
+        cashTransferredAt: { type: string, format: date-time }
