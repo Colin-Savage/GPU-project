@@ -1,67 +1,56 @@
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
-import java.io.ByteArrayInputStream;
-import java.security.Timestamp;
-import java.security.cert.CertPath;
-import java.security.cert.CertificateFactory;
-import java.util.Date;
+import java.math.BigDecimal;
 
-import org.hamcrest.core.Is;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.neueda.leap.src.DTOs.CustomerDTO;
 import com.neueda.leap.src.DTOs.InstrumentDTO;
-import com.neueda.leap.src.Enums.AccountStatusEnum;
+import com.neueda.leap.src.Enums.AssetClassEnum;
 
 public class InstrumentDTOTest {
-    private InstrumentDTO instrument;
-
-    private Timestamp createRealTimestamp() {
-        try {
-            CertificateFactory cf = CertificateFactory.getInstance("X.500");
-            // Generates an empty, valid CertPath structure required by the Timestamp constructor
-            CertPath certPath = cf.generateCertPath(new ByteArrayInputStream(new byte[0]), "PKCS7");
-            return new Timestamp(new Date(), certPath);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to initialize test Timestamp", e);
-        }
-    }
     private InstrumentDTO nvidia;
     private InstrumentDTO costco;
-    @BeforeEach 
-    public void setUp(){
-        String tickerN = "Nvda";
-        String nameN = "Nvidia";
-        String tickerC = "CoST";
-        String nameC = "Costco";
-        nvidia = new InstrumentDTO(nameN, tickerN);
-        costco = new InstrumentDTO(nameC, tickerC);
-    }
-    @Test 
-    @DisplayName("Tests constructors and getter methods for InstrumentDTO")
-    public void testConstrAndGetters(){
-       
-        assertNotNull(nvidia);
-        assertNotNull(costco);
-        assertNotEquals(nvidia, costco);
-        assertEquals(nvidia.getTicker(), "NVDA");
-        assertEquals(nvidia.getName(), "Nvidia");
-        assertEquals(nvidia.getPrice(), 0.0);
-        
+
+    @BeforeEach
+    public void setUp() {
+        nvidia = new InstrumentDTO("Nvidia", "Nvda", AssetClassEnum.EQUITY_US, "usd");
+        costco = new InstrumentDTO("Costco", "CoST", AssetClassEnum.EQUITY_US, "USD");
     }
 
-    @Test 
-    public void testSetters(){
-        nvidia.setPrice(202.06);
-        assertEquals(nvidia.getPrice(), 202.06);
+    @Test
+    @DisplayName("Tests constructor and getters, including upper-casing of ticker and currency")
+    public void testConstrAndGetters() {
+        assertNotEquals(nvidia, costco);
+        assertEquals("NVDA", nvidia.getTicker());
+        assertEquals("Nvidia", nvidia.getName());
+        assertEquals("USD", nvidia.getCurrency());
+        assertEquals(AssetClassEnum.EQUITY_US, nvidia.getAssetClass());
+        assertEquals(0, BigDecimal.ZERO.compareTo(nvidia.getPrice()));
+        assertTrue(nvidia.isTradable());
+    }
+
+    @Test
+    public void testSetters() {
+        nvidia.setPrice(new BigDecimal("202.06"));
+        assertEquals(new BigDecimal("202.06"), nvidia.getPrice());
         costco.setTicker("cost");
-        assertEquals(costco.getTicker(), "COST");
+        assertEquals("COST", costco.getTicker());
         costco.setName("Starbucks");
-        assertEquals(costco.getName(), "Starbucks");
+        assertEquals("Starbucks", costco.getName());
+        nvidia.setTradable(false);
+        assertFalse(nvidia.isTradable());
+    }
+
+    @Test
+    public void testRejectsNegativePrice() {
+        assertThrows(IllegalArgumentException.class, () -> nvidia.setPrice(new BigDecimal("-1")));
+        assertThrows(IllegalArgumentException.class, () -> nvidia.setPrice(null));
+    }
+
+    @Test
+    public void testEqualityByTicker() {
+        assertEquals(nvidia, new InstrumentDTO("Other name", "NVDA", AssetClassEnum.EQUITY_US, "USD"));
     }
 }
