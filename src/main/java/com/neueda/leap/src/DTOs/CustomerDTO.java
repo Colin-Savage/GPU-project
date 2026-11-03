@@ -1,24 +1,25 @@
 package com.neueda.leap.src.DTOs;
-import java.security.Timestamp;
+
+import java.time.Instant;
 import java.util.Objects;
+import java.util.UUID;
 
 import com.neueda.leap.src.Enums.AccountStatusEnum;
 
 public class CustomerDTO {
-    private int customerId;
+    private UUID customerId;   // same id type as clientId in orders, ledger and portfolio
     private String email;
     private String password;
-    private Timestamp createdAt;
+    private Instant createdAt;
     private AccountStatusEnum accountStatus;
 
-    public CustomerDTO(int customerId, String email, String password, Timestamp createdAt, AccountStatusEnum accountStatus){
+    public CustomerDTO(UUID customerId, String email, String password, Instant createdAt, AccountStatusEnum accountStatus){
         this.customerId = customerId;
         this.email = email;
         this.password = password;
         this.createdAt = createdAt;
         this.accountStatus = accountStatus;
     }
-    
 
     // equals and hashCode methods
     @Override
@@ -33,13 +34,12 @@ public class CustomerDTO {
         return Objects.hash(customerId);
     }
 
-
     // getter and setter methods
-    public int getCustomerId(){
+    public UUID getCustomerId(){
         return customerId;
     }
 
-    public void setCustomerId(int customerId){
+    public void setCustomerId(UUID customerId){
         this.customerId = customerId;
     }
 
@@ -59,7 +59,7 @@ public class CustomerDTO {
         this.password = password;
     }
 
-    public Timestamp getCreatedAt() {
+    public Instant getCreatedAt() {
         return createdAt;
     }
 
