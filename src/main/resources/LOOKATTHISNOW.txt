@@ -1,0 +1,5 @@
+When you first pull this branch and try to run it:
+
+Create a database in pgadmin called goldenGooseDb
+Change line 19 in application.properties from "never" to "always"
+After you run it once, change it back to "never"
