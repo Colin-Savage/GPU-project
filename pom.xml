@@ -7,7 +7,7 @@
         <relativePath />
     </parent>
     <groupId>com.neueda.leap</groupId>
-    <artifactId>team-skeleton</artifactId>
+    <artifactId>Golden-Goose</artifactId>
     <version>0.1.0</version>
     <packaging>jar</packaging>
 
@@ -76,7 +76,7 @@
     </dependencies>
 
     <build>
-        <finalName>team-skeleton</finalName>
+        <finalName>Golden-Goose</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
