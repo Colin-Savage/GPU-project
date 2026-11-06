@@ -1,6 +1,6 @@
 package com.neueda.leap.src.Domain;
 
-public  class Instrument {
+public class Instrument {
     private final String ticker;
 
     protected Instrument(String ticker, double feeRate) {
