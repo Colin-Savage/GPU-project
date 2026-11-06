@@ -1,4 +1,4 @@
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
-COPY target/team-skeleton.jar app.jar
+COPY target/Golden-Goose.jar app.jar
 ENTRYPOINT ["java", "-jar", "app.jar"]
