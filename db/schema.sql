@@ -1,4 +1,14 @@
 -- PostgreSQL schema corresponding to src/main/resources/simple_erd.mmd.
+DROP TABLE IF EXISTS currency CASCADE;
+DROP TABLE IF EXISTS customer CASCADE;
+DROP TABLE IF EXISTS instrument CASCADE;
+DROP TABLE IF EXISTS live_quote CASCADE;
+DROP TABLE IF EXISTS cash_account CASCADE;
+DROP TABLE IF EXISTS position_held CASCADE;
+DROP TABLE IF EXISTS status_table CASCADE;
+DROP TABLE IF EXISTS order_log CASCADE;
+DROP TABLE IF EXISTS trade_order CASCADE;
+DROP TABLE IF EXISTS fill_log CASCADE;
 
 CREATE TABLE currency (
     currency_id SERIAL PRIMARY KEY,
@@ -46,7 +56,7 @@ CREATE TABLE position_held (
     PRIMARY KEY (customer_id, instrument_id)
 );
 
-CREATE TABLE status (
+CREATE TABLE status_table (
     status_id SERIAL PRIMARY KEY,
     name      VARCHAR(10) NOT NULL UNIQUE
               CHECK (name IN ('SUBMITTED', 'ACCEPTED', 'FILLED', 'REJECTED')),
@@ -63,7 +73,7 @@ CREATE TABLE order_log (
     order_log_id  SERIAL PRIMARY KEY,
     customer_id   INT NOT NULL REFERENCES customer(customer_id),
     instrument_id INT NOT NULL REFERENCES instrument(instrument_id),
-    status_id     INT NOT NULL REFERENCES status(status_id),
+    status_id     INT NOT NULL REFERENCES status_table(status_id),
     side          VARCHAR(4) NOT NULL CHECK (side IN ('BUY', 'SELL')),
     quantity      INT NOT NULL CHECK (quantity > 0),
     submitted_at  TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -74,7 +84,7 @@ CREATE TABLE trade_order (
     order_id             SERIAL PRIMARY KEY,
     order_log_id         INT NOT NULL UNIQUE REFERENCES order_log(order_log_id),
     quote_id             INT NOT NULL REFERENCES live_quote(quote_id),
-    status_id            INT NOT NULL REFERENCES status(status_id),
+    status_id            INT NOT NULL REFERENCES status_table(status_id),
     executed_at          TIMESTAMPTZ,
     is_customer_accepted BOOLEAN NOT NULL DEFAULT FALSE
 );
