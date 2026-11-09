@@ -1,6 +1,8 @@
 package com.neueda.leap.src.Controllers;
 
+import com.neueda.leap.src.Domain.Customer;
 import com.neueda.leap.src.Enums.*;
+import com.neueda.leap.src.Service.TradingService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -16,7 +18,15 @@ import com.neueda.leap.src.DTOs.*;
 @RestController 
 @RequestMapping()
 public class TradingPlatformController {
-    
+
+    private TradingService tradingService;
+
+    public TradingPlatformController(TradingService tradingService) {
+        System.out.println("Default Trading Service Constructor");
+        this.tradingService = tradingService;
+    }
+
+    //Health Check
     @GetMapping("/public/status")
     public String greet() {
         return "Yup i'm running....";
@@ -36,9 +46,16 @@ public class TradingPlatformController {
         if ("existing@email.com".equals(request.email())) {
             throw new com.neueda.leap.src.Exception.EmailConflictException("Email issue??");
         }
-        var response = new CustomerResponse(101L, request.email(), LocalDateTime.now(), AccountStatusEnum.ACTIVE);
+        var response = new CustomerResponse(101L, request.email(), request.password(), LocalDateTime.now(), AccountStatusEnum.ACTIVE);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
+
+    //GETS ALL CUSTOMERS, PLEASE DONOT HAVE THIS IN FINAL PRODUCT
+    @GetMapping("/get-customers")
+    public List<Customer> getAllCustomers() {
+        return tradingService.getAllCustomers();
+    }
+
     @GetMapping("/currencies")
     public List<CurrencyResponse> listCurrencies() {
         return List.of(new CurrencyResponse(1L, "USD"), new CurrencyResponse(2L, "EUR"));
