@@ -1,4 +1,3 @@
 package com.neueda.leap.src.DTOs;
 
-// DTOs
-public record CustomerRequest(String email, String password) {}
+public record CustomerRequest(String firstName, String lastName, String email, String password) {}

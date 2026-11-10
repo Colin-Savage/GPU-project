@@ -1,10 +1,8 @@
 package com.neueda.leap.src.repo;
 
 import com.neueda.leap.src.DTOs.Customer;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
+import com.neueda.leap.src.DTOs.CustomerInsertParameters;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -18,13 +16,21 @@ public interface TradingMapper {
 
     @Results(id = "CustomerResultMap", value = {
             @Result(property = "clientId", column = "customer_id", id = true),
+            @Result(property = "firstName", column = "first_name", id = true),
+            @Result(property = "lastName", column = "last_name", id = true),
             @Result(property = "email", column = "email", id = true),
             @Result(property = "password", column = "password", id = true),
             @Result(property = "createdAt", column = "created_at", id = true),
             @Result(property = "accountStatus", column = "account_status", id = true),
     })
 
-    @Select("SELECT customer_id, email, password, created_at, account_status FROM customer")
+    @Select("SELECT customer_id, first_name, last_name,email, password, created_at, account_status FROM customers")
     public List<Customer> getAllCustomers();
+
+    // FIGURE OUT HOW TO HASH PASSWORDS
+    @Insert("INSERT INTO customers (first_name, last_name, email, password)" +
+    "VALUES (#{firstName}, #{lastName}, #{email}, #{password})")
+    @Options(useGeneratedKeys = true, keyProperty = "customerId,createdAt", keyColumn = "customer_id,created_at")
+    int createCustomer(CustomerInsertParameters parameters);
 
 }
