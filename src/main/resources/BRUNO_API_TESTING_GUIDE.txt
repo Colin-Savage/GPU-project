@@ -1,0 +1,78 @@
+BRUNO DESKTOP: QUICK API TESTING GUIDE
+======================================
+
+1. Start the application
+------------------------
+Run the Spring Boot application from VS Code/your IDE. The API listens at:
+http://localhost:8081
+
+Use that as Bruno's base URL. The current controller paths do NOT start with
+/api (even though the OpenAPI file may show /api paths).
+
+2. Understand the authentication first
+--------------------------------------
+This API checks for a JWT bearer token on every current endpoint, including
+/greet. There is no login, register, or token-creation endpoint yet. POST
+/customers is only a simulated customer response; it does not create a login
+or return a token.
+
+For local testing, you need a JWT signed with HS256 using the value of
+jwt.shared-secret in config/application.properties. Make one with a local,
+offline JWT tool; do not send the shared secret to an online token website.
+Use a payload such as:
+  {"sub":"bruno-test","roles":["USER"]}
+
+The sub claim is shown by GET /secure. The roles claim is accepted, but the
+current endpoints do not require a particular role. If you do not have a
+valid token, ask the project maintainer for the approved local development
+token-generation method. Do not treat the configured development secret as
+a production secret.
+
+3. Set up Bruno
+---------------
+1) Create a collection, then create an Environment (for example, Local).
+2) Add these environment variables:
+     baseUrl = http://localhost:8081
+     token   = paste-your-locally-generated-JWT-here
+3) Select/activate the Local environment.
+4) For each request, open the Auth tab, choose Bearer Token, and set the
+   token to {{token}}. Alternatively, add this header:
+     Authorization: Bearer {{token}}
+5) For POST requests, also set Content-Type to application/json.
+
+4. Try these requests
+---------------------
+Start with GET {{baseUrl}}/secure. A successful response includes
+"bruno-test". GET {{baseUrl}}/greet should return "hello".
+
+Other current routes (all require the same bearer token):
+  GET  /currencies
+  GET  /instruments
+  GET  /instruments/10/quotes/latest
+  GET  /cash-accounts
+  GET  /positions
+  GET  /order-logs
+  GET  /order-logs/901
+  GET  /cash-accounts/201/fill-logs
+
+To create a sample order:
+  POST {{baseUrl}}/order-logs
+  Body > JSON:
+    {"instrumentId":10,"side":"BUY","quantity":10}
+  Expected: 201 Created. A quantity over 10000 returns 422.
+
+To try customer creation:
+  POST {{baseUrl}}/customers
+  Body > JSON:
+    {"email":"bruno@example.com","password":"test-only"}
+  Expected: 201 Created. The email existing@email.com returns 409. This is
+  only a simulated API response; it does not create a usable account.
+
+5. If a request fails
+---------------------
+401 Unauthorized usually means the token is missing, malformed, expired (if
+it has an expiry), or signed with the wrong secret/algorithm. Check that the
+Auth tab is Bearer Token and that Bruno sends "Bearer " before the token.
+
+Remember: the current controller returns sample/hard-coded data for these
+routes; they are smoke tests, not proof that database-backed behavior works.

@@ -5,12 +5,12 @@ import java.util.Map;
 
 public class OrderProcessingEngine {
 
-    private final Map<String, Client> clients;
+    private final Map<String, Customer> clients;
     private final OrderValidator validator;
     private final HoldingUpdater holdingUpdater;
 
-    public OrderProcessingEngine(Map<String, Client> clients, OrderValidator validator,
-                                  HoldingUpdater holdingUpdater) {
+    public OrderProcessingEngine(Map<String, Customer> clients, OrderValidator validator,
+                                 HoldingUpdater holdingUpdater) {
         this.clients = clients;
         this.validator = validator;
         this.holdingUpdater = holdingUpdater;
@@ -20,7 +20,7 @@ public class OrderProcessingEngine {
         SettlementReport report = new SettlementReport();
 
         for (IncomingOrder order : orders) {
-            Client client = clients.get(order.getClientId());
+            Customer client = clients.get(order.getClientId());
             String ticker = order.getInstrument().getTicker();
             Portfolio portfolio = client.getPortfolio();
             Holding holding = portfolio.getHolding(ticker);

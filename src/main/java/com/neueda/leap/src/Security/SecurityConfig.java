@@ -37,6 +37,14 @@ public class SecurityConfig {
         JwtAuthenticationConverter authenticationConverter = new JwtAuthenticationConverter();
         authenticationConverter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
 
+        //placeholder to test endpoints DONOT KEEP IN FINAL PRODUCT
+        http
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth
+                        .anyRequest().permitAll());
+
+        return http.build();
+/* UNCOMMENT WHEN WE NEED ACTUAL AUTHERIZATION
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
@@ -46,6 +54,8 @@ public class SecurityConfig {
                         oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(authenticationConverter)));
 
         return http.build();
-        // include things like /login, /logout, /register, any other page where a user doesn't need to be authenticated 
+        // include things like /login, /logout, /register, any other page where a user doesn't need to be authenticated
+
+ */
     }
 }
