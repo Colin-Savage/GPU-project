@@ -1,15 +1,17 @@
 package com.neueda.leap.src.Domain;
 
+import com.neueda.leap.src.Domain.Client;
+
 import java.util.List;
 import java.util.Map;
 
 public class OrderProcessingEngine {
 
-    private final Map<String, Customer> clients;
+    private final Map<String, Client> clients;
     private final OrderValidator validator;
     private final HoldingUpdater holdingUpdater;
 
-    public OrderProcessingEngine(Map<String, Customer> clients, OrderValidator validator,
+    public OrderProcessingEngine(Map<String, Client> clients, OrderValidator validator,
                                  HoldingUpdater holdingUpdater) {
         this.clients = clients;
         this.validator = validator;
@@ -20,7 +22,7 @@ public class OrderProcessingEngine {
         SettlementReport report = new SettlementReport();
 
         for (IncomingOrder order : orders) {
-            Customer client = clients.get(order.getClientId());
+            Client client = clients.get(order.getClientId());
             String ticker = order.getInstrument().getTicker();
             Portfolio portfolio = client.getPortfolio();
             Holding holding = portfolio.getHolding(ticker);

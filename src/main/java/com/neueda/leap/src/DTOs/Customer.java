@@ -1,5 +1,6 @@
-package com.neueda.leap.src.Domain;
+package com.neueda.leap.src.DTOs;
 
+import com.neueda.leap.src.Domain.Portfolio;
 import com.neueda.leap.src.Enums.AccountStatusEnum;
 
 import java.sql.Timestamp;

@@ -1,6 +1,6 @@
 package com.neueda.leap.src.repo;
 
-import com.neueda.leap.src.Domain.Customer;
+import com.neueda.leap.src.DTOs.Customer;
 
 import java.util.List;
 

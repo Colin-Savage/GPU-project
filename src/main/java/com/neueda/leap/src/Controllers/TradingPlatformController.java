@@ -1,11 +1,9 @@
 package com.neueda.leap.src.Controllers;
 
-import com.neueda.leap.src.Domain.Customer;
+import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.Enums.*;
 import com.neueda.leap.src.Service.TradingService;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 //import org.springframework.web.bind.annotation.RequestParam;
 import java.time.LocalDateTime;
 import java.util.List;
