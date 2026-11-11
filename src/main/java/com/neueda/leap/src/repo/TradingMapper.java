@@ -37,8 +37,8 @@ public interface TradingMapper {
     // CustomerResponse createCustomer(CustomerRequest request);
 
     @Select("""
-    INSERT INTO customers (first_name, last_name, email, password, customer_role)
-    VALUES (#{firstName}, #{lastName}, #{email}, #{password}, #{role})
+    INSERT INTO customers (first_name, last_name, email, password)
+    VALUES (#{firstName}, #{lastName}, #{email}, #{password})
     RETURNING customer_id AS "customerId",
               email,
               password,

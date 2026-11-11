@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS customers (
     created_at     TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     account_status VARCHAR(10) NOT NULL DEFAULT 'ACTIVE'
                    CHECK (account_status IN ('ACTIVE', 'SUSPENDED', 'CLOSED')),
-    customer_role  VARCHAR(8) DEFAULT 'CUSTOMER' 
+    customer_role  VARCHAR(8) NOT NULL DEFAULT 'CUSTOMER' 
                    CHECK (customer_role IN ('CUSTOMER', 'ADMIN'))
 );
 
