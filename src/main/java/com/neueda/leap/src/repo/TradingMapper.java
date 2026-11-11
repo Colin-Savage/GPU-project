@@ -24,9 +24,10 @@ public interface TradingMapper {
             @Result(property = "password", column = "password", id = true),
             @Result(property = "createdAt", column = "created_at", id = true),
             @Result(property = "accountStatus", column = "account_status", id = true),
+            @Result(property = "role", column = "customer_role", id = true),
     })
 
-    @Select("SELECT customer_id, first_name, last_name,email, password, created_at, account_status FROM customers")
+    @Select("SELECT customer_id, first_name, last_name,email, password, created_at, account_status, customer_role FROM customers")
     public List<Customer> getAllCustomers();
 
     // FIGURE OUT HOW TO HASH PASSWORDS
@@ -36,13 +37,14 @@ public interface TradingMapper {
     // CustomerResponse createCustomer(CustomerRequest request);
 
     @Select("""
-    INSERT INTO customers (first_name, last_name, email, password)
-    VALUES (#{firstName}, #{lastName}, #{email}, #{password})
+    INSERT INTO customers (first_name, last_name, email, password, customer_role)
+    VALUES (#{firstName}, #{lastName}, #{email}, #{password}, #{role})
     RETURNING customer_id AS "customerId",
               email,
               password,
               created_at AS "createdAt",
-              account_status AS "accountStatus"
+              account_status AS "accountStatus",
+              customer_role AS "role"
     """)
 CustomerResponse createCustomer(CustomerRequest request);
 }

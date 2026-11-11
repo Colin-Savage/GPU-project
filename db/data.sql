@@ -3,8 +3,8 @@ INSERT INTO currencies (name)
 VALUES ('USD');
 
 -- 2. Insert a Test Customer
-INSERT INTO customers (email, first_name, last_name, password, account_status)
-VALUES ('jane.doe@example.com', 'Jane', 'Doe','hashed_secure_password_123', 'ACTIVE');
+INSERT INTO customers (email, first_name, last_name, password, account_status, customer_role)
+VALUES ('jane.doe@example.com', 'Jane', 'Doe','hashed_secure_password_123', 'ACTIVE', 'CUSTOMER');
 
 -- 3. Insert a Financial Instrument (linked to Currency ID 1)
 INSERT INTO instruments (currency_id, symbol, asset_class)
