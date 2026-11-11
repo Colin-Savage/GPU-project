@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("OrderProcessingEngine")
 class OrderProcessingEngineTest {
-/*
+
     private Map<String, Client> clients;
     private OrderProcessingEngine engine;
 
@@ -104,5 +104,5 @@ class OrderProcessingEngineTest {
 
         assertTrue(report.render().contains("Total fees: $0.0"));
     }
- */
+ 
 }
