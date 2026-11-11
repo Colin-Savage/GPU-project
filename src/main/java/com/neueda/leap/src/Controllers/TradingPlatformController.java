@@ -40,15 +40,11 @@ public class TradingPlatformController {
 
     @PostMapping("/customers")
     public ResponseEntity<CustomerResponse> createCustomer(@RequestBody CustomerRequest request) {
-        // Business logic simulation
-        if ("existing@email.com".equals(request.email())) {
-            throw new com.neueda.leap.src.Exception.EmailConflictException("Email issue??");
-        }
-        var response = new CustomerResponse(101L, request.email(), request.password(), LocalDateTime.now(), AccountStatusEnum.ACTIVE);
+        CustomerResponse response = tradingService.createCustomer(request);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    //GETS ALL CUSTOMERS, PLEASE DONOT HAVE THIS IN FINAL PRODUCT
+    //GETS ALL CUSTOMERS, PLEASE DO NOT HAVE THIS IN FINAL PRODUCT
     @GetMapping("/get-customers")
     public List<Customer> getAllCustomers() {
         return tradingService.getAllCustomers();
