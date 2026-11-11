@@ -4,6 +4,8 @@ import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.Enums.*;
 import com.neueda.leap.src.Service.TradingService;
 import org.springframework.web.bind.annotation.*;
+
+import java.sql.Timestamp;
 //import org.springframework.web.bind.annotation.RequestParam;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -99,7 +101,8 @@ public class TradingPlatformController {
 
     @GetMapping("/cash-accounts/{cashAccountId}/fill-logs")
     public List<FillLogResponse> listFillLogs(@PathVariable Long cashAccountId) {
-        return List.of(new FillLogResponse(7001L, cashAccountId, -1755.00, "TRADE_EXECUTION", LocalDateTime.now()));
+       // return List.of(new FillLogResponse(7001L, cashAccountId, -1755.00, "TRADE_EXECUTION", Timestamp.now()));
+        return null;
     }
 
 

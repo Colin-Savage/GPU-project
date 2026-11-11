@@ -1,7 +1,9 @@
 package com.neueda.leap.src.repo;
 
 import com.neueda.leap.src.DTOs.Customer;
-import com.neueda.leap.src.DTOs.CustomerInsertParameters;
+import com.neueda.leap.src.DTOs.CustomerRequest;
+import com.neueda.leap.src.DTOs.CustomerResponse;
+
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
@@ -28,9 +30,19 @@ public interface TradingMapper {
     public List<Customer> getAllCustomers();
 
     // FIGURE OUT HOW TO HASH PASSWORDS
-    @Insert("INSERT INTO customers (first_name, last_name, email, password)" +
-    "VALUES (#{firstName}, #{lastName}, #{email}, #{password})")
-    @Options(useGeneratedKeys = true, keyProperty = "customerId,createdAt", keyColumn = "customer_id,created_at")
-    int createCustomer(CustomerInsertParameters parameters);
+    // @Insert("INSERT INTO customers (first_name, last_name, email, password)" +
+    // "VALUES (#{firstName}, #{lastName}, #{email}, #{password})")
+    // @Options(useGeneratedKeys = true, keyProperty = "customerId,createdAt", keyColumn = "customer_id,created_at")
+    // CustomerResponse createCustomer(CustomerRequest request);
 
+    @Select("""
+    INSERT INTO customers (first_name, last_name, email, password)
+    VALUES (#{firstName}, #{lastName}, #{email}, #{password})
+    RETURNING customer_id AS "customerId",
+              email,
+              password,
+              created_at AS "createdAt",
+              account_status AS "accountStatus"
+    """)
+CustomerResponse createCustomer(CustomerRequest request);
 }
