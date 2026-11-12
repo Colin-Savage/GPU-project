@@ -3,6 +3,7 @@ package com.neueda.leap.src.repo;
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.CustomerRequest;
 import com.neueda.leap.src.DTOs.CustomerResponse;
+import com.neueda.leap.src.DTOs.oldInstrumentResponse;
 
 import org.apache.ibatis.annotations.*;
 
