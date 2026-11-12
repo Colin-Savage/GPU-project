@@ -8,7 +8,7 @@ import java.sql.Timestamp;
 
 public class Customer {
 
-    private String clientId;
+    private int clientId;
     private String firstName;
     private String lastName;
     private String email;
@@ -20,7 +20,7 @@ public class Customer {
     private RoleEnum role;
 
     //NEED TO UPDATE THE DB AND THE CONSTRUCTOR WITH RISK LIMIT
-    public Customer(String clientId, String firstName, String lastName, String email, String password, Timestamp createdAt, AccountStatusEnum accountStatus, RoleEnum role) {
+    public Customer(int clientId, String firstName, String lastName, String email, String password, Timestamp createdAt, AccountStatusEnum accountStatus, RoleEnum role) {
         this.clientId = clientId;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -47,7 +47,7 @@ public class Customer {
         this.lastName = lastName;
     }
 
-    public void setClientId(String clientId) {
+    public void setClientId(int clientId) {
         this.clientId = clientId;
     }
 
@@ -91,7 +91,7 @@ public class Customer {
         this.email = email;
     }
 
-    public String getClientId() {
+    public int getClientId() {
         return clientId;
     }
 

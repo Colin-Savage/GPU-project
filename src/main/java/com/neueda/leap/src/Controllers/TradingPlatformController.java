@@ -40,17 +40,17 @@ public class TradingPlatformController {
     }
      */
 
-    @PostMapping("/customers")
-    public ResponseEntity<CustomerResponse> createCustomer(@RequestBody CustomerRequest request) {
-        CustomerResponse response = tradingService.createCustomer(request);
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
-    }
+    // @PostMapping("/customers")
+    // public ResponseEntity<CustomerResponse> createCustomer(@RequestBody CustomerRequest request) {
+    //     CustomerResponse response = tradingService.createCustomer(request);
+    //     return new ResponseEntity<>(response, HttpStatus.CREATED);
+    // }
 
     //GETS ALL CUSTOMERS, PLEASE DO NOT HAVE THIS IN FINAL PRODUCT
-    @GetMapping("/get-customers")
-    public List<Customer> getAllCustomers() {
-        return tradingService.getAllCustomers();
-    }
+    // @GetMapping("/get-customers")
+    // public List<Customer> getAllCustomers() {
+    //     return tradingService.getAllCustomers();
+    // }
 
     @GetMapping("/currencies")
     public List<CurrencyResponse> listCurrencies() {

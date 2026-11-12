@@ -46,5 +46,15 @@ public interface TradingMapper {
               account_status AS "accountStatus",
               customer_role AS "role"
     """)
-CustomerResponse createCustomer(CustomerRequest request);
+    CustomerResponse createCustomer(CustomerRequest request);
+
+    @Select("""
+        SELECT * FROM customers WHERE customer_id = #{id}
+    """)
+    Customer getCustomerById(int id);
+
+    @Select("""
+        SELECT * FROM customers WHERE email = #{email}
+        """)
+    Customer getCustomerByEmail(String email);
 }
