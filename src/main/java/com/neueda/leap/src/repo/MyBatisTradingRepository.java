@@ -21,4 +21,14 @@ public class MyBatisTradingRepository implements TradingRepository {
     public CustomerResponse createCustomer(CustomerRequest request) {
         return tradingMapper.createCustomer(request);
     }
+
+    @Override
+    public Customer getCustomerById(int id){
+        return tradingMapper.getCustomerById(id);
+    }
+
+    @Override 
+    public Customer getCustomerByEmail(String email){
+        return tradingMapper.getCustomerByEmail(email);
+    }
 }
