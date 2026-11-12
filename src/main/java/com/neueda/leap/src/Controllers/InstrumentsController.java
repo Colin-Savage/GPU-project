@@ -23,7 +23,7 @@ public class InstrumentsController {
     }
 
     @GetMapping("/instruments")
-    public ResponseEntity<List<oldInstrumentResponse>> getAllInstruments() {
+    public ResponseEntity<List<InstrumentResponse>> getAllInstruments() {
         return tradingService.getAllInstruments();
     }
 }
