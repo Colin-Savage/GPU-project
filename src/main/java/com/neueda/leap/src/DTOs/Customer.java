@@ -2,23 +2,25 @@ package com.neueda.leap.src.DTOs;
 
 import com.neueda.leap.src.Domain.Portfolio;
 import com.neueda.leap.src.Enums.AccountStatusEnum;
+import com.neueda.leap.src.Enums.RoleEnum;
 
 import java.sql.Timestamp;
 
 public class Customer {
 
-    private String clientId;
+    private int clientId;
     private String firstName;
     private String lastName;
     private String email;
     private String password;
     private Timestamp createdAt;
     private AccountStatusEnum accountStatus;
-    private double riskLimit = 0;
-    private Portfolio portfolio = new Portfolio();
+    //private double riskLimit = 0;
+    //private Portfolio portfolio = new Portfolio();
+    private RoleEnum role;
 
     //NEED TO UPDATE THE DB AND THE CONSTRUCTOR WITH RISK LIMIT
-    public Customer(String clientId, String firstName, String lastName, String email, String password, Timestamp createdAt, AccountStatusEnum accountStatus) {
+    public Customer(int clientId, String firstName, String lastName, String email, String password, Timestamp createdAt, AccountStatusEnum accountStatus, RoleEnum role) {
         this.clientId = clientId;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -26,6 +28,7 @@ public class Customer {
         this.password = password;
         this.createdAt = createdAt;
         this.accountStatus = accountStatus;
+        this.role = role;
     }
 
     public String getFirstName() {
@@ -44,17 +47,17 @@ public class Customer {
         this.lastName = lastName;
     }
 
-    public void setClientId(String clientId) {
+    public void setClientId(int clientId) {
         this.clientId = clientId;
     }
 
-    public void setPortfolio(Portfolio portfolio) {
-        this.portfolio = portfolio;
-    }
+    // public void setPortfolio(Portfolio portfolio) {
+    //     this.portfolio = portfolio;
+    // }
 
-    public void setRiskLimit(double riskLimit) {
-        this.riskLimit = riskLimit;
-    }
+    // public void setRiskLimit(double riskLimit) {
+    //     this.riskLimit = riskLimit;
+    // }
 
     public AccountStatusEnum getAccountStatus() {
         return accountStatus;
@@ -88,11 +91,20 @@ public class Customer {
         this.email = email;
     }
 
-    public String getClientId() {
+    public int getClientId() {
         return clientId;
     }
 
-    public Portfolio getPortfolio() {return portfolio;}
+    // public Portfolio getPortfolio() {return portfolio;}
 
-    public double getRiskLimit() {return riskLimit;}
+    // public double getRiskLimit() {return riskLimit;}
+
+
+    public RoleEnum getRole() {
+        return role;
+    }
+
+    public void setRole(RoleEnum role) {
+        this.role = role;
+    }
 }

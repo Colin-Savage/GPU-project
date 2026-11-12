@@ -13,4 +13,8 @@ public interface TradingRepository {
     public List<Customer> customers();
 
     CustomerResponse createCustomer(CustomerRequest request);
+
+    Customer getCustomerById(int id);
+
+    Customer getCustomerByEmail(String email);
 }

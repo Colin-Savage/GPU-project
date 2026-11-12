@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS currencies (
     name        CHAR(3) NOT NULL UNIQUE
 );
 
+-- TODO: SEE WHY ROLE DEFAULT DON'T WORK BROOOOOOOOO
 CREATE TABLE IF NOT EXISTS customers (
     customer_id    SERIAL PRIMARY KEY,
     first_name     VARCHAR(255) NOT NULL,
@@ -23,7 +24,9 @@ CREATE TABLE IF NOT EXISTS customers (
     password       VARCHAR(255) NOT NULL,
     created_at     TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     account_status VARCHAR(10) NOT NULL DEFAULT 'ACTIVE'
-                   CHECK (account_status IN ('ACTIVE', 'SUSPENDED', 'CLOSED'))
+                   CHECK (account_status IN ('ACTIVE', 'SUSPENDED', 'CLOSED')),
+    customer_role  VARCHAR(8) NOT NULL DEFAULT 'CUSTOMER' 
+                   CHECK (customer_role IN ('CUSTOMER', 'ADMIN'))
 );
 
 CREATE TABLE IF NOT EXISTS instruments (

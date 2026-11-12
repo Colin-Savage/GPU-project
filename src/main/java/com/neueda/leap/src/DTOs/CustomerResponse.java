@@ -1,7 +1,8 @@
 package com.neueda.leap.src.DTOs;
 
 import com.neueda.leap.src.Enums.AccountStatusEnum;
+import com.neueda.leap.src.Enums.RoleEnum;
 
-import java.time.LocalDateTime;
+import java.sql.Timestamp;
 
-public record CustomerResponse(Long customerId, String email, String password, LocalDateTime createdAt, AccountStatusEnum accountStatus) {}
+public record CustomerResponse(Long customerId, String email, String password, Timestamp createdAt, AccountStatusEnum accountStatus, RoleEnum role) {}
