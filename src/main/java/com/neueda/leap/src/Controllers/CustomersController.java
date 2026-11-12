@@ -25,7 +25,6 @@ public class CustomersController {
     private TradingService tradingService;
 
     public CustomersController(TradingService tradingService){
-        System.out.println("CustomersController constructor");
         this.tradingService = tradingService;
     }
 

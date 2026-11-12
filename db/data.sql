@@ -8,7 +8,7 @@ VALUES ('jane.doe@example.com', 'Jane', 'Doe','hashed_secure_password_123', 'ACT
 
 -- 3. Insert a Financial Instrument (linked to Currency ID 1)
 INSERT INTO instruments (currency_id, symbol, asset_class)
-VALUES (1, 'AAPL', 'equity');
+VALUES (1, 'AAPL', 'EQUITY_US');
 
 -- 4. Open a Cash Account for the Customer
 INSERT INTO cash_accounts (customer_id, currency_id, balance)

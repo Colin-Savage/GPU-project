@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS instruments (
     currency_id   INT NOT NULL REFERENCES currencies(currency_id),
     symbol        VARCHAR(10) NOT NULL UNIQUE,
     asset_class   VARCHAR(32) NOT NULL
-                  CHECK (asset_class IN ('equity', 'foreign exchange pair', 'crypto asset'))
+                  CHECK (asset_class IN ('EQUITY_US', 'EQUITY_UK', 'EQUITY_IN', 'FX', 'CRYPTO'))
 );
 
 CREATE TABLE IF NOT EXISTS live_quotes (

@@ -57,11 +57,11 @@ public class TradingPlatformController {
         return List.of(new CurrencyResponse(1L, "USD"), new CurrencyResponse(2L, "EUR"));
     }
 
-    @GetMapping("/instruments")
-    public List<InstrumentResponse> listInstruments() {
-        Object AssetClass;
-        return List.of(new InstrumentResponse(10L, 1L, "AAPL", AssetClassEnum.EQUITY_US));
-    }
+    // @GetMapping("/instruments")
+    // public List<InstrumentResponse> listInstruments() {
+    //     Object AssetClass;
+    //     return List.of(new InstrumentResponse(10L, 1L, "AAPL", AssetClassEnum.EQUITY_US));
+    // }
 
     @GetMapping("/instruments/{instrumentId}/quotes/latest")
     public LiveQuoteResponse getLatestQuote(@PathVariable Long instrumentId) {
