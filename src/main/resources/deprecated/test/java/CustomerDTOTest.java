@@ -10,7 +10,7 @@ import com.neueda.leap.src.DTOs.CustomerDTO;
 import com.neueda.leap.src.Enums.AccountStatusEnum;
 
 public class CustomerDTOTest {
-
+/*
     @Test
     void testConstructorAndGetters() {
         UUID id = UUID.randomUUID();
@@ -52,4 +52,5 @@ public class CustomerDTOTest {
         assertEquals(customer1.hashCode(), customer2.hashCode());
         assertNotEquals(customer1, customer3, "Customers with different IDs must not be equal");
     }
+ */
 }

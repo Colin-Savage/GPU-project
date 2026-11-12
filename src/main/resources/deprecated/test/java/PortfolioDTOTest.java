@@ -20,7 +20,7 @@ import com.neueda.leap.src.Enums.AssetClassEnum;
 import com.neueda.leap.src.Enums.OrderSideEnum;
 
 class PortfolioDTOTest {
-
+/*
     private final UUID clientId = UUID.randomUUID();
     private final Instant now = Instant.now();
     private InstrumentDTO btc;
@@ -135,4 +135,6 @@ class PortfolioDTOTest {
         OrderDTO untradable = new OrderDTO(null, clientId, btc, OrderSideEnum.BUY, new BigDecimal("0.01"), null, null);
         assertFalse(portfolio.canPlace(untradable));
     }
+
+ */
 }

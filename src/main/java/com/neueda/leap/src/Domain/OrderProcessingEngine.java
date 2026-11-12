@@ -1,5 +1,7 @@
 package com.neueda.leap.src.Domain;
 
+import com.neueda.leap.src.Domain.Client;
+
 import java.util.List;
 import java.util.Map;
 
@@ -10,7 +12,7 @@ public class OrderProcessingEngine {
     private final HoldingUpdater holdingUpdater;
 
     public OrderProcessingEngine(Map<String, Client> clients, OrderValidator validator,
-                                  HoldingUpdater holdingUpdater) {
+                                 HoldingUpdater holdingUpdater) {
         this.clients = clients;
         this.validator = validator;
         this.holdingUpdater = holdingUpdater;
