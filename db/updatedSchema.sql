@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
     created_at    TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     user_status   VARCHAR(10) NOT NULL DEFAULT 'ACTIVE'
                   CHECK (user_status IN ('ACTIVE', 'SUSPENDED', 'CLOSED')),
-    user_role     VARCHAR(8) NOT NULL DEFAULT 'CUSTOMER' 
+    user_role     VARCHAR(8) NOT NULL DEFAULT 'CUSTOMER',
                   CHECK (user_role IN ('CUSTOMER', 'SUPPORT', 'OPERATIONS', 'COMMERCIAL', 'COMPLIANCE'))
 );
 
