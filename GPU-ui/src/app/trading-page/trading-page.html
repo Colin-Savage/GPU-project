@@ -1,0 +1,69 @@
+<main class="workspace-shell">
+	<header class="workspace-header">
+		<a class="brand" routerLink="/" aria-label="Northstar home"><span class="brand-mark">N</span><span>northstar<span class="brand-dot">.</span></span></a>
+		<div class="header-right"><a class="dashboard-link" routerLink="/dashboard">← Dashboard</a><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
+	</header>
+
+	<section class="trading-content">
+		<a class="back-link" routerLink="/dashboard">← <span>Back to dashboard</span></a>
+		<div class="page-heading">
+			<div><p class="eyebrow">PRACTICE WITH CONFIDENCE</p><h1>Trade stocks</h1><p class="page-subtitle">Build an order preview using a sample stock, quantity, and price.</p></div>
+			<span class="demo-pill"><i></i> SIMULATION ONLY</span>
+		</div>
+
+		<div class="trading-layout">
+			<section class="trade-workspace">
+				<article class="trade-card search-card">
+					<div class="section-heading"><span class="step-number">1</span><div><h2>Find a stock</h2><p>Search by company name or ticker symbol</p></div></div>
+					<form class="stock-search" (ngSubmit)="searchStocks()">
+						<label class="visually-hidden" for="stock-search">Search stocks</label>
+						<input id="stock-search" name="searchTerm" type="search" [(ngModel)]="searchTerm" (ngModelChange)="searchPerformed = false" placeholder="Try AAPL or Apple" autocomplete="off" />
+						<button type="submit" class="search-button"><span aria-hidden="true">⌕</span> Search</button>
+					</form>
+					@if (searchResults.length > 0) {
+						<div class="search-results" aria-label="Stock search results">
+							@for (stock of searchResults; track stock.symbol) {
+								<button type="button" class="stock-result" (click)="selectStock(stock)">
+									<span class="stock-identity"><i class="stock-icon" [class]="'stock-icon ' + stock.tone">{{ stock.symbol.charAt(0) }}</i><span><b>{{ stock.symbol }}</b><small>{{ stock.name }}</small></span></span>
+									<span class="stock-price">${{ stock.price.toFixed(2) }} <em [class.negative]="stock.change.startsWith('-')">{{ stock.change }}</em></span>
+								</button>
+							}
+						</div>
+					  } @else if (searchPerformed && !selectedStock) {
+						<p class="search-hint">No matching demo stocks. Try AAPL, NVDA, MSFT, TSLA, or AMZN.</p>
+					}
+					@if (selectedStock) {
+						<div class="selected-stock"><span class="stock-identity"><i class="stock-icon" [class]="'stock-icon ' + selectedStock.tone">{{ selectedStock.symbol.charAt(0) }}</i><span><b>{{ selectedStock.symbol }}</b><small>{{ selectedStock.name }}</small></span></span><span class="selected-price"><b>${{ selectedStock.price.toFixed(2) }}</b><small>Illustrative share price</small></span></div>
+					}
+				</article>
+
+				<article class="trade-card order-card">
+					<div class="section-heading"><span class="step-number">2</span><div><h2>Build your order</h2><p>Choose a side and set the order details</p></div></div>
+					<div class="side-toggle" role="group" aria-label="Order side">
+						<button type="button" [class.active-buy]="orderSide === 'Buy'" [attr.aria-pressed]="orderSide === 'Buy'" (click)="setOrderSide('Buy')">↗ Buy</button>
+						<button type="button" [class.active-sell]="orderSide === 'Sell'" [attr.aria-pressed]="orderSide === 'Sell'" (click)="setOrderSide('Sell')">↙ Sell</button>
+					</div>
+					<div class="order-fields">
+						<div class="field-group"><label for="quantity">Quantity</label><div class="input-with-unit"><input id="quantity" name="quantity" type="number" min="1" step="1" [(ngModel)]="quantity" /><span>shares</span></div></div>
+						<div class="field-group"><label for="order-price">Price per share</label><div class="input-with-unit"><span class="currency-prefix">$</span><input id="order-price" name="orderPrice" type="number" min="0.01" step="0.01" [(ngModel)]="orderPrice" /><span>USD</span></div></div>
+					</div>
+					<div class="estimate-row"><span>Estimated {{ orderSide.toLowerCase() }} total</span><strong>${{ estimatedTotal.toFixed(2) }} <small>USD</small></strong></div>
+					<button type="button" class="place-order-button" [disabled]="!selectedStock" (click)="submitOrder()">Preview {{ orderSide.toLowerCase() }} order <span aria-hidden="true">→</span></button>
+					@if (orderMessage) { <p class="order-message" aria-live="polite">{{ orderMessage }}</p> }
+				</article>
+			</section>
+
+			<aside class="trade-sidebar">
+				<article class="side-card order-summary">
+					<div class="side-card-heading"><span class="summary-symbol">{{ selectedStock?.symbol ?? '—' }}</span><span class="summary-side" [class.summary-sell]="orderSide === 'Sell'">{{ orderSide.toUpperCase() }}</span></div>
+					<h2>Order preview</h2>
+					<p class="summary-intro">Review the details before previewing your simulated order.</p>
+					  <dl><div><dt>Stock</dt><dd>{{ selectedStock?.name ?? 'Not selected' }}</dd></div><div><dt>Quantity</dt><dd>{{ quantity || 0 }} share{{ quantity === 1 ? '' : 's' }}</dd></div><div><dt>Price per share</dt><dd>${{ (orderPrice || 0).toFixed(2) }}</dd></div></dl>
+					<div class="summary-total"><span>Estimated total</span><strong>${{ estimatedTotal.toFixed(2) }}</strong></div>
+					<a class="history-button" routerLink="/order-history">Go to order history <span aria-hidden="true">→</span></a>
+				</article>
+				<div class="simulation-note"><span>i</span><p><b>Practice mode</b><br />Prices are sample values. This page does not connect to a broker or place real orders.</p></div>
+			</aside>
+		</div>
+	</section>
+</main>
