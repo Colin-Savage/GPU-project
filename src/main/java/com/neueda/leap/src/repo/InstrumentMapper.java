@@ -14,7 +14,7 @@ public interface InstrumentMapper {
 
     @Results(id = "InstrumentResponseMap", value = {
         @Result(property = "instrumentId", column = "instrument_id", id = true),
-        @Result(property = "currencyId", column = "currency_id", id = true),
+        // @Result(property = "currencyId", column = "currency", id = true),
         @Result(property = "symbol", column = "symbol", id = true),
         @Result(property = "assetClass", column = "asset_class", id = true),
     })

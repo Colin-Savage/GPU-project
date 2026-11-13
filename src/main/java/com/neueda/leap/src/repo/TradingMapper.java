@@ -18,17 +18,17 @@ public interface TradingMapper {
     //will focus just on the customer table for dev purposes
 
     @Results(id = "CustomerResultMap", value = {
-            @Result(property = "clientId", column = "customer_id", id = true),
+            @Result(property = "clientId", column = "user_id", id = true),
             @Result(property = "firstName", column = "first_name", id = true),
             @Result(property = "lastName", column = "last_name", id = true),
             @Result(property = "email", column = "email", id = true),
-            @Result(property = "password", column = "password", id = true),
+            @Result(property = "password", column = "user_password", id = true),
             @Result(property = "createdAt", column = "created_at", id = true),
-            @Result(property = "accountStatus", column = "account_status", id = true),
-            @Result(property = "role", column = "customer_role", id = true),
+            @Result(property = "accountStatus", column = "user_status", id = true),
+            @Result(property = "role", column = "user_role", id = true),
     })
 
-    @Select("SELECT customer_id, first_name, last_name,email, password, created_at, account_status, customer_role FROM customers")
+    @Select("SELECT * FROM users")
     public List<Customer> getAllCustomers();
 
     // FIGURE OUT HOW TO HASH PASSWORDS
@@ -38,24 +38,24 @@ public interface TradingMapper {
     // CustomerResponse createCustomer(CustomerRequest request);
 
     @Select("""
-    INSERT INTO customers (first_name, last_name, email, password)
+    INSERT INTO users (first_name, last_name, email, user_password)
     VALUES (#{firstName}, #{lastName}, #{email}, #{password})
-    RETURNING customer_id AS "customerId",
+    RETURNING user_id AS "customerId",
               email,
-              password,
+              user_password,
               created_at AS "createdAt",
-              account_status AS "accountStatus",
-              customer_role AS "role"
+              user_status AS "accountStatus",
+              user_role AS "role"
     """)
     CustomerResponse createCustomer(CustomerRequest request);
 
     @Select("""
-        SELECT * FROM customers WHERE customer_id = #{id}
+        SELECT * FROM users WHERE user_id = #{id}
     """)
     Customer getCustomerById(int id);
 
     @Select("""
-        SELECT * FROM customers WHERE email = #{email}
+        SELECT * FROM users WHERE email = #{email}
         """)
     Customer getCustomerByEmail(String email);
 }
