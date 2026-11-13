@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS currencies (
     name        CHAR(3) NOT NULL UNIQUE
 );
 
--- TODO: SEE WHY ROLE DEFAULT DON'T WORK BROOOOOOOOO
+
 CREATE TABLE IF NOT EXISTS customers (
     customer_id    SERIAL PRIMARY KEY,
     first_name     VARCHAR(255) NOT NULL,

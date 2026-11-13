@@ -2,7 +2,10 @@ package com.neueda.leap.src.Enums;
 
 public enum RoleEnum {
     CUSTOMER("Customer"),
-    ADMIN("Admin");
+    SUPPORT("Support"),
+    OPERATIONS("Operations"),
+    COMMERCIAL("Commercial"),
+    COMPLIANCE("Compliance");
 
     private final String label;
 
