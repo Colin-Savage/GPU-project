@@ -104,4 +104,5 @@ class OrderProcessingEngineTest {
 
         assertTrue(report.render().contains("Total fees: $0.0"));
     }
+ 
 }
