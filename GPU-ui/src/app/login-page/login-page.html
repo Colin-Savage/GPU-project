@@ -1,0 +1,17 @@
+<main class="auth-shell">
+	<a class="brand auth-brand" routerLink="/" aria-label="Northstar home"><span class="brand-mark">N</span><span>northstar<span class="brand-dot">.</span></span></a>
+	<section class="auth-card">
+		<a class="back-link" routerLink="/">← <span>Back to home</span></a>
+		<div class="auth-heading"><p class="eyebrow">WELCOME BACK</p><h1>Good to see you.</h1><p>Log in to pick up where you left off.</p></div>
+		<form (ngSubmit)="submit()">
+			<label for="login-email">Email address</label>
+			<input id="login-email" name="email" type="email" autocomplete="username" [(ngModel)]="email" required />
+			<div class="label-row"><label for="login-password">Password</label><span class="demo-tag">DEMO CREDENTIALS</span></div>
+			<input id="login-password" name="password" type="password" autocomplete="current-password" [(ngModel)]="password" required />
+			<button class="submit-button" type="submit">Log in <span aria-hidden="true">→</span></button>
+		</form>
+		<p class="auth-switch">New to Northstar? <a routerLink="/register">Create an account</a></p>
+		<p class="demo-note"><span>i</span> Demo only — submitting takes you to the dashboard. No account is created.</p>
+	</section>
+	<footer class="auth-footer">Invest with intention <span>✳</span></footer>
+</main>

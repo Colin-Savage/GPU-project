@@ -1,0 +1,19 @@
+<main class="auth-shell">
+	<a class="brand auth-brand" routerLink="/" aria-label="Northstar home"><span class="brand-mark">N</span><span>northstar<span class="brand-dot">.</span></span></a>
+	<section class="auth-card">
+		<a class="back-link" routerLink="/">← <span>Back to home</span></a>
+		<div class="auth-heading"><p class="eyebrow">YOUR NEXT CHAPTER</p><h1>Start with a clear view.</h1><p>Create a demo profile and explore the dashboard.</p></div>
+		<form (ngSubmit)="submit()">
+			<label for="register-name">Full name</label>
+			<input id="register-name" name="name" type="text" autocomplete="name" [(ngModel)]="name" required />
+			<label for="register-email">Email address</label>
+			<input id="register-email" name="email" type="email" autocomplete="email" [(ngModel)]="email" required />
+			<div class="label-row"><label for="register-password">Password</label><span class="demo-tag">DEMO CREDENTIALS</span></div>
+			<input id="register-password" name="password" type="password" autocomplete="new-password" [(ngModel)]="password" required />
+			<button class="submit-button" type="submit">Create demo account <span aria-hidden="true">→</span></button>
+		</form>
+		<p class="auth-switch">Already have a profile? <a routerLink="/login">Log in</a></p>
+		<p class="demo-note"><span>i</span> Demo only — submitting takes you to the dashboard. No account is created.</p>
+	</section>
+	<footer class="auth-footer">Invest with intention <span>✳</span></footer>
+</main>
