@@ -1,0 +1,10 @@
+# Build output and local dependencies
+target/
+GPU-ui/node_modules/
+GPU-ui/dist/
+GPU-ui/.angular/
+.git/
+.idea/
+.vscode/
+.env
+*.iml
