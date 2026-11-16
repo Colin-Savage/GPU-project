@@ -23,4 +23,12 @@ public class TradingService {
         List<InstrumentResponse> instruments = repository.getAllInstruments();
         return new ResponseEntity<>(instruments, HttpStatus.OK);
     }
+
+    public ResponseEntity<InstrumentResponse> getInstrumentById(int instrumentId) {
+        InstrumentResponse instrument = repository.getInstrumentById(instrumentId);
+        if (instrument == null) {
+            return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
+        }
+        return new ResponseEntity<>(instrument, HttpStatus.OK);
+    }
 }
