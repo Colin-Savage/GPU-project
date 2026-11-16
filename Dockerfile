@@ -1,4 +1,13 @@
-FROM eclipse-temurin:21-jre-alpine
+FROM maven:3.9-eclipse-temurin-25-alpine AS build
+WORKDIR /workspace
+COPY pom.xml .
+COPY src ./src
+RUN mvn -B -DskipTests package
+
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
-COPY target/Golden-Goose.jar app.jar
-ENTRYPOINT ["java", "-jar", "app.jar"]
+COPY --from=build /workspace/target/Golden-Goose.jar app.jar
+COPY config ./config
+COPY db ./db
+EXPOSE 8081
+ENTRYPOINT ["java", "-jar", "app.jar", "--spring.config.additional-location=file:/app/config/"]
