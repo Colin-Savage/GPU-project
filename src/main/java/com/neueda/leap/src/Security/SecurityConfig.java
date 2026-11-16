@@ -38,13 +38,13 @@ public class SecurityConfig {
         authenticationConverter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
 
         //placeholder to test endpoints DONOT KEEP IN FINAL PRODUCT
-        http
+       /*  http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().permitAll());
 
-        return http.build();
-/* UNCOMMENT WHEN WE NEED ACTUAL AUTHERIZATION
+        return http.build();*/
+ //UNCOMMENT WHEN WE NEED ACTUAL AUTHORIZATION
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
@@ -56,6 +56,6 @@ public class SecurityConfig {
         return http.build();
         // include things like /login, /logout, /register, any other page where a user doesn't need to be authenticated
 
- */
+ 
     }
 }
