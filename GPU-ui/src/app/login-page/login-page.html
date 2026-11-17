@@ -2,17 +2,18 @@
 	<a class="brand auth-brand" routerLink="/" aria-label="Northstar home"><span class="brand-mark">N</span><span>northstar<span class="brand-dot">.</span></span></a>
 	<section class="auth-card">
 		<a class="back-link" routerLink="/">← <span>Back to home</span></a>
-		<div class="auth-heading"><p class="eyebrow">JWT AUTH STUB</p><h1>Sign in to continue.</h1><p>Sign in to access your dashboard and trading pages.</p></div>
+		<div class="auth-heading"><p class="eyebrow">WELCOME BACK</p><h1>Sign in to continue.</h1><p>Use your registered email and password.</p></div>
+		@if (registrationMessage) { <p class="form-message success" role="status">{{ registrationMessage }}</p> }
 		<form (ngSubmit)="submit()">
-			<label for="login-username">Username</label>
-			<input id="login-username" name="username" type="text" autocomplete="username" [(ngModel)]="username" required />
+			<label for="login-email">Email address</label>
+			<input id="login-email" name="email" type="email" autocomplete="username" [(ngModel)]="email" required />
 			<label for="login-password">Password</label>
 			<input id="login-password" name="password" type="password" autocomplete="current-password" [(ngModel)]="password" required />
 			<button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Signing in…' : 'Log in' }} <span aria-hidden="true">→</span></button>
 		</form>
 		@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
-		<p class="auth-switch">Use the auth stub account: <strong>alice / mission123</strong></p>
-		<p class="demo-note"><span>i</span> The stub issues a JWT for protected pages. Registration is available without signing in.</p>
+		<p class="auth-switch">New to Northstar? <a routerLink="/register">Create an account</a></p>
+		<p class="demo-note"><span>i</span> A valid account receives a JWT that grants access to protected pages.</p>
 	</section>
 	<footer class="auth-footer">Invest with intention <span>✳</span></footer>
 </main>

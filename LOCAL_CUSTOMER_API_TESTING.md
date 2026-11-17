@@ -1,26 +1,27 @@
-# Local Angular → JWT Stub → Spring Boot Test Guide
+# Local Angular → Spring Boot Authentication Test Guide
 
-This guide covers local public customer registration, followed by authentication with the development JWT stub to access protected Angular pages.
+This guide covers local public customer registration, database-backed email/password login, and JWT-protected Angular pages.
 
 ## What was implemented
 
 - Angular `provideHttpClient()` is registered in `GPU-ui/src/app/app.config.ts`.
-- `AuthService` posts login credentials to `http://localhost:4000/login` and stores the returned JWT in browser `sessionStorage`.
+- `AuthService` posts email/password credentials to `POST http://localhost:8081/auth/login` and stores the returned JWT in browser `sessionStorage`.
 - `CustomerService` posts customer JSON to `http://localhost:8081/customer` without requiring a JWT.
 - Spring Security permits only `POST /customer` anonymously; the other API requests still require a valid JWT.
-- The existing `/login` page signs in with the auth stub, stores its JWT in `sessionStorage`, and sends you to `/dashboard` after successful login.
-- The existing `/register` page submits first name, last name, email, password, and the `CUSTOMER` role. It displays the created customer ID on success and an error on failure.
+- The new Spring Boot login endpoint uses the existing database email lookup, checks that the account is active and the submitted password matches, and signs a one-hour HS256 JWT with the same secret used by the JWT decoder.
+- The existing `/login` page sends email/password to Spring Boot, stores its JWT in `sessionStorage`, and sends you to `/dashboard` after successful login.
+- The existing `/register` page submits first name, last name, email, password, and the `CUSTOMER` role. On success it redirects to `/login` with the email prefilled; on failure it stays on the form and displays an error.
 - The Angular route guard leaves `/login` and `/register` public and redirects unauthenticated visits to `/dashboard`, `/trade`, or `/order-history` to `/login`.
-- The auth stub allows browser requests from `http://localhost:4200`. Spring Security CORS is configured to allow that Angular origin and the authorization/content-type headers.
+- Spring Security CORS allows browser requests from `http://localhost:4200` and the authorization/content-type headers.
 - `CustomerRequest` has a no-argument constructor so Spring/Jackson can bind the submitted JSON through its setters.
 
 ## Prerequisites
 
-- Node.js and npm for Angular and the auth stub.
+- Node.js and npm for Angular.
 - Java 25 and Maven for the Spring Boot backend.
 - Docker Desktop with Docker Compose for PostgreSQL, or a PostgreSQL server configured to match the backend settings.
 
-Open four terminal sessions from the repository root. Start the services in this order.
+Open three terminal sessions from the repository root. Start the services in this order.
 
 ## 1. Start PostgreSQL
 
@@ -40,25 +41,13 @@ In terminal 2, from the repository root:
 mvn spring-boot:run
 ```
 
-The API listens on `http://localhost:8081`. The default `JWT_SHARED_SECRET` in `config/application.properties` matches the auth stub's default secret. If you override one, set both `JWT_SHARED_SECRET` and `JWT_SECRET` to the same value.
+The API listens on `http://localhost:8081`. The default `JWT_SHARED_SECRET` in `config/application.properties` is used both to sign and verify tokens. If you override it, restart the backend before testing login.
 
 **Database warning:** `spring.sql.init.mode=always` is enabled and `db/updatedSchema.sql` drops/recreates tables during backend startup. Use only a disposable local database for this test; do not point this setup at data you need to keep.
 
-## 3. Start the JWT auth stub
+## 3. Start Angular
 
 In terminal 3:
-
-```powershell
-Set-Location auth-stub
-npm install
-npm start
-```
-
-The stub listens on `http://localhost:4000`. Its development account is `alice` / `mission123`.
-
-## 4. Start Angular
-
-In terminal 4:
 
 ```powershell
 Set-Location GPU-ui
@@ -71,23 +60,23 @@ Open `http://localhost:4200`. Use that exact host and port during local testing;
 ## Run the browser test
 
 1. Open `http://localhost:4200/register` directly while logged out. The page should load without redirecting.
-2. Enter a new first name, last name, email, and a disposable customer password, then submit **Create customer**.
-3. A successful response displays the new customer ID. The backend responds with HTTP `201 Created`.
-4. Open browser Developer Tools → **Network**, select the `customer` request, and confirm it succeeds without an `Authorization` header.
-5. While still logged out, navigate to `http://localhost:4200/dashboard`; the route guard should redirect to `/login`.
-6. Log in with username `alice` and password `mission123`. A successful login stores the token in session storage and navigates to `/dashboard`; `/trade` and `/order-history` should now be accessible too.
-7. Try invalid credentials. The login page should show an error and should not grant access based on that attempt.
+2. Enter a new first name, last name, email, and a disposable customer password, then submit **Create account**.
+3. A successful response redirects to `/login` and prefills the registered email. The API returns HTTP `201 Created`.
+4. To test registration failure, try registering the same email again. The page should remain on the form and show an error.
+5. While logged out, navigate to `http://localhost:4200/dashboard`; the route guard should redirect to `/login`.
+6. Log in with the email and password registered above. A successful login stores the token in session storage and navigates to `/dashboard`; `/trade` and `/order-history` should now be accessible too.
+7. Try an incorrect password. The login page should show a generic failure message and must not grant access.
 
-The customer call is `POST http://localhost:8081/customer` and does not use a JWT. The login call is `POST http://localhost:4000/login`; the stub returns a signed token that Angular stores in session storage. The current stub uses fixed development accounts, so creating a customer in PostgreSQL does not add that customer's credentials to the auth stub. Use `alice` / `mission123` to test protected-page login.
+The customer call is `POST http://localhost:8081/customer` and does not use a JWT. The login call is `POST http://localhost:8081/auth/login`; Spring Boot checks the user's email/password against PostgreSQL and returns a signed token that Angular stores in session storage.
 
 ## Optional API checks
 
-From PowerShell, check that the auth stub returns a token:
+From PowerShell, check that valid database credentials return a token (use an email/password you registered):
 
 ```powershell
-curl.exe -i -X POST http://localhost:4000/login `
+curl.exe -i -X POST http://localhost:8081/auth/login `
   -H "Content-Type: application/json" `
-  -d '{"username":"alice","password":"mission123"}'
+  -d '{"email":"you@example.com","password":"your-test-password"}'
 ```
 
 Check the Spring Boot CORS preflight (replace `/customer` only if you are testing a different route):
@@ -103,9 +92,9 @@ The preflight should include `Access-Control-Allow-Origin: http://localhost:4200
 
 ## Troubleshooting
 
-- **Auth login fails or the browser reports a CORS error:** verify the auth stub is running on port `4000`, the Angular page is at exactly `http://localhost:4200`, and the credentials are correct.
+- **Login returns `401`:** confirm the email exists, the password exactly matches the registration value, and the account status is `ACTIVE`.
 - **Customer request returns `401`:** verify the running backend has the updated security configuration permitting anonymous `POST /customer`.
-- **Protected page redirects to login after successful sign-in:** confirm the auth stub returned a token and check the browser's session storage for `northstar.jwt`. If secrets were customized, make `JWT_SECRET` and `JWT_SHARED_SECRET` identical, then restart both services.
+- **Protected page redirects to login after successful sign-in:** check that the browser's session storage contains `northstar.jwt`, and that the backend is using the configured JWT shared secret.
 - **Request reports a CORS error:** verify the relevant service is running and allows `http://localhost:4200`. CORS preflight is handled without authentication; customer registration itself is also anonymous.
 - **Customer request fails with a database or server error:** verify PostgreSQL is ready on port `5432`, backend database credentials match, and the submitted email is not already in use.
 

@@ -2,7 +2,7 @@
 	<a class="brand auth-brand" routerLink="/" aria-label="Northstar home"><span class="brand-mark">N</span><span>northstar<span class="brand-dot">.</span></span></a>
 	<section class="auth-card">
 		<a class="back-link" routerLink="/">← <span>Back to home</span></a>
-		<div class="auth-heading"><p class="eyebrow">CUSTOMER API</p><h1>Create a customer.</h1><p>Submit a customer record to the Spring Boot API.</p></div>
+		<div class="auth-heading"><p class="eyebrow">CREATE ACCOUNT</p><h1>Start with a clear view.</h1><p>Register to create your customer account.</p></div>
 		<form (ngSubmit)="submit()">
 			<label for="register-first-name">First name</label>
 			<input id="register-first-name" name="firstName" type="text" autocomplete="given-name" [(ngModel)]="firstName" required />
@@ -15,9 +15,8 @@
 			<button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Creating…' : 'Create customer' }} <span aria-hidden="true">→</span></button>
 		</form>
 		@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
-		@if (successMessage) { <p class="form-message success" role="status">{{ successMessage }}</p> }
 		<p class="auth-switch">Already registered? <a routerLink="/login">Log in</a></p>
-		<p class="demo-note"><span>i</span> Registration is public. For this development stub, protected-page login uses alice / mission123.</p>
+		<p class="demo-note"><span>i</span> After registration, you’ll be redirected to log in with your new account.</p>
 	</section>
 	<footer class="auth-footer">Invest with intention <span>✳</span></footer>
 </main>

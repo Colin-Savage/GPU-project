@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CustomerService } from '../services/customer.service';
 
 @Component({
@@ -15,14 +16,15 @@ export class RegisterPage {
   email = '';
   password = '';
   errorMessage = '';
-  successMessage = '';
   isSubmitting = false;
 
-  constructor(private readonly customers: CustomerService) {}
+  constructor(
+    private readonly customers: CustomerService,
+    private readonly router: Router,
+  ) {}
 
   submit(): void {
     this.errorMessage = '';
-    this.successMessage = '';
     this.isSubmitting = true;
     this.customers.createCustomer({
       firstName: this.firstName,
@@ -32,16 +34,17 @@ export class RegisterPage {
       role: 'CUSTOMER',
     }).subscribe({
       next: (customer) => {
-        this.successMessage = `Customer created successfully (ID ${customer.customerId}).`;
-        this.firstName = '';
-        this.lastName = '';
-        this.email = '';
-        this.password = '';
+        void this.router.navigate(['/login'], {
+          queryParams: { registered: '1', email: this.email },
+        });
       },
       error: (error: unknown) => {
-        this.errorMessage = error instanceof Error
-          ? error.message
-          : 'Customer creation failed. Check the API, JWT, and submitted details.';
+        this.errorMessage = error instanceof HttpErrorResponse
+          ? error.status === 0
+            ? 'Could not reach the server. Check that the backend is running and try again.'
+            : `Registration failed (${error.status}). Check the submitted details; the email may already be registered.`
+          : 'Registration failed. Check the submitted details and try again.';
+        this.isSubmitting = false;
       },
       complete: () => this.isSubmitting = false,
     });

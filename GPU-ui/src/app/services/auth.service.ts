@@ -8,13 +8,13 @@ interface LoginResponse {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly authUrl = 'http://localhost:4000';
+  private readonly authUrl = 'http://localhost:8081/auth/login';
   private readonly tokenKey = 'northstar.jwt';
 
   constructor(private readonly http: HttpClient) {}
 
-  login(username: string, password: string): Observable<void> {
-    return this.http.post<LoginResponse>(`${this.authUrl}/login`, { username, password }).pipe(
+  login(email: string, password: string): Observable<void> {
+    return this.http.post<LoginResponse>(this.authUrl, { email, password }).pipe(
       tap(({ token }) => sessionStorage.setItem(this.tokenKey, token)),
       map(() => undefined),
     );
