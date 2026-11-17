@@ -1,14 +1,16 @@
 # Local Angular → JWT Stub → Spring Boot Test Guide
 
-This guide covers the local browser flow for creating a customer through the Angular UI, authenticating with the development JWT stub, and sending the authenticated request to Spring Boot.
+This guide covers local public customer registration, followed by authentication with the development JWT stub to access protected Angular pages.
 
 ## What was implemented
 
 - Angular `provideHttpClient()` is registered in `GPU-ui/src/app/app.config.ts`.
 - `AuthService` posts login credentials to `http://localhost:4000/login` and stores the returned JWT in browser `sessionStorage`.
-- `CustomerService` posts the customer JSON to `http://localhost:8081/customer` with `Authorization: Bearer <token>`.
-- The existing `/login` page signs in with the auth stub and sends you to `/register` after a successful login.
+- `CustomerService` posts customer JSON to `http://localhost:8081/customer` without requiring a JWT.
+- Spring Security permits only `POST /customer` anonymously; the other API requests still require a valid JWT.
+- The existing `/login` page signs in with the auth stub, stores its JWT in `sessionStorage`, and sends you to `/dashboard` after successful login.
 - The existing `/register` page submits first name, last name, email, password, and the `CUSTOMER` role. It displays the created customer ID on success and an error on failure.
+- The Angular route guard leaves `/login` and `/register` public and redirects unauthenticated visits to `/dashboard`, `/trade`, or `/order-history` to `/login`.
 - The auth stub allows browser requests from `http://localhost:4200`. Spring Security CORS is configured to allow that Angular origin and the authorization/content-type headers.
 - `CustomerRequest` has a no-argument constructor so Spring/Jackson can bind the submitted JSON through its setters.
 
@@ -68,14 +70,15 @@ Open `http://localhost:4200`. Use that exact host and port during local testing;
 
 ## Run the browser test
 
-1. Open `http://localhost:4200/login`.
-2. Log in with username `alice` and password `mission123`.
-3. Confirm the app navigates to `/register`.
-4. Enter a new first name, last name, email, and a disposable customer password, then submit **Create customer**.
-5. A successful response displays the new customer ID. The backend responds with HTTP `201 Created`.
-6. To verify the authentication header, open browser Developer Tools → **Network**, select the `customer` request, and confirm the request includes `Authorization: Bearer …`. Do not copy or share the token.
+1. Open `http://localhost:4200/register` directly while logged out. The page should load without redirecting.
+2. Enter a new first name, last name, email, and a disposable customer password, then submit **Create customer**.
+3. A successful response displays the new customer ID. The backend responds with HTTP `201 Created`.
+4. Open browser Developer Tools → **Network**, select the `customer` request, and confirm it succeeds without an `Authorization` header.
+5. While still logged out, navigate to `http://localhost:4200/dashboard`; the route guard should redirect to `/login`.
+6. Log in with username `alice` and password `mission123`. A successful login stores the token in session storage and navigates to `/dashboard`; `/trade` and `/order-history` should now be accessible too.
+7. Try invalid credentials. The login page should show an error and should not grant access based on that attempt.
 
-The first login call is `POST http://localhost:4000/login`. The subsequent customer call is `POST http://localhost:8081/customer`; Spring Security validates the JWT signature and the API writes to PostgreSQL.
+The customer call is `POST http://localhost:8081/customer` and does not use a JWT. The login call is `POST http://localhost:4000/login`; the stub returns a signed token that Angular stores in session storage. The current stub uses fixed development accounts, so creating a customer in PostgreSQL does not add that customer's credentials to the auth stub. Use `alice` / `mission123` to test protected-page login.
 
 ## Optional API checks
 
@@ -96,13 +99,14 @@ curl.exe -i -X OPTIONS http://localhost:8081/customer `
   -H "Access-Control-Request-Headers: authorization,content-type"
 ```
 
-The preflight should include `Access-Control-Allow-Origin: http://localhost:4200`. A direct `POST /customer` without a valid bearer token should be rejected; that confirms the endpoint remains protected.
+The preflight should include `Access-Control-Allow-Origin: http://localhost:4200`. A valid body sent to `POST /customer` without a bearer token should be accepted with `201 Created`; requests to other protected backend routes should still require a valid token.
 
 ## Troubleshooting
 
 - **Auth login fails or the browser reports a CORS error:** verify the auth stub is running on port `4000`, the Angular page is at exactly `http://localhost:4200`, and the credentials are correct.
-- **Customer request returns `401`:** log in again and check the request has an `Authorization: Bearer …` header. If secrets were customized, make `JWT_SECRET` and `JWT_SHARED_SECRET` identical, then restart both services.
-- **Customer request reports a CORS error:** verify Spring Boot is running on port `8081` and its allowed origin includes `http://localhost:4200`. CORS preflight is unauthenticated, but the actual customer request still requires a JWT.
+- **Customer request returns `401`:** verify the running backend has the updated security configuration permitting anonymous `POST /customer`.
+- **Protected page redirects to login after successful sign-in:** confirm the auth stub returned a token and check the browser's session storage for `northstar.jwt`. If secrets were customized, make `JWT_SECRET` and `JWT_SHARED_SECRET` identical, then restart both services.
+- **Request reports a CORS error:** verify the relevant service is running and allows `http://localhost:4200`. CORS preflight is handled without authentication; customer registration itself is also anonymous.
 - **Customer request fails with a database or server error:** verify PostgreSQL is ready on port `5432`, backend database credentials match, and the submitted email is not already in use.
 
 ## Safety note

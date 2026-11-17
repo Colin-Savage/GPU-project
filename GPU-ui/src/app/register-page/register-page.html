@@ -16,8 +16,8 @@
 		</form>
 		@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
 		@if (successMessage) { <p class="form-message success" role="status">{{ successMessage }}</p> }
-		<p class="auth-switch">Need a JWT first? <a routerLink="/login">Log in to the auth stub</a></p>
-		<p class="demo-note"><span>i</span> Login with the stub before submitting. The API requires a valid bearer JWT.</p>
+		<p class="auth-switch">Already registered? <a routerLink="/login">Log in</a></p>
+		<p class="demo-note"><span>i</span> Registration is public. For this development stub, protected-page login uses alice / mission123.</p>
 	</section>
 	<footer class="auth-footer">Invest with intention <span>✳</span></footer>
 </main>

@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { AuthService } from './auth.service';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 export interface CreateCustomerRequest {
   firstName: string;
@@ -23,18 +22,9 @@ export interface CreateCustomerResponse {
 export class CustomerService {
   private readonly customerUrl = 'http://localhost:8081/customer';
 
-  constructor(
-    private readonly http: HttpClient,
-    private readonly auth: AuthService,
-  ) {}
+  constructor(private readonly http: HttpClient) {}
 
   createCustomer(customer: CreateCustomerRequest): Observable<CreateCustomerResponse> {
-    const token = this.auth.token;
-    if (!token) {
-      return throwError(() => new Error('Please log in before creating a customer.'));
-    }
-
-    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
-    return this.http.post<CreateCustomerResponse>(this.customerUrl, customer, { headers });
+    return this.http.post<CreateCustomerResponse>(this.customerUrl, customer);
   }
 }

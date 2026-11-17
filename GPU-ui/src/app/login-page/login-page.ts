@@ -24,7 +24,7 @@ export class LoginPage {
     this.errorMessage = '';
     this.isSubmitting = true;
     this.auth.login(this.username, this.password).subscribe({
-      next: () => void this.router.navigate(['/register']),
+      next: () => void this.router.navigate(['/dashboard']),
       error: () => {
         this.errorMessage = 'Login failed. Check the auth stub is running and verify your credentials.';
         this.isSubmitting = false;

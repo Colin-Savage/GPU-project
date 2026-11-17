@@ -2,7 +2,7 @@
 	<a class="brand auth-brand" routerLink="/" aria-label="Northstar home"><span class="brand-mark">N</span><span>northstar<span class="brand-dot">.</span></span></a>
 	<section class="auth-card">
 		<a class="back-link" routerLink="/">← <span>Back to home</span></a>
-		<div class="auth-heading"><p class="eyebrow">JWT AUTH STUB</p><h1>Sign in to continue.</h1><p>Sign in to authorize customer creation with the backend.</p></div>
+		<div class="auth-heading"><p class="eyebrow">JWT AUTH STUB</p><h1>Sign in to continue.</h1><p>Sign in to access your dashboard and trading pages.</p></div>
 		<form (ngSubmit)="submit()">
 			<label for="login-username">Username</label>
 			<input id="login-username" name="username" type="text" autocomplete="username" [(ngModel)]="username" required />
@@ -12,7 +12,7 @@
 		</form>
 		@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
 		<p class="auth-switch">Use the auth stub account: <strong>alice / mission123</strong></p>
-		<p class="demo-note"><span>i</span> The stub issues a JWT; the Spring Boot API verifies it when creating a customer.</p>
+		<p class="demo-note"><span>i</span> The stub issues a JWT for protected pages. Registration is available without signing in.</p>
 	</section>
 	<footer class="auth-footer">Invest with intention <span>✳</span></footer>
 </main>
