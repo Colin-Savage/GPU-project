@@ -2,18 +2,22 @@
 	<a class="brand auth-brand" routerLink="/" aria-label="Northstar home"><span class="brand-mark">N</span><span>northstar<span class="brand-dot">.</span></span></a>
 	<section class="auth-card">
 		<a class="back-link" routerLink="/">← <span>Back to home</span></a>
-		<div class="auth-heading"><p class="eyebrow">YOUR NEXT CHAPTER</p><h1>Start with a clear view.</h1><p>Create a demo profile and explore the dashboard.</p></div>
+		<div class="auth-heading"><p class="eyebrow">CUSTOMER API</p><h1>Create a customer.</h1><p>Submit a customer record to the Spring Boot API.</p></div>
 		<form (ngSubmit)="submit()">
-			<label for="register-name">Full name</label>
-			<input id="register-name" name="name" type="text" autocomplete="name" [(ngModel)]="name" required />
+			<label for="register-first-name">First name</label>
+			<input id="register-first-name" name="firstName" type="text" autocomplete="given-name" [(ngModel)]="firstName" required />
+			<label for="register-last-name">Last name</label>
+			<input id="register-last-name" name="lastName" type="text" autocomplete="family-name" [(ngModel)]="lastName" required />
 			<label for="register-email">Email address</label>
 			<input id="register-email" name="email" type="email" autocomplete="email" [(ngModel)]="email" required />
-			<div class="label-row"><label for="register-password">Password</label><span class="demo-tag">DEMO CREDENTIALS</span></div>
+			<label for="register-password">Customer password</label>
 			<input id="register-password" name="password" type="password" autocomplete="new-password" [(ngModel)]="password" required />
-			<button class="submit-button" type="submit">Create demo account <span aria-hidden="true">→</span></button>
+			<button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Creating…' : 'Create customer' }} <span aria-hidden="true">→</span></button>
 		</form>
-		<p class="auth-switch">Already have a profile? <a routerLink="/login">Log in</a></p>
-		<p class="demo-note"><span>i</span> Demo only — submitting takes you to the dashboard. No account is created.</p>
+		@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
+		@if (successMessage) { <p class="form-message success" role="status">{{ successMessage }}</p> }
+		<p class="auth-switch">Need a JWT first? <a routerLink="/login">Log in to the auth stub</a></p>
+		<p class="demo-note"><span>i</span> Login with the stub before submitting. The API requires a valid bearer JWT.</p>
 	</section>
 	<footer class="auth-footer">Invest with intention <span>✳</span></footer>
 </main>

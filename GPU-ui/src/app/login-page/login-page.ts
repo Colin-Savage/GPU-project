@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   imports: [FormsModule, RouterLink],
@@ -9,12 +10,26 @@ import { Router, RouterLink } from '@angular/router';
   templateUrl: './login-page.html',
 })
 export class LoginPage {
-  email = 'trader@example.com';
-  password = 'demo1234';
+  username = '';
+  password = '';
+  errorMessage = '';
+  isSubmitting = false;
 
-  constructor(private readonly router: Router) {}
+  constructor(
+    private readonly router: Router,
+    private readonly auth: AuthService,
+  ) {}
 
   submit(): void {
-    void this.router.navigate(['/dashboard']);
+    this.errorMessage = '';
+    this.isSubmitting = true;
+    this.auth.login(this.username, this.password).subscribe({
+      next: () => void this.router.navigate(['/register']),
+      error: () => {
+        this.errorMessage = 'Login failed. Check the auth stub is running and verify your credentials.';
+        this.isSubmitting = false;
+      },
+      complete: () => this.isSubmitting = false,
+    });
   }
 }

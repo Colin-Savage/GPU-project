@@ -11,6 +11,9 @@ public class CustomerRequest{
     RoleEnum role;
 
     // remove setters?
+    public CustomerRequest() {
+    }
+
     public CustomerRequest(String firstName, String lastName, String email, String password, RoleEnum role) {
         this.firstName = firstName;
         this.lastName = lastName;
