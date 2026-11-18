@@ -9,6 +9,8 @@ import com.neueda.leap.src.DTOs.LoginRequest;
 import com.neueda.leap.src.DTOs.LoginResponse;
 import com.neueda.leap.src.Enums.AccountStatusEnum;
 import com.neueda.leap.src.Service.TradingService;
+import com.neueda.leap.src.Service.UsersService;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -22,11 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class AuthController {
-    private final TradingService tradingService;
+    private final UsersService usersService;
     private final JwtEncoder jwtEncoder;
 
-    public AuthController(TradingService tradingService, JwtEncoder jwtEncoder) {
-        this.tradingService = tradingService;
+    public AuthController(UsersService tradingService, JwtEncoder jwtEncoder) {
+        this.usersService = tradingService;
         this.jwtEncoder = jwtEncoder;
     }
 
@@ -36,7 +38,7 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        Customer customer = tradingService.getCustomerByEmail(request.email()).getBody();
+        Customer customer = usersService.getCustomerByEmail(request.email()).getBody();
         if (customer == null
                 || !request.password().equals(customer.getPassword())
                 || customer.getAccountStatus() != AccountStatusEnum.ACTIVE) {
