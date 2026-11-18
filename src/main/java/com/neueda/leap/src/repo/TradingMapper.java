@@ -3,6 +3,8 @@ package com.neueda.leap.src.repo;
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.CustomerRequest;
 import com.neueda.leap.src.DTOs.CustomerResponse;
+import com.neueda.leap.src.Enums.AccountStatusEnum;
+import com.neueda.leap.src.Enums.RoleEnum;
 import com.neueda.leap.src.DTOs.oldInstrumentResponse;
 
 import org.apache.ibatis.annotations.*;
@@ -57,5 +59,15 @@ public interface TradingMapper {
     @Select("""
         SELECT * FROM users WHERE email = #{email}
         """)
+    @ConstructorArgs({
+            @Arg(column = "user_id", javaType = int.class),
+            @Arg(column = "first_name", javaType = String.class),
+            @Arg(column = "last_name", javaType = String.class),
+            @Arg(column = "email", javaType = String.class),
+            @Arg(column = "user_password", javaType = String.class),
+            @Arg(column = "created_at", javaType = java.sql.Timestamp.class),
+            @Arg(column = "user_status", javaType = AccountStatusEnum.class),
+            @Arg(column = "user_role", javaType = RoleEnum.class)
+    })
     Customer getCustomerByEmail(String email);
 }

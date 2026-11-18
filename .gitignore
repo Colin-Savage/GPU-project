@@ -16,6 +16,7 @@ target/
 # Node
 /node_modules
 /GPU-ui/node_modules/
+/auth-stub/node_modules
 npm-debug.log
 yarn-error.log
 

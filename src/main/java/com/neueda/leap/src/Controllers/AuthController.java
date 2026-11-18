@@ -1,0 +1,59 @@
+package com.neueda.leap.src.Controllers;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
+import com.neueda.leap.src.DTOs.Customer;
+import com.neueda.leap.src.DTOs.LoginRequest;
+import com.neueda.leap.src.DTOs.LoginResponse;
+import com.neueda.leap.src.Enums.AccountStatusEnum;
+import com.neueda.leap.src.Service.TradingService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class AuthController {
+    private final TradingService tradingService;
+    private final JwtEncoder jwtEncoder;
+
+    public AuthController(TradingService tradingService, JwtEncoder jwtEncoder) {
+        this.tradingService = tradingService;
+        this.jwtEncoder = jwtEncoder;
+    }
+
+    @PostMapping("/auth/login")
+    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
+        if (request.email() == null || request.password() == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        Customer customer = tradingService.getCustomerByEmail(request.email()).getBody();
+        if (customer == null
+                || !request.password().equals(customer.getPassword())
+                || customer.getAccountStatus() != AccountStatusEnum.ACTIVE) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        Instant now = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer("golden-goose")
+                .issuedAt(now)
+                .expiresAt(now.plus(1, ChronoUnit.HOURS))
+                .subject(customer.getEmail())
+                .claim("roles", List.of(customer.getRole().name()))
+                .build();
+        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+        String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+
+        return ResponseEntity.ok(new LoginResponse(token));
+    }
+}
