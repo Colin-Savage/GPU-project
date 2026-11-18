@@ -5,7 +5,6 @@ import com.neueda.leap.src.DTOs.CustomerRequest;
 import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.InstrumentResponse;
-import com.neueda.leap.src.DTOs.oldInstrumentResponse;
 import com.neueda.leap.src.Domain.Instrument;
 
 import java.util.List;

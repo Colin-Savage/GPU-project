@@ -5,7 +5,6 @@ import com.neueda.leap.src.DTOs.CustomerRequest;
 import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.InstrumentResponse;
-import com.neueda.leap.src.DTOs.oldInstrumentResponse;
 import com.neueda.leap.src.Domain.Instrument;
 
 import org.springframework.context.annotation.Primary;
@@ -22,7 +21,6 @@ public class MyBatisTradingRepository implements TradingRepository {
     public MyBatisTradingRepository(TradingMapper tradingMapper, InstrumentMapper instrumentMapper, HoldingsMapper holdingsMapper) {this.tradingMapper = tradingMapper;
         this.instrumentMapper = instrumentMapper;
         this.holdingsMapper = holdingsMapper;
-
     }
 
     @Override

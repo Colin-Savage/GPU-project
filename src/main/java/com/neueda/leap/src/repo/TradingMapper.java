@@ -5,7 +5,6 @@ import com.neueda.leap.src.DTOs.CustomerRequest;
 import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.Enums.AccountStatusEnum;
 import com.neueda.leap.src.Enums.RoleEnum;
-import com.neueda.leap.src.DTOs.oldInstrumentResponse;
 
 import org.apache.ibatis.annotations.*;
 
@@ -40,14 +39,14 @@ public interface TradingMapper {
     // CustomerResponse createCustomer(CustomerRequest request);
 
     @Select("""
-    INSERT INTO users (first_name, last_name, email, user_password)
-    VALUES (#{firstName}, #{lastName}, #{email}, #{password})
+    INSERT INTO users (first_name, last_name, email, user_password, user_role)
+    VALUES (#{firstName}, #{lastName}, #{email}, #{password}, #{role})
     RETURNING user_id AS "customerId",
               email,
               user_password,
+              user_role AS "role",
               created_at AS "createdAt",
-              user_status AS "accountStatus",
-              user_role AS "role"
+              user_status AS "accountStatus"
     """)
     CustomerResponse createCustomer(CustomerRequest request);
 
@@ -65,9 +64,9 @@ public interface TradingMapper {
             @Arg(column = "last_name", javaType = String.class),
             @Arg(column = "email", javaType = String.class),
             @Arg(column = "user_password", javaType = String.class),
+            @Arg(column = "user_role", javaType = RoleEnum.class),
             @Arg(column = "created_at", javaType = java.sql.Timestamp.class),
             @Arg(column = "user_status", javaType = AccountStatusEnum.class),
-            @Arg(column = "user_role", javaType = RoleEnum.class)
     })
     Customer getCustomerByEmail(String email);
 }
