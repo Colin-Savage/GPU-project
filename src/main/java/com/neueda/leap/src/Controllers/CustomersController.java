@@ -46,8 +46,9 @@ public class CustomersController {
         return usersService.getCustomerById(id);
     }
 
-    @GetMapping("/customer/email")
-    public ResponseEntity<Customer> getCustomerByEmail(@RequestBody String email) {
+    // Probably deprecated, may not be needed later
+    @GetMapping("/customer/email/{email}")
+    public ResponseEntity<Customer> getCustomerByEmail(@PathVariable String email) {
         return usersService.getCustomerByEmail(email);
     }
     
