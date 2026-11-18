@@ -5,3 +5,8 @@
 .form-message { margin: 14px 0 0; padding: 11px 12px; border-radius: 7px; font-size: 12px; line-height: 1.5; }.form-message.error { background: #fff3f1; color: #a53d2d; }.form-message.success { background: #f0f8ed; color: #3e7045; }
 .demo-note { display: flex; align-items: flex-start; gap: 9px; margin: 20px 0 0; padding: 12px; border-radius: 7px; background: #f5f8f1; color: #7c897b; font-size: 10px; line-height: 1.5; }.demo-note span { flex: 0 0 15px; height: 15px; display: grid; place-items: center; border: 1px solid #a9bb9e; border-radius: 50%; color: #6a8a5a; font: 700 9px serif; }.auth-footer { color: #909b92; font-size: 10px; }.auth-footer span { margin-left: 5px; color: #73a65a; }
 @media (max-width: 480px) { .auth-card { padding: 27px 23px 23px; }.auth-heading h1 { font-size: 24px; } }
+.role-selection { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin: 3px 0 5px; padding: 11px 12px 12px; border: 1px solid #dfe6de; border-radius: 7px; }
+.role-selection legend { padding: 0 5px; color: #38453d; font-size: 12px; font-weight: 700; }
+.role-selection legend span { color: #7b877e; font-size: 10px; font-weight: 400; }
+.auth-card .role-option { display: flex; align-items: center; gap: 7px; color: #38453d; cursor: pointer; font-size: 12px; font-weight: 500; }
+.auth-card .role-option input[type="checkbox"] { width: 15px; height: 15px; flex: 0 0 15px; margin: 0; padding: 0; accent-color: var(--green); cursor: pointer; }

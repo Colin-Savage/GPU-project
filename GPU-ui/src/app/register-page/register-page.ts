@@ -11,10 +11,18 @@ import { CustomerService } from '../services/customer.service';
   templateUrl: './register-page.html',
 })
 export class RegisterPage {
+  readonly roles = [
+    { label: 'Customer', value: 'CUSTOMER' },
+    { label: 'Support', value: 'SUPPORT' },
+    { label: 'Operations', value: 'OPERATIONS' },
+    { label: 'Commercial', value: 'COMMERCIAL' },
+    { label: 'Compliance', value: 'COMPLIANCE' },
+  ] as const;
   firstName = '';
   lastName = '';
   email = '';
   password = '';
+  selectedRole: (typeof this.roles)[number]['value'] | '' = '';
   errorMessage = '';
   isSubmitting = false;
 
@@ -25,13 +33,18 @@ export class RegisterPage {
 
   submit(): void {
     this.errorMessage = '';
+    if (!this.selectedRole) {
+      this.errorMessage = 'Select one role to continue.';
+      return;
+    }
+
     this.isSubmitting = true;
     this.customers.createCustomer({
       firstName: this.firstName,
       lastName: this.lastName,
       email: this.email,
       password: this.password,
-      role: 'CUSTOMER',
+      role: this.selectedRole,
     }).subscribe({
       next: (customer) => {
         void this.router.navigate(['/login'], {
@@ -48,5 +61,9 @@ export class RegisterPage {
       },
       complete: () => this.isSubmitting = false,
     });
+  }
+
+  selectRole(role: (typeof this.roles)[number]['value'], event: Event): void {
+    this.selectedRole = (event.target as HTMLInputElement).checked ? role : '';
   }
 }

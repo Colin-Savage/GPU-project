@@ -9,6 +9,8 @@ target/
 #Added from .gitignore made from angular init
 # Compiled output
 /dist
+/GPU-ui/dist/
+
 /tmp
 /out-tsc
 /bazel-out
