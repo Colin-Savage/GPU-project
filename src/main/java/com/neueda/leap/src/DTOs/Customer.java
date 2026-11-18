@@ -19,15 +19,15 @@ public class Customer {
     private RoleEnum role;
 
     //NEED TO UPDATE THE DB AND THE CONSTRUCTOR WITH RISK LIMIT
-    public Customer(int clientId, String firstName, String lastName, String email, String password, Timestamp createdAt, AccountStatusEnum accountStatus, RoleEnum role) {
+    public Customer(int clientId, String firstName, String lastName, String email, String password, RoleEnum role, Timestamp createdAt, AccountStatusEnum accountStatus) {
         this.clientId = clientId;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
+        this.role = role;
         this.createdAt = createdAt;
         this.accountStatus = accountStatus;
-        this.role = role;
     }
 
     public String getFirstName() {

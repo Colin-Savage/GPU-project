@@ -10,6 +10,7 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 
@@ -25,5 +26,10 @@ public class InstrumentsController {
     @GetMapping("/instruments")
     public ResponseEntity<List<InstrumentResponse>> getAllInstruments() {
         return tradingService.getAllInstruments();
+    }
+
+    @GetMapping("/instruments/{instrumentId}")
+    public ResponseEntity<InstrumentResponse> getInstrumentById(@PathVariable int instrumentId) {
+        return tradingService.getInstrumentById(instrumentId);
     }
 }

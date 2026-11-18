@@ -17,6 +17,8 @@ import com.neueda.leap.src.DTOs.LoginResponse;
 import com.neueda.leap.src.Enums.AccountStatusEnum;
 import com.neueda.leap.src.Enums.RoleEnum;
 import com.neueda.leap.src.Service.TradingService;
+import com.neueda.leap.src.Service.UsersService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -26,13 +28,13 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 
 class AuthControllerTest {
-    private TradingService tradingService;
+    private UsersService tradingService;
     private JwtEncoder jwtEncoder;
     private AuthController authController;
 
     @BeforeEach
     void setUp() {
-        tradingService = mock(TradingService.class);
+        tradingService = mock(UsersService.class);
         jwtEncoder = mock(JwtEncoder.class);
         authController = new AuthController(tradingService, jwtEncoder);
     }
@@ -41,7 +43,7 @@ class AuthControllerTest {
     void validActiveCustomerReceivesJwt() {
         Instant now = Instant.now();
         Customer customer = new Customer(1, "Ada", "Lovelace", "ada@example.com", "test-password",
-                Timestamp.from(now), AccountStatusEnum.ACTIVE, RoleEnum.CUSTOMER);
+                RoleEnum.CUSTOMER, Timestamp.from(now), AccountStatusEnum.ACTIVE);
         Jwt jwt = Jwt.withTokenValue("signed.jwt.token")
                 .header("alg", "HS256")
                 .subject(customer.getEmail())
@@ -64,7 +66,7 @@ class AuthControllerTest {
     void invalidPasswordDoesNotReceiveJwt() {
         Instant now = Instant.now();
         Customer customer = new Customer(1, "Ada", "Lovelace", "ada@example.com", "test-password",
-                Timestamp.from(now), AccountStatusEnum.ACTIVE, RoleEnum.CUSTOMER);
+                RoleEnum.CUSTOMER, Timestamp.from(now), AccountStatusEnum.ACTIVE);
         when(tradingService.getCustomerByEmail(customer.getEmail())).thenReturn(ResponseEntity.ok(customer));
 
         ResponseEntity<LoginResponse> response = authController.login(

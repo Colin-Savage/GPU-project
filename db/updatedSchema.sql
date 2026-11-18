@@ -10,11 +10,11 @@ CREATE TABLE IF NOT EXISTS users (
     last_name     VARCHAR(255) NOT NULL,
     email         VARCHAR(255) NOT NULL UNIQUE,
     user_password VARCHAR(255) NOT NULL,
+    user_role     VARCHAR(10) NOT NULL 
+                  CHECK (user_role IN ('CUSTOMER', 'SUPPORT', 'OPERATIONS', 'COMMERCIAL', 'COMPLIANCE')),
     created_at    TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     user_status   VARCHAR(10) NOT NULL DEFAULT 'ACTIVE'
-                  CHECK (user_status IN ('ACTIVE', 'SUSPENDED', 'CLOSED')),
-    user_role     VARCHAR(8) NOT NULL DEFAULT 'CUSTOMER' 
-                  CHECK (user_role IN ('CUSTOMER', 'SUPPORT', 'OPERATIONS', 'COMMERCIAL', 'COMPLIANCE'))
+                  CHECK (user_status IN ('ACTIVE', 'SUSPENDED', 'CLOSED'))
 );
 
 CREATE TABLE IF NOT EXISTS instruments (
