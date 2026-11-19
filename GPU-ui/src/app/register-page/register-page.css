@@ -1,33 +1,17 @@
 .auth-shell {
 	min-height: 100vh;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	padding: 28px 22px 18px;
-	background: #004d21;
-}
-
-.auth-brand {
-	align-self: flex-start;
-	margin-left: clamp(0px, 5vw, 76px);
-	color: #f2f1e5;
-}
-
-.auth-brand .brand-mark {
-	width: 34px;
-	height: 34px;
-	display: block;
-	border-radius: 0;
-	background: transparent;
-	object-fit: contain;
-}
-
-.auth-brand .brand-dot {
-	color: #d3ddc4;
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(370px, .85fr);
+	align-items: stretch;
+	gap: clamp(18px, 3vw, 42px);
+	padding: clamp(18px, 3.2vw, 48px);
+	background: #005226;
 }
 
 .auth-card {
 	width: min(100%, 496px);
+	align-self: center;
+	justify-self: center;
 	margin: auto;
 	padding: 34px 36px 29px;
 	border-radius: 12px;
@@ -92,7 +76,7 @@
 	font-weight: 500;
 }
 
-.auth-card input {
+.auth-card input:not([type='radio']) {
 	width: 100%;
 	height: 48px;
 	padding: 0 12px;
@@ -103,8 +87,60 @@
 	font-size: 14px;
 }
 
-.auth-card input:focus {
+.auth-card input:not([type='radio']):focus {
 	border-color: #004d21;
+	outline: 3px solid #004d2124;
+}
+
+.role-fieldset {
+	margin: 2px 0 0;
+	padding: 0;
+	border: 0;
+}
+
+.role-fieldset legend {
+	margin-bottom: 9px;
+	color: #32160f;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.role-options {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 9px;
+}
+
+.role-option {
+	min-height: 42px;
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 8px 11px;
+	border: 1px solid #c9c9c9;
+	border-radius: 4px;
+	background: #fff;
+	cursor: pointer;
+}
+
+.role-option:has(input:checked) {
+	border-color: #004d21;
+	background: #edf3eb;
+}
+
+.role-option input[type='radio'] {
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	accent-color: #004d21;
+}
+
+.role-option span {
+	color: #32160f;
+	font-size: 13px;
+}
+
+.role-option:focus-within {
 	outline: 3px solid #004d2124;
 }
 
@@ -211,5 +247,18 @@
 
 	.name-fields {
 		gap: 12px;
+	}
+}
+
+@media (max-width: 1050px) {
+	.auth-shell {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 18px;
+		padding: 18px;
+	}
+
+	.auth-card {
+		width: min(100%, 560px);
+		grid-row: 2;
 	}
 }

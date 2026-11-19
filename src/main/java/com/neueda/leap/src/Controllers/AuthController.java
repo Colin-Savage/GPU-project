@@ -52,6 +52,8 @@ public class AuthController {
                 .expiresAt(now.plus(1, ChronoUnit.HOURS))
                 .subject(customer.getEmail())
                 .claim("roles", List.of(customer.getRole().name()))
+                .claim("firstName", customer.getFirstName())
+                .claim("lastName", customer.getLastName())
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

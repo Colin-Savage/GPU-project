@@ -1,7 +1,6 @@
 <main class="auth-shell">
-	<a class="brand auth-brand" routerLink="/" aria-label="GOLDEN GOO$E HOME"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
+	<app-welcome-panel mode="register"></app-welcome-panel>
 	<section class="auth-card">
-		<a class="back-link" routerLink="/">← <span>Back to home</span></a>
 		<div class="auth-heading"><h1>Create your account</h1><p>Join <span class="brand-name-uppercase">Golden Goo$e</span> to start trading.</p></div>
 		<form (ngSubmit)="submit()">
 			<div class="name-fields">
@@ -22,6 +21,17 @@
 				<label for="register-password">Password</label>
 				<input id="register-password" name="password" type="password" autocomplete="new-password" [(ngModel)]="password" required />
 			</div>
+			<fieldset class="role-fieldset">
+				<legend>Account role</legend>
+				<div class="role-options">
+					@for (role of roles; track role.value) {
+						<label class="role-option">
+							<input type="radio" name="role" [value]="role.value" [(ngModel)]="selectedRole" required />
+							<span>{{ role.label }}</span>
+						</label>
+					}
+				</div>
+			</fieldset>
 			<button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Creating…' : 'Create account' }}</button>
 		</form>
 		@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }

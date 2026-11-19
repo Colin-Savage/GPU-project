@@ -1,7 +1,6 @@
 <main class="auth-shell">
-	<a class="brand auth-brand" routerLink="/" aria-label="GOLDEN GOO$E HOME"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
+	<app-welcome-panel mode="login"></app-welcome-panel>
 	<section class="auth-card">
-		<a class="back-link" routerLink="/">← <span>Back to home</span></a>
 		<div class="auth-heading"><h1>Welcome Back</h1><p>Log in to your trading account.</p></div>
 		@if (registrationMessage) { <p class="form-message success" role="status">{{ registrationMessage }}</p> }
 		<form (ngSubmit)="submit()">
