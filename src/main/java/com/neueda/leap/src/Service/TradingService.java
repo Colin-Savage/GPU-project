@@ -1,7 +1,6 @@
 package com.neueda.leap.src.Service;
 
 import com.neueda.leap.src.DTOs.InstrumentResponse;
-import com.neueda.leap.src.DTOs.oldInstrumentResponse;
 import com.neueda.leap.src.Domain.Instrument;
 import com.neueda.leap.src.repo.TradingRepository;
 

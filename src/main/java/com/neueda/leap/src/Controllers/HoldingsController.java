@@ -6,9 +6,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.neueda.leap.src.DTOs.BuyRequest;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.Service.HoldingsService;
 
@@ -28,10 +30,8 @@ public class HoldingsController {
         return holdingsService.getHoldingsByUserId(userId);
     }
 
-    @PostMapping("/buy/{userId}/{instrumentId}/{quantity}")
-    public ResponseEntity<HoldingResponse> buyInstrument(@PathVariable int userId,
-                                                         @PathVariable int instrumentId,
-                                                         @PathVariable int quantity) {
-        return holdingsService.buyInstrument(userId, instrumentId, quantity);
+    @PostMapping("/buy")
+    public ResponseEntity<HoldingResponse> buyInstrument(@RequestBody BuyRequest buyRequest) {
+        return holdingsService.buyInstrument(buyRequest.userId(), buyRequest.instrumentId(), buyRequest.quantity());
     }
 }
