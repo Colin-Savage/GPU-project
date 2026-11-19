@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   imports: [FormsModule, RouterLink],
@@ -19,6 +20,7 @@ export class LoginPage {
   constructor(
     private readonly router: Router,
     private readonly auth: AuthService,
+    private readonly cdr: ChangeDetectorRef,
     route: ActivatedRoute,
   ) {
     this.email = route.snapshot.queryParamMap.get('email') ?? '';
@@ -36,6 +38,7 @@ export class LoginPage {
         this.auth.logout();
         this.errorMessage = 'Login failed. Check your email and password, then try again.';
         this.isSubmitting = false;
+        this.cdr.markForCheck();
       },
       complete: () => this.isSubmitting = false,
     });
