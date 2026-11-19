@@ -5,6 +5,7 @@ import java.util.List;
 import org.apache.ibatis.annotations.*;
 
 import com.neueda.leap.src.DTOs.HoldingResponse;
+import com.neueda.leap.src.DTOs.OrderRequest;
 
 @Mapper
 public interface HoldingsMapper {
@@ -28,7 +29,5 @@ public interface HoldingsMapper {
         DO UPDATE SET quantity = holdings.quantity + EXCLUDED.quantity
         RETURNING user_id, instrument_id, quantity
     """)
-    HoldingResponse buyInstrument(@Param("userId") int userId,
-                                  @Param("instrumentId") int instrumentId,
-                                  @Param("quantity") int quantity);
+    HoldingResponse buyInstrument(OrderRequest buyRequest);
 }

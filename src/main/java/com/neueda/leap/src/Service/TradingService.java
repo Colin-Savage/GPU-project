@@ -1,7 +1,7 @@
 package com.neueda.leap.src.Service;
 
 import com.neueda.leap.src.DTOs.InstrumentResponse;
-import com.neueda.leap.src.Domain.Instrument;
+import com.neueda.leap.src.Exception.ResourceNotFoundException;
 import com.neueda.leap.src.repo.TradingRepository;
 
 import org.springframework.http.HttpStatus;
@@ -26,7 +26,7 @@ public class TradingService {
     public ResponseEntity<InstrumentResponse> getInstrumentById(int instrumentId) {
         InstrumentResponse instrument = repository.getInstrumentById(instrumentId);
         if (instrument == null) {
-            return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
+            throw new ResourceNotFoundException("Instrument " + instrumentId + " not found");
         }
         return new ResponseEntity<>(instrument, HttpStatus.OK);
     }

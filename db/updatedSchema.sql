@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
     user_password VARCHAR(255) NOT NULL,
     user_role     VARCHAR(10) NOT NULL 
                   CHECK (user_role IN ('CUSTOMER', 'SUPPORT', 'OPERATIONS', 'COMMERCIAL', 'COMPLIANCE')),
+    cash          NUMERIC(20, 8) NOT NULL DEFAULT 10000,
     created_at    TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     user_status   VARCHAR(10) NOT NULL DEFAULT 'ACTIVE'
                   CHECK (user_status IN ('ACTIVE', 'SUSPENDED', 'CLOSED'))
@@ -39,14 +40,17 @@ CREATE TABLE IF NOT EXISTS order_log (
     status_id     VARCHAR(9) NOT NULL CHECK (status_id IN ('SUBMITTED', 'ACCEPTED', 'FILLED', 'REJECTED')),
     reason        VARCHAR(32)
                   CHECK (reason IS NULL OR reason IN (
+                  'ORDER_EXECUTED',
                   'INSUFFICIENT_FUNDS',
-                  'PRICE_NOT_MET',
+                  'NONEXISTENT_ITEM',
                   'INSTRUMENT_NOT_TRADABLE',
-                  'CANCELLED_BY_CUSTOMER'
+                  'CANCELLED_BY_CUSTOMER',
+                  'CUSTOMER_NOT_ACTIVE',
+                  'NOT_A_CUSTOMER'
                    )),
     side          VARCHAR(4) NOT NULL CHECK (side IN ('BUY', 'SELL')),
     quantity      INT NOT NULL CHECK (quantity > 0),
     submitted_at  TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    executed_at   TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    executed_at   TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     price         NUMERIC(20, 8) NOT NULL CHECK (price > 0)
 );

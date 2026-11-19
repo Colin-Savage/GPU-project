@@ -14,18 +14,18 @@ public class Customer {
     private String password;
     private Timestamp createdAt;
     private AccountStatusEnum accountStatus;
-    //private double riskLimit = 0;
-    //private Portfolio portfolio = new Portfolio();
     private RoleEnum role;
+    private double cash;
 
     //NEED TO UPDATE THE DB AND THE CONSTRUCTOR WITH RISK LIMIT
-    public Customer(int clientId, String firstName, String lastName, String email, String password, RoleEnum role, Timestamp createdAt, AccountStatusEnum accountStatus) {
+    public Customer(int clientId, String firstName, String lastName, String email, String password, RoleEnum role,  double cash, Timestamp createdAt, AccountStatusEnum accountStatus) {
         this.clientId = clientId;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
         this.role = role;
+        this.cash = cash;
         this.createdAt = createdAt;
         this.accountStatus = accountStatus;
     }
@@ -49,14 +49,6 @@ public class Customer {
     public void setClientId(int clientId) {
         this.clientId = clientId;
     }
-
-    // public void setPortfolio(Portfolio portfolio) {
-    //     this.portfolio = portfolio;
-    // }
-
-    // public void setRiskLimit(double riskLimit) {
-    //     this.riskLimit = riskLimit;
-    // }
 
     public AccountStatusEnum getAccountStatus() {
         return accountStatus;
@@ -94,16 +86,19 @@ public class Customer {
         return clientId;
     }
 
-    // public Portfolio getPortfolio() {return portfolio;}
-
-    // public double getRiskLimit() {return riskLimit;}
-
-
     public RoleEnum getRole() {
         return role;
     }
 
     public void setRole(RoleEnum role) {
         this.role = role;
+    }
+
+    public void setCash(double cash){
+        this.cash = cash;
+    }
+
+    public double getCash(){
+        return cash;
     }
 }

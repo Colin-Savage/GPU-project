@@ -10,9 +10,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.neueda.leap.src.DTOs.BuyRequest;
+import com.neueda.leap.src.DTOs.OrderRequest;
 import com.neueda.leap.src.DTOs.HoldingResponse;
+import com.neueda.leap.src.DTOs.LogEntry;
 import com.neueda.leap.src.Service.HoldingsService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/holdings")
@@ -31,7 +34,7 @@ public class HoldingsController {
     }
 
     @PostMapping("/buy")
-    public ResponseEntity<HoldingResponse> buyInstrument(@RequestBody BuyRequest buyRequest) {
-        return holdingsService.buyInstrument(buyRequest.userId(), buyRequest.instrumentId(), buyRequest.quantity());
+    public ResponseEntity<LogEntry> buyInstrument(@Valid @RequestBody OrderRequest buyRequest) {
+        return holdingsService.buyInstrument(buyRequest);
     }
 }

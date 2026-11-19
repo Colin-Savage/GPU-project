@@ -2,6 +2,9 @@ package com.neueda.leap.src.DTOs;
 
 import com.neueda.leap.src.Enums.RoleEnum;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 public class CustomerRequest{
 
     String firstName;
@@ -14,7 +17,21 @@ public class CustomerRequest{
     public CustomerRequest() {
     }
 
-    public CustomerRequest(String firstName, String lastName, String email, String password, RoleEnum role) {
+    public CustomerRequest(
+        @NotBlank (message = "first name is required")
+        String firstName, 
+
+        @NotBlank (message = "last name is required")
+        String lastName, 
+
+        @NotBlank (message = "email is required")
+        String email, 
+
+        @NotBlank (message = "password is required")
+        String password, 
+
+        @NotNull (message = "role is required")
+        RoleEnum role) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
