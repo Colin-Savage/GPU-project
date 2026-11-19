@@ -12,7 +12,7 @@ public class OrderLogController {
     private TradingService tradingService;
 
     public OrderLogController(TradingService tradingService){
-        System.out.println("OrderLogController constructor");
+        // get auditable records
         this.tradingService = tradingService;
     }
 }

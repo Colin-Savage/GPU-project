@@ -86,5 +86,5 @@ public interface TradingMapper {
                   created_at AS "createdAt",
                   user_status AS "accountStatus"
         """)
-    CustomerResponse deductCash(@Param("userId") int userId, @Param("quantity") int quantity, @Param("price") int price);
+    CustomerResponse deductCash(@Param("userId") int userId, @Param("quantity") int quantity, @Param("price") double price);
 }

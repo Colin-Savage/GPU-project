@@ -18,5 +18,5 @@ public record OrderRequest(
     int quantity,
 
     @Positive 
-    int price
+    double price
 ){}

@@ -5,6 +5,7 @@ import com.neueda.leap.src.DTOs.CustomerRequest;
 import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.InstrumentResponse;
+import com.neueda.leap.src.DTOs.LogEntry;
 import com.neueda.leap.src.DTOs.OrderRequest;
 
 import java.util.List;
@@ -27,7 +28,9 @@ public interface TradingRepository {
 
     InstrumentResponse getInstrumentById(int instrumentId);
 
-    HoldingResponse buyInstrument(OrderRequest buyRequest);
+    HoldingResponse buyInstrument(OrderRequest buyRequest, LogEntry log);
 
     CustomerResponse deductCash(OrderRequest buyRequest);
+
+    LogEntry enterLog(LogEntry log);
 }
