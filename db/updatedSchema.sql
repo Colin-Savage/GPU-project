@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
     user_password VARCHAR(255) NOT NULL,
     user_role     VARCHAR(10) NOT NULL 
                   CHECK (user_role IN ('CUSTOMER', 'SUPPORT', 'OPERATIONS', 'COMMERCIAL', 'COMPLIANCE')),
+    cash          NUMERIC(20, 8) NOT NULL DEFAULT 10000,
     created_at    TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     user_status   VARCHAR(10) NOT NULL DEFAULT 'ACTIVE'
                   CHECK (user_status IN ('ACTIVE', 'SUSPENDED', 'CLOSED'))

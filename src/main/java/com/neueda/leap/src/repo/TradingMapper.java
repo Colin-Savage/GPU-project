@@ -24,9 +24,10 @@ public interface TradingMapper {
             @Result(property = "lastName", column = "last_name", id = true),
             @Result(property = "email", column = "email", id = true),
             @Result(property = "password", column = "user_password", id = true),
+            @Result(property = "role", column = "user_role", id = true),
+            @Result(property = "cash", column = "cash", id = true),
             @Result(property = "createdAt", column = "created_at", id = true),
             @Result(property = "accountStatus", column = "user_status", id = true),
-            @Result(property = "role", column = "user_role", id = true),
     })
 
     @Select("SELECT * FROM users")
@@ -45,6 +46,7 @@ public interface TradingMapper {
               email,
               user_password,
               user_role AS "role",
+              cash AS "cash",
               created_at AS "createdAt",
               user_status AS "accountStatus"
     """)
@@ -65,8 +67,24 @@ public interface TradingMapper {
             @Arg(column = "email", javaType = String.class),
             @Arg(column = "user_password", javaType = String.class),
             @Arg(column = "user_role", javaType = RoleEnum.class),
+            @Arg(column = "cash", javaType = double.class),
             @Arg(column = "created_at", javaType = java.sql.Timestamp.class),
             @Arg(column = "user_status", javaType = AccountStatusEnum.class),
     })
     Customer getCustomerByEmail(String email);
+
+    @Select("""
+        UPDATE users
+        SET cash = cash - (#{quantity} * #{price})
+        WHERE user_id = #{userId}
+          AND cash >= (#{quantity} * #{price})
+        RETURNING user_id AS "customerId",
+                  email,
+                  user_password,
+                  user_role AS "role",
+                  cash AS "cash",
+                  created_at AS "createdAt",
+                  user_status AS "accountStatus"
+        """)
+    CustomerResponse deductCash(@Param("userId") int userId, @Param("quantity") int quantity, @Param("price") int price);
 }
