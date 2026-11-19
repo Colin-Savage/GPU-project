@@ -64,8 +64,4 @@ export class RegisterPage {
       complete: () => this.isSubmitting = false,
     });
   }
-
-  selectRole(role: (typeof this.roles)[number]['value'], event: Event): void {
-    this.selectedRole = (event.target as HTMLInputElement).checked ? role : '';
-  }
 }
