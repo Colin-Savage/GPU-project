@@ -6,6 +6,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import org.mockito.ArgumentCaptor;
+
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
@@ -60,6 +62,11 @@ class AuthControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals("signed.jwt.token", response.getBody().token());
+
+        ArgumentCaptor<JwtEncoderParameters> claimsCaptor = ArgumentCaptor.forClass(JwtEncoderParameters.class);
+        verify(jwtEncoder).encode(claimsCaptor.capture());
+        assertEquals("Ada", claimsCaptor.getValue().getClaims().getClaim("firstName"));
+        assertEquals("Lovelace", claimsCaptor.getValue().getClaims().getClaim("lastName"));
     }
 
     @Test

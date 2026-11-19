@@ -4,8 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CustomerService } from '../services/customer.service';
 import { ChangeDetectorRef } from '@angular/core';
+import { WelcomePanel } from '../welcome-panel/welcome-panel';
 @Component({
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, WelcomePanel],
   selector: 'app-register-page',
   styleUrl: './register-page.css',
   templateUrl: './register-page.html',
