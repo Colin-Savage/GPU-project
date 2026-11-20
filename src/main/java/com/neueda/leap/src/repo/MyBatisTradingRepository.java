@@ -6,6 +6,7 @@ import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.InstrumentResponse;
 import com.neueda.leap.src.DTOs.LogEntry;
+import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.DTOs.OrderRequest;
 import com.neueda.leap.src.Enums.OrderReasonEnum;
 import com.neueda.leap.src.Enums.OrderStatusEnum;
@@ -70,8 +71,21 @@ public class MyBatisTradingRepository implements TradingRepository {
     }
 
     @Override
+    public HoldingResponse getHoldingByUserIdAndInstId(int userId, int instrumentId){
+        return holdingsMapper.getHoldingByUserIdAndInstId(userId, instrumentId);
+    }
+
+    @Override
     public HoldingResponse buyInstrument(OrderRequest buyRequest, LogEntry log) {
         HoldingResponse placeOrder = holdingsMapper.buyInstrument(buyRequest);
+        log.setExecutedAt(Timestamp.from(Instant.now()));
+        log.setStatus(OrderStatusEnum.FILLED);
+        return placeOrder;
+    }
+
+    @Override
+    public HoldingResponse sellInstrument(OrderRequest sellRequest, LogEntry log) {
+        HoldingResponse placeOrder = holdingsMapper.sellInstrument(sellRequest);
         log.setExecutedAt(Timestamp.from(Instant.now()));
         log.setStatus(OrderStatusEnum.FILLED);
         return placeOrder;
@@ -82,8 +96,18 @@ public class MyBatisTradingRepository implements TradingRepository {
         return tradingMapper.deductCash(buyRequest.userId(), buyRequest.quantity(), buyRequest.price());
     }
 
+    @Override 
+    public CustomerResponse addCash(OrderRequest addRequest){
+        return tradingMapper.addCash(addRequest.userId(), addRequest.quantity(), addRequest.price());
+    }
+
     @Override
     public LogEntry enterLog(LogEntry log){
         return logMapper.enterLog(log);
+    }
+
+    @Override
+    public List<LogResponse> getUserHistory(int userId){
+        return logMapper.getUserHistory(userId);
     }
 }

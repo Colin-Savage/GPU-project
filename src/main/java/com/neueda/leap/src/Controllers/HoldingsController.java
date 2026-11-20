@@ -33,8 +33,18 @@ public class HoldingsController {
         return holdingsService.getHoldingsByUserId(userId);
     }
 
+    @GetMapping("/{userId}/{instrumentId}")
+    public ResponseEntity<HoldingResponse> getHoldingByUserIdAndInstId(@PathVariable int userId, @PathVariable int instrumentId){
+        return holdingsService.getHoldingByUserIdAndInstId(userId, instrumentId);
+    }
+
     @PostMapping("/buy")
     public ResponseEntity<LogEntry> buyInstrument(@Valid @RequestBody OrderRequest buyRequest) {
         return holdingsService.buyInstrument(buyRequest);
+    }
+
+    @PostMapping("/sell")
+    public ResponseEntity<LogEntry> sellInstrument(@Valid @RequestBody OrderRequest sellRequest){
+        return holdingsService.sellInstrument(sellRequest);
     }
 }

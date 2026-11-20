@@ -3,21 +3,25 @@ package com.neueda.leap.src.Service;
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.CustomerRequest;
 import com.neueda.leap.src.DTOs.CustomerResponse;
+import com.neueda.leap.src.Enums.RoleEnum;
 import com.neueda.leap.src.Exception.EmailConflictException;
 import com.neueda.leap.src.Exception.RegistrationException;
 import com.neueda.leap.src.Exception.ResourceNotFoundException;
 import com.neueda.leap.src.repo.TradingRepository;
 
 import org.springframework.boot.autoconfigure.graphql.GraphQlProperties.Http;
+import org.springframework.context.support.BeanDefinitionDsl.Role;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+
 @Service
 public class UsersService {
     private TradingRepository repository;
+    private final Double PROMOTIONAL_CASH = 10000.00;
 
     public UsersService(TradingRepository repository) {
         this.repository = repository;
@@ -31,6 +35,11 @@ public class UsersService {
         }
         if (!isValidRegistration(request.getEmail(), request.getPassword())) {
             throw new RegistrationException("Invalid input");
+        }
+        if (request.getRole() == RoleEnum.CUSTOMER){
+            request.setCash(PROMOTIONAL_CASH);
+        } else {
+            request.setCash(null);
         }
         return new ResponseEntity<>(repository.createCustomer(request), HttpStatus.CREATED);
     }

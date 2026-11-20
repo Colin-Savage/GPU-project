@@ -40,8 +40,8 @@ public interface TradingMapper {
     // CustomerResponse createCustomer(CustomerRequest request);
 
     @Select("""
-    INSERT INTO users (first_name, last_name, email, user_password, user_role)
-    VALUES (#{firstName}, #{lastName}, #{email}, #{password}, #{role})
+    INSERT INTO users (first_name, last_name, email, user_password, user_role, cash)
+    VALUES (#{firstName}, #{lastName}, #{email}, #{password}, #{role}, #{cash})
     RETURNING user_id AS "customerId",
               email,
               user_password,
@@ -67,7 +67,7 @@ public interface TradingMapper {
             @Arg(column = "email", javaType = String.class),
             @Arg(column = "user_password", javaType = String.class),
             @Arg(column = "user_role", javaType = RoleEnum.class),
-            @Arg(column = "cash", javaType = double.class),
+            @Arg(column = "cash", javaType = Double.class),
             @Arg(column = "created_at", javaType = java.sql.Timestamp.class),
             @Arg(column = "user_status", javaType = AccountStatusEnum.class),
     })
@@ -86,5 +86,19 @@ public interface TradingMapper {
                   created_at AS "createdAt",
                   user_status AS "accountStatus"
         """)
-    CustomerResponse deductCash(@Param("userId") int userId, @Param("quantity") int quantity, @Param("price") double price);
+    CustomerResponse deductCash(@Param("userId") int userId, @Param("quantity") int quantity, @Param("price") Double price);
+
+    @Select("""
+        UPDATE users
+        SET cash = cash + (#{quantity} * #{price})
+        WHERE user_id = #{userId}
+        RETURNING user_id AS "customerId",
+                  email,
+                  user_password,
+                  user_role AS "role",
+                  cash AS "cash",
+                  created_at AS "createdAt",
+                  user_status AS "accountStatus"
+        """)
+    CustomerResponse addCash(@Param("userId") int userId, @Param("quantity") int quantity, @Param("price") Double price);
 }

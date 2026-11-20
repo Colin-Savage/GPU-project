@@ -45,7 +45,7 @@ class AuthControllerTest {
     void validActiveCustomerReceivesJwt() {
         Instant now = Instant.now();
         Customer customer = new Customer(1, "Ada", "Lovelace", "ada@example.com", "test-password",
-                RoleEnum.CUSTOMER, 10000, Timestamp.from(now), AccountStatusEnum.ACTIVE);
+                RoleEnum.CUSTOMER, 10000.00, Timestamp.from(now), AccountStatusEnum.ACTIVE);
         Jwt jwt = Jwt.withTokenValue("signed.jwt.token")
                 .header("alg", "HS256")
                 .subject(customer.getEmail())
@@ -73,7 +73,7 @@ class AuthControllerTest {
     void invalidPasswordDoesNotReceiveJwt() {
         Instant now = Instant.now();
         Customer customer = new Customer(1, "Ada", "Lovelace", "ada@example.com", "test-password",
-                RoleEnum.CUSTOMER, 10000, Timestamp.from(now), AccountStatusEnum.ACTIVE);
+                RoleEnum.CUSTOMER, 10000.00, Timestamp.from(now), AccountStatusEnum.ACTIVE);
         when(tradingService.getCustomerByEmail(customer.getEmail())).thenReturn(ResponseEntity.ok(customer));
 
         ResponseEntity<LoginResponse> response = authController.login(
