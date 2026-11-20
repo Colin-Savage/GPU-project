@@ -29,6 +29,31 @@ export class AuthService {
     return sessionStorage.getItem(this.tokenKey);
   }
 
+  get userEmail(): string | null {
+    const token = this.token;
+    if (!token) {
+      return null;
+    }
+
+    try {
+      const payload = token.split('.')[1];
+      if (!payload) {
+        return null;
+      }
+
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')), (char) => char.charCodeAt(0));
+      const claims: unknown = JSON.parse(new TextDecoder().decode(bytes));
+      if (typeof claims !== 'object' || claims === null || !('sub' in claims) || typeof claims.sub !== 'string') {
+        return null;
+      }
+
+      return claims.sub.trim() || null;
+    } catch {
+      return null;
+    }
+  }
+
   get userProfile(): UserProfile | null {
     const token = this.token;
     if (!token) {

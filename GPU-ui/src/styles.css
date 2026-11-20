@@ -42,4 +42,10 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .page-subtitle { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
 .demo-pill { display: flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid #e2eadd; border-radius: 20px; background: #fbfcf9; color: #78906c; font-size: 8px; font-weight: 700; letter-spacing: .7px; white-space: nowrap; }
 .demo-pill i { width: 6px; height: 6px; border-radius: 50%; background: #89b774; }
+@media (max-width: 600px) {
+	.workspace-header { gap: 8px; }
+	.workspace-header .brand > span, .workspace-header .logout-link { display: none; }
+	.workspace-header .brand-mark { width: 34px; height: 34px; }
+	.workspace-header .header-right { gap: 8px; }
+}
 @media (max-width: 480px) { .workspace-header { height: 66px; padding: 0 17px; } }
