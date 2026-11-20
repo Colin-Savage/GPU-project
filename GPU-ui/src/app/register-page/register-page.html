@@ -1,40 +1,43 @@
-<main class="auth-shell">
-	<app-welcome-panel mode="register"></app-welcome-panel>
-	<section class="auth-card">
-		<div class="auth-heading"><h1>Create your account</h1><p>Join <span class="brand-name-uppercase">Golden Goo$e</span> to start trading.</p></div>
-		<form (ngSubmit)="submit()">
-			<div class="name-fields">
-				<div class="form-field">
-					<label for="register-first-name">First name</label>
-					<input id="register-first-name" name="firstName" type="text" autocomplete="given-name" [(ngModel)]="firstName" required />
+<div class="auth-page">
+	<main class="auth-shell">
+		<app-welcome-panel mode="register"></app-welcome-panel>
+		<section class="auth-card">
+			<div class="auth-heading"><h1>Create your account</h1><p>Join <span class="brand-name-uppercase">Golden Goo$e</span> to start trading.</p></div>
+			<form (ngSubmit)="submit()">
+				<div class="name-fields">
+					<div class="form-field">
+						<label for="register-first-name">First name</label>
+						<input id="register-first-name" name="firstName" type="text" autocomplete="given-name" [(ngModel)]="firstName" required />
+					</div>
+					<div class="form-field">
+						<label for="register-last-name">Last name</label>
+						<input id="register-last-name" name="lastName" type="text" autocomplete="family-name" [(ngModel)]="lastName" required />
+					</div>
 				</div>
 				<div class="form-field">
-					<label for="register-last-name">Last name</label>
-					<input id="register-last-name" name="lastName" type="text" autocomplete="family-name" [(ngModel)]="lastName" required />
+					<label for="register-email">Email address</label>
+					<input id="register-email" name="email" type="email" autocomplete="email" [(ngModel)]="email" required />
 				</div>
-			</div>
-			<div class="form-field">
-				<label for="register-email">Email address</label>
-				<input id="register-email" name="email" type="email" autocomplete="email" [(ngModel)]="email" required />
-			</div>
-			<div class="form-field">
-				<label for="register-password">Password</label>
-				<input id="register-password" name="password" type="password" autocomplete="new-password" [(ngModel)]="password" required />
-			</div>
-			<fieldset class="role-fieldset">
-				<legend>Account role</legend>
-				<div class="role-options">
-					@for (role of roles; track role.value) {
-						<label class="role-option">
-							<input type="radio" name="role" [value]="role.value" [(ngModel)]="selectedRole" required />
-							<span>{{ role.label }}</span>
-						</label>
-					}
+				<div class="form-field">
+					<label for="register-password">Password</label>
+					<input id="register-password" name="password" type="password" autocomplete="new-password" [(ngModel)]="password" required />
 				</div>
-			</fieldset>
-			<button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Creating…' : 'Create account' }}</button>
-		</form>
-		@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
-		<p class="auth-switch">Already registered? <a routerLink="/login">Log in</a></p>
-	</section>
-</main>
+				<fieldset class="role-fieldset">
+					<legend>Account role</legend>
+					<div class="role-options">
+						@for (role of roles; track role.value) {
+							<label class="role-option">
+								<input type="radio" name="role" [value]="role.value" [(ngModel)]="selectedRole" required />
+								<span>{{ role.label }}</span>
+							</label>
+						}
+					</div>
+				</fieldset>
+				<button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Creating…' : 'Create account' }}</button>
+			</form>
+			@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
+			<p class="auth-switch">Already registered? <a routerLink="/login">Log in</a></p>
+		</section>
+	</main>
+	<footer class="page-footer"><p>Where Money Takes Flight</p></footer>
+</div>
