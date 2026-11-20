@@ -1,8 +1,8 @@
 INSERT INTO users (
-    first_name, last_name, email, user_password
+    first_name, last_name, email, user_password, user_role, cash
 ) VALUES
-    ('Alex', 'Morgan', 'alex.morgan@example.test', 'dummy-hash-1'),
-    ('Jamie', 'Lee', 'jamie.lee@example.test', 'dummy-hash-2');
+    ('Alex', 'Morgan', 'alex.morgan@example.test', 'dummy-hash-1', 'CUSTOMER', '10000.00'),
+    ('Jamie', 'Lee', 'jamie.lee@example.test', 'dummy-hash-2', 'SUPPORT', '10000.00');
 
 INSERT INTO instruments (symbol, asset_class) VALUES
     ('AAPL', 'EQUITY_US'),

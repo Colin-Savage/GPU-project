@@ -1,5 +1,6 @@
 target/
 .idea/
+.env
 .env/
 *.iml
 .vscode/
@@ -8,6 +9,8 @@ target/
 #Added from .gitignore made from angular init
 # Compiled output
 /dist
+/GPU-ui/dist/
+
 /tmp
 /out-tsc
 /bazel-out
@@ -15,6 +18,9 @@ target/
 # Node
 /node_modules
 /GPU-ui/node_modules/
+/GPU-ui/dist
+/GPU-ui/browser/
+/auth-stub/node_modules
 npm-debug.log
 yarn-error.log
 

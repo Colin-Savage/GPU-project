@@ -3,7 +3,8 @@ package com.neueda.leap.src.repo;
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.CustomerRequest;
 import com.neueda.leap.src.DTOs.CustomerResponse;
-import com.neueda.leap.src.DTOs.oldInstrumentResponse;
+import com.neueda.leap.src.Enums.AccountStatusEnum;
+import com.neueda.leap.src.Enums.RoleEnum;
 
 import org.apache.ibatis.annotations.*;
 
@@ -23,9 +24,10 @@ public interface TradingMapper {
             @Result(property = "lastName", column = "last_name", id = true),
             @Result(property = "email", column = "email", id = true),
             @Result(property = "password", column = "user_password", id = true),
+            @Result(property = "role", column = "user_role", id = true),
+            @Result(property = "cash", column = "cash", id = true),
             @Result(property = "createdAt", column = "created_at", id = true),
             @Result(property = "accountStatus", column = "user_status", id = true),
-            @Result(property = "role", column = "user_role", id = true),
     })
 
     @Select("SELECT * FROM users")
@@ -38,14 +40,15 @@ public interface TradingMapper {
     // CustomerResponse createCustomer(CustomerRequest request);
 
     @Select("""
-    INSERT INTO users (first_name, last_name, email, user_password)
-    VALUES (#{firstName}, #{lastName}, #{email}, #{password})
+    INSERT INTO users (first_name, last_name, email, user_password, user_role, cash)
+    VALUES (#{firstName}, #{lastName}, #{email}, #{password}, #{role}, #{cash})
     RETURNING user_id AS "customerId",
               email,
               user_password,
+              user_role AS "role",
+              cash AS "cash",
               created_at AS "createdAt",
-              user_status AS "accountStatus",
-              user_role AS "role"
+              user_status AS "accountStatus"
     """)
     CustomerResponse createCustomer(CustomerRequest request);
 
@@ -57,5 +60,45 @@ public interface TradingMapper {
     @Select("""
         SELECT * FROM users WHERE email = #{email}
         """)
+    @ConstructorArgs({
+            @Arg(column = "user_id", javaType = int.class),
+            @Arg(column = "first_name", javaType = String.class),
+            @Arg(column = "last_name", javaType = String.class),
+            @Arg(column = "email", javaType = String.class),
+            @Arg(column = "user_password", javaType = String.class),
+            @Arg(column = "user_role", javaType = RoleEnum.class),
+            @Arg(column = "cash", javaType = Double.class),
+            @Arg(column = "created_at", javaType = java.sql.Timestamp.class),
+            @Arg(column = "user_status", javaType = AccountStatusEnum.class),
+    })
     Customer getCustomerByEmail(String email);
+
+    @Select("""
+        UPDATE users
+        SET cash = cash - (#{quantity} * #{price})
+        WHERE user_id = #{userId}
+          AND cash >= (#{quantity} * #{price})
+        RETURNING user_id AS "customerId",
+                  email,
+                  user_password,
+                  user_role AS "role",
+                  cash AS "cash",
+                  created_at AS "createdAt",
+                  user_status AS "accountStatus"
+        """)
+    CustomerResponse deductCash(@Param("userId") int userId, @Param("quantity") int quantity, @Param("price") Double price);
+
+    @Select("""
+        UPDATE users
+        SET cash = cash + (#{quantity} * #{price})
+        WHERE user_id = #{userId}
+        RETURNING user_id AS "customerId",
+                  email,
+                  user_password,
+                  user_role AS "role",
+                  cash AS "cash",
+                  created_at AS "createdAt",
+                  user_status AS "accountStatus"
+        """)
+    CustomerResponse addCash(@Param("userId") int userId, @Param("quantity") int quantity, @Param("price") Double price);
 }

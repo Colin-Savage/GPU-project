@@ -5,8 +5,6 @@ import java.util.List;
 import org.apache.ibatis.annotations.*;
 
 import com.neueda.leap.src.DTOs.InstrumentResponse;
-import com.neueda.leap.src.DTOs.oldInstrumentResponse;
-import com.neueda.leap.src.Domain.Instrument;
 
 
 @Mapper 
@@ -21,4 +19,8 @@ public interface InstrumentMapper {
 
     @Select("SELECT * FROM instruments")
     List<InstrumentResponse> getAllInstruments();
+
+    @ResultMap("InstrumentResponseMap")
+    @Select("SELECT * FROM instruments WHERE instrument_id = #{instrumentId}")
+    InstrumentResponse getInstrumentById(int instrumentId);
 }
