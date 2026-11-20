@@ -1,20 +1,23 @@
-<main class="auth-shell">
-	<app-welcome-panel mode="login"></app-welcome-panel>
-	<section class="auth-card">
-		<div class="auth-heading"><h1>Welcome Back</h1><p>Log in to your trading account.</p></div>
-		@if (registrationMessage) { <p class="form-message success" role="status">{{ registrationMessage }}</p> }
-		<form (ngSubmit)="submit()">
-			<div class="form-field">
-				<label for="login-email">Email address</label>
-				<input id="login-email" name="email" type="email" autocomplete="username" [(ngModel)]="email" required />
-			</div>
-			<div class="form-field">
-				<label for="login-password">Password</label>
-				<input id="login-password" name="password" type="password" autocomplete="current-password" [(ngModel)]="password" required />
-			</div>
-			<button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Signing in…' : 'Log in' }}</button>
-		</form>
-		@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
-		<p class="auth-switch">Don't have an account? <a routerLink="/register">Sign up</a></p>
-	</section>
-</main>
+<div class="auth-page">
+	<main class="auth-shell">
+		<app-welcome-panel mode="login"></app-welcome-panel>
+		<section class="auth-card">
+			<div class="auth-heading"><h1>Welcome Back</h1><p>Log in to your trading account.</p></div>
+			@if (registrationMessage) { <p class="form-message success" role="status">{{ registrationMessage }}</p> }
+			<form (ngSubmit)="submit()">
+				<div class="form-field">
+					<label for="login-email">Email address</label>
+					<input id="login-email" name="email" type="email" autocomplete="username" [(ngModel)]="email" required />
+				</div>
+				<div class="form-field">
+					<label for="login-password">Password</label>
+					<input id="login-password" name="password" type="password" autocomplete="current-password" [(ngModel)]="password" required />
+				</div>
+				<button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Signing in…' : 'Log in' }}</button>
+			</form>
+			@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
+			<p class="auth-switch">Don't have an account? <a routerLink="/register">Sign up</a></p>
+		</section>
+	</main>
+	<footer class="page-footer"><p>Where Money Takes Flight</p></footer>
+</div>
