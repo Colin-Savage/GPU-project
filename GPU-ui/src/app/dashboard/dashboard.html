@@ -1,7 +1,7 @@
 <main class="workspace-shell">
 	<header class="workspace-header">
 		<a class="brand" routerLink="/" aria-label="Northstar home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
-		<div class="header-right"><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
+		<div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
 	</header>
 	<section class="dashboard-content">
 		<div class="page-heading"><div><p class="eyebrow">{{ currentDate }}</p><h1>Your dashboard</h1><p class="page-subtitle">A snapshot of your demo portfolio and the market.</p></div><span class="demo-pill"><i></i> DEMO ACCOUNT</span></div>
@@ -12,16 +12,31 @@
 			<article class="summary-card"><div class="card-heading"><span>Buying power</span><span class="mini-icon pale">$</span></div><strong>$8,250.00</strong><p><span>Available to invest</span></p><div class="card-footnote">Demo funds for preview</div></article>
 		</section>
 		<section class="dashboard-grid">
-			<article class="panel holdings-panel"><div class="panel-title"><div><h2>Your holdings</h2><p>A quick look at your portfolio</p></div><span class="holdings-count">3 ASSETS</span></div>
-				<div class="holding-row holding-head"><span>ASSET</span><span>SHARES</span><span>VALUE</span><span>DAY</span></div>
-				<div class="holding-row"><span class="asset-cell"><i class="asset-logo apple">A</i><span><b>Apple Inc.</b><small>AAPL</small></span></span><span>12</span><span>$2,146.80</span><em>+1.42%</em></div>
-				<div class="holding-row"><span class="asset-cell"><i class="asset-logo nvidia">N</i><span><b>NVIDIA Corp.</b><small>NVDA</small></span></span><span>8</span><span>$1,128.64</span><em>+2.81%</em></div>
-				<div class="holding-row"><span class="asset-cell"><i class="asset-logo microsoft">M</i><span><b>Microsoft</b><small>MSFT</small></span></span><span>5</span><span>$2,105.25</span><em>+0.64%</em></div>
-				<a class="history-link" routerLink="/order-history">View order history <span>→</span></a>
-			</article>
-			<article class="panel trade-panel"><div class="panel-title"><div><h2>Order history</h2><p>Review your recent demo activity</p></div><span class="trade-mark">↗</span></div>
-				<div class="history-preview"><span class="history-preview-icon">▤</span><span><b>No demo orders yet</b><small>Your simulated orders will be listed here.</small></span></div>
-				<a class="history-link" routerLink="/order-history">View order history <span>→</span></a>
+			<article class="panel portfolio-panel">
+				<div class="panel-title"><div><h2>Portfolio breakdown</h2><p>Holdings by instrument quantity</p></div><span class="holdings-count">{{ holdingBreakdown.length }} ASSETS</span></div>
+				@if (isLoading) {
+					<p class="portfolio-message" role="status">Loading your holdings…</p>
+				} @else if (errorMessage) {
+					<p class="portfolio-message error-message" role="alert">{{ errorMessage }}</p>
+				} @else if (holdingBreakdown.length) {
+					<div class="chart-wrap">
+						<div class="pie-chart" [style.background]="chartBackground" role="img" aria-label="Portfolio allocation by instrument quantity">
+							<div class="chart-center"><small>TOTAL UNITS</small><strong>{{ totalQuantity | number:'1.0-2' }}</strong></div>
+						</div>
+					</div>
+					<ul class="pie-legend" aria-label="Holdings ticker and color legend">
+						@for (slice of holdingBreakdown; track slice.instrumentId) {
+							<li class="legend-item">
+								<span class="legend-ticker"><i class="legend-swatch" [style.background-color]="slice.color" aria-hidden="true"></i><b>{{ slice.ticker }}</b></span>
+								<span class="legend-quantity">{{ slice.quantity | number:'1.0-2' }} shares</span>
+								<strong>{{ slice.percentage | number:'1.0-1' }}%</strong>
+							</li>
+						}
+					</ul>
+				} @else {
+					<p class="portfolio-message">No holdings yet. Your instrument allocation will appear here after you add a position.</p>
+				}
+				<p class="chart-note">Allocation is calculated from share quantity; market values are not provided by the holdings endpoint.</p>
 			</article>
 		</section>
 		<p class="dashboard-disclaimer">Demo portfolio and market data are illustrative only and do not represent real investments.</p>
