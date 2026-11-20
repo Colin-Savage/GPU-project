@@ -70,8 +70,21 @@ public class MyBatisTradingRepository implements TradingRepository {
     }
 
     @Override
+    public HoldingResponse getHoldingByUserIdAndInstId(int userId, int instrumentId){
+        return holdingsMapper.getHoldingByUserIdAndInstId(userId, instrumentId);
+    }
+
+    @Override
     public HoldingResponse buyInstrument(OrderRequest buyRequest, LogEntry log) {
         HoldingResponse placeOrder = holdingsMapper.buyInstrument(buyRequest);
+        log.setExecutedAt(Timestamp.from(Instant.now()));
+        log.setStatus(OrderStatusEnum.FILLED);
+        return placeOrder;
+    }
+
+    @Override
+    public HoldingResponse sellInstrument(OrderRequest sellRequest, LogEntry log) {
+        HoldingResponse placeOrder = holdingsMapper.sellInstrument(sellRequest);
         log.setExecutedAt(Timestamp.from(Instant.now()));
         log.setStatus(OrderStatusEnum.FILLED);
         return placeOrder;
@@ -80,6 +93,11 @@ public class MyBatisTradingRepository implements TradingRepository {
     @Override 
     public CustomerResponse deductCash(OrderRequest buyRequest){
         return tradingMapper.deductCash(buyRequest.userId(), buyRequest.quantity(), buyRequest.price());
+    }
+
+    @Override 
+    public CustomerResponse addCash(OrderRequest addRequest){
+        return tradingMapper.addCash(addRequest.userId(), addRequest.quantity(), addRequest.price());
     }
 
     @Override

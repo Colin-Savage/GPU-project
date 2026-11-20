@@ -15,10 +15,9 @@ public class Customer {
     private Timestamp createdAt;
     private AccountStatusEnum accountStatus;
     private RoleEnum role;
-    private double cash;
+    private Double cash;
 
-    //NEED TO UPDATE THE DB AND THE CONSTRUCTOR WITH RISK LIMIT
-    public Customer(int clientId, String firstName, String lastName, String email, String password, RoleEnum role,  double cash, Timestamp createdAt, AccountStatusEnum accountStatus) {
+    public Customer(int clientId, String firstName, String lastName, String email, String password, RoleEnum role,  Double cash, Timestamp createdAt, AccountStatusEnum accountStatus) {
         this.clientId = clientId;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -94,11 +93,11 @@ public class Customer {
         this.role = role;
     }
 
-    public void setCash(double cash){
+    public void setCash(Double cash){
         this.cash = cash;
     }
 
-    public double getCash(){
+    public Double getCash(){
         return cash;
     }
 }

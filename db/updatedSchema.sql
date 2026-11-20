@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
     user_password VARCHAR(255) NOT NULL,
     user_role     VARCHAR(10) NOT NULL 
                   CHECK (user_role IN ('CUSTOMER', 'SUPPORT', 'OPERATIONS', 'COMMERCIAL', 'COMPLIANCE')),
-    cash          NUMERIC(20, 8) NOT NULL DEFAULT 10000,
+    cash          NUMERIC(20, 8) DEFAULT NULL,
     created_at    TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     user_status   VARCHAR(10) NOT NULL DEFAULT 'ACTIVE'
                   CHECK (user_status IN ('ACTIVE', 'SUSPENDED', 'CLOSED'))
@@ -35,13 +35,14 @@ CREATE TABLE IF NOT EXISTS holdings (
 
 CREATE TABLE IF NOT EXISTS order_log (
     order_log_id  SERIAL PRIMARY KEY,
-    user_id       INT NOT NULL REFERENCES users(user_id),
-    instrument_id INT NOT NULL REFERENCES instruments(instrument_id),
+    user_id       INT NOT NULL,
+    instrument_id INT NOT NULL,
     status_id     VARCHAR(9) NOT NULL CHECK (status_id IN ('SUBMITTED', 'ACCEPTED', 'FILLED', 'REJECTED')),
     reason        VARCHAR(32)
                   CHECK (reason IS NULL OR reason IN (
                   'ORDER_EXECUTED',
                   'INSUFFICIENT_FUNDS',
+                  'INSUFFICIENT_HOLDINGS',
                   'NONEXISTENT_ITEM',
                   'INSTRUMENT_NOT_TRADABLE',
                   'CANCELLED_BY_CUSTOMER',

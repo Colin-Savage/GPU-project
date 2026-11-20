@@ -14,6 +14,8 @@ public interface TradingRepository {
     //the (simple) get, post, put mappings will end up here
     // consult shalini SpringBoot Rest Demo
 
+    // Customer controller/service methods:
+
     public List<Customer> customers();
 
     CustomerResponse createCustomer(CustomerRequest request);
@@ -22,15 +24,29 @@ public interface TradingRepository {
 
     Customer getCustomerByEmail(String email);
 
-    List<InstrumentResponse> getAllInstruments();
+    // Instrument controller/service methods:
 
-    List<HoldingResponse> getHoldingsByUserId(int userId);
+    List<InstrumentResponse> getAllInstruments();
 
     InstrumentResponse getInstrumentById(int instrumentId);
 
+    // Holdings controller/service methods:
+
+    List<HoldingResponse> getHoldingsByUserId(int userId);
+
+    HoldingResponse getHoldingByUserIdAndInstId(int userId, int instrumentId);
+
     HoldingResponse buyInstrument(OrderRequest buyRequest, LogEntry log);
 
-    CustomerResponse deductCash(OrderRequest buyRequest);
+    HoldingResponse sellInstrument(OrderRequest sellRequest, LogEntry log);
+
+    // OrderLog controller/service methods:
 
     LogEntry enterLog(LogEntry log);
+
+    // Supporting/other methods:
+
+     CustomerResponse deductCash(OrderRequest buyRequest);
+
+     CustomerResponse addCash(OrderRequest sellRequest);
 }

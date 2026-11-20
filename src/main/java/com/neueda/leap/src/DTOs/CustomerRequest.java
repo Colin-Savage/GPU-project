@@ -12,6 +12,7 @@ public class CustomerRequest{
     String email;
     String password;
     RoleEnum role;
+    Double cash;
 
     // remove setters?
     public CustomerRequest() {
@@ -31,12 +32,15 @@ public class CustomerRequest{
         String password, 
 
         @NotNull (message = "role is required")
-        RoleEnum role) {
+        RoleEnum role,
+
+        Double cash) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
         this.role = role;
+        this.cash = cash;
     }
 
     public String getFirstName() {
@@ -77,5 +81,13 @@ public class CustomerRequest{
 
     public void setRole(RoleEnum role) {
         this.role = role;
+    }
+
+    public Double getCash(){
+        return cash;
+    }
+
+    public void setCash(Double cash){
+        this.cash = cash;
     }
 }

@@ -34,18 +34,21 @@ public class GlobalExceptionHandler extends RuntimeException {
         }
 
         @ExceptionHandler(EmailConflictException.class)
-        public ResponseEntity<Void> handleEmailConflict(EmailConflictException ex) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build(); // 409
+        public ResponseEntity<ApiErrorResponse> handleEmailConflict(EmailConflictException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(new ApiErrorResponse(409, ex.getMessage())); // 409
         }
 
         @ExceptionHandler(RegistrationException.class)
-        public ResponseEntity<Void> handleRegistrationException(RegistrationException ex) {
-            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).build(); // 422
+        public ResponseEntity<ApiErrorResponse> handleRegistrationException(RegistrationException ex) {
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+            .body(new ApiErrorResponse(422, ex.getMessage())); // 422
         }
 
         @ExceptionHandler(UnaffordableException.class)
-        public ResponseEntity<Void> handleUnaffordableException(UnaffordableException ex) {
-            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).build(); // 422
+        public ResponseEntity<ApiErrorResponse> handleUnaffordableException(UnaffordableException ex) {
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+            .body(new ApiErrorResponse(422, ex.getMessage())); // 422
         }
     }
 
