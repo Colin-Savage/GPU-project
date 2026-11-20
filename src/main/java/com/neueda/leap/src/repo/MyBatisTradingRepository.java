@@ -6,6 +6,7 @@ import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.InstrumentResponse;
 import com.neueda.leap.src.DTOs.LogEntry;
+import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.DTOs.OrderRequest;
 import com.neueda.leap.src.Enums.OrderReasonEnum;
 import com.neueda.leap.src.Enums.OrderStatusEnum;
@@ -103,5 +104,10 @@ public class MyBatisTradingRepository implements TradingRepository {
     @Override
     public LogEntry enterLog(LogEntry log){
         return logMapper.enterLog(log);
+    }
+
+    @Override
+    public List<LogResponse> getUserHistory(int userId){
+        return logMapper.getUserHistory(userId);
     }
 }

@@ -6,6 +6,7 @@ import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.InstrumentResponse;
 import com.neueda.leap.src.DTOs.LogEntry;
+import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.DTOs.OrderRequest;
 
 import java.util.List;
@@ -43,6 +44,8 @@ public interface TradingRepository {
     // OrderLog controller/service methods:
 
     LogEntry enterLog(LogEntry log);
+
+    List<LogResponse> getUserHistory(int userId);
 
     // Supporting/other methods:
 
