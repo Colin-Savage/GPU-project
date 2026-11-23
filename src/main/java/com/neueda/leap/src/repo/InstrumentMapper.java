@@ -5,7 +5,6 @@ import java.util.List;
 import org.apache.ibatis.annotations.*;
 
 import com.neueda.leap.src.DTOs.InstrumentResponse;
-import com.neueda.leap.src.Domain.Instrument;
 
 
 @Mapper 

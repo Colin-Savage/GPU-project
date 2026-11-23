@@ -5,13 +5,17 @@ import com.neueda.leap.src.DTOs.CustomerRequest;
 import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.InstrumentResponse;
-import com.neueda.leap.src.Domain.Instrument;
+import com.neueda.leap.src.DTOs.LogEntry;
+import com.neueda.leap.src.DTOs.LogResponse;
+import com.neueda.leap.src.DTOs.OrderRequest;
 
 import java.util.List;
 
 public interface TradingRepository {
     //the (simple) get, post, put mappings will end up here
     // consult shalini SpringBoot Rest Demo
+
+    // Customer controller/service methods:
 
     public List<Customer> customers();
 
@@ -21,11 +25,31 @@ public interface TradingRepository {
 
     Customer getCustomerByEmail(String email);
 
-    List<InstrumentResponse> getAllInstruments();
+    // Instrument controller/service methods:
 
-    List<HoldingResponse> getHoldingsByUserId(int userId);
+    List<InstrumentResponse> getAllInstruments();
 
     InstrumentResponse getInstrumentById(int instrumentId);
 
-    HoldingResponse buyInstrument(int userId, int instrumentId, int quantity);
+    // Holdings controller/service methods:
+
+    List<HoldingResponse> getHoldingsByUserId(int userId);
+
+    HoldingResponse getHoldingByUserIdAndInstId(int userId, int instrumentId);
+
+    HoldingResponse buyInstrument(OrderRequest buyRequest, LogEntry log);
+
+    HoldingResponse sellInstrument(OrderRequest sellRequest, LogEntry log);
+
+    // OrderLog controller/service methods:
+
+    LogEntry enterLog(LogEntry log);
+
+    List<LogResponse> getUserHistory(int userId);
+
+    // Supporting/other methods:
+
+     CustomerResponse deductCash(OrderRequest buyRequest);
+
+     CustomerResponse addCash(OrderRequest sellRequest);
 }

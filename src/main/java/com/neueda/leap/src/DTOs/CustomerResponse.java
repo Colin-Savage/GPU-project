@@ -5,4 +5,4 @@ import com.neueda.leap.src.Enums.RoleEnum;
 
 import java.sql.Timestamp;
 
-public record CustomerResponse(Long customerId, String email, String password, RoleEnum role, Timestamp createdAt, AccountStatusEnum accountStatus) {}
+public record CustomerResponse(Long customerId, String email, String password, RoleEnum role, Double cash, Timestamp createdAt, AccountStatusEnum accountStatus) {}

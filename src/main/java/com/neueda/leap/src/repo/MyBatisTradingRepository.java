@@ -5,10 +5,20 @@ import com.neueda.leap.src.DTOs.CustomerRequest;
 import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.InstrumentResponse;
-import com.neueda.leap.src.Domain.Instrument;
+import com.neueda.leap.src.DTOs.LogEntry;
+import com.neueda.leap.src.DTOs.LogResponse;
+import com.neueda.leap.src.DTOs.OrderRequest;
+import com.neueda.leap.src.Enums.OrderReasonEnum;
+import com.neueda.leap.src.Enums.OrderStatusEnum;
+
+import jakarta.validation.Valid;
 
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 
 @Repository
@@ -17,17 +27,21 @@ public class MyBatisTradingRepository implements TradingRepository {
     private final TradingMapper tradingMapper;
     private final InstrumentMapper instrumentMapper;
     private final HoldingsMapper holdingsMapper;
+    private final LogMapper logMapper;
 
-    public MyBatisTradingRepository(TradingMapper tradingMapper, InstrumentMapper instrumentMapper, HoldingsMapper holdingsMapper) {this.tradingMapper = tradingMapper;
+
+    public MyBatisTradingRepository(TradingMapper tradingMapper, InstrumentMapper instrumentMapper, HoldingsMapper holdingsMapper, LogMapper logMapper) {
+        this.tradingMapper = tradingMapper;
         this.instrumentMapper = instrumentMapper;
         this.holdingsMapper = holdingsMapper;
+        this.logMapper = logMapper;
     }
 
     @Override
     public List<Customer> customers() { return tradingMapper.getAllCustomers();}
 
     @Override
-    public CustomerResponse createCustomer(CustomerRequest request) {
+    public CustomerResponse createCustomer(@Valid @RequestBody CustomerRequest request) {
         return tradingMapper.createCustomer(request);
     }
 
@@ -57,7 +71,43 @@ public class MyBatisTradingRepository implements TradingRepository {
     }
 
     @Override
-    public HoldingResponse buyInstrument(int userId, int instrumentId, int quantity) {
-        return holdingsMapper.buyInstrument(userId, instrumentId, quantity);
+    public HoldingResponse getHoldingByUserIdAndInstId(int userId, int instrumentId){
+        return holdingsMapper.getHoldingByUserIdAndInstId(userId, instrumentId);
+    }
+
+    @Override
+    public HoldingResponse buyInstrument(OrderRequest buyRequest, LogEntry log) {
+        HoldingResponse placeOrder = holdingsMapper.buyInstrument(buyRequest);
+        log.setExecutedAt(Timestamp.from(Instant.now()));
+        log.setStatus(OrderStatusEnum.FILLED);
+        return placeOrder;
+    }
+
+    @Override
+    public HoldingResponse sellInstrument(OrderRequest sellRequest, LogEntry log) {
+        HoldingResponse placeOrder = holdingsMapper.sellInstrument(sellRequest);
+        log.setExecutedAt(Timestamp.from(Instant.now()));
+        log.setStatus(OrderStatusEnum.FILLED);
+        return placeOrder;
+    }
+
+    @Override 
+    public CustomerResponse deductCash(OrderRequest buyRequest){
+        return tradingMapper.deductCash(buyRequest.userId(), buyRequest.quantity(), buyRequest.price());
+    }
+
+    @Override 
+    public CustomerResponse addCash(OrderRequest addRequest){
+        return tradingMapper.addCash(addRequest.userId(), addRequest.quantity(), addRequest.price());
+    }
+
+    @Override
+    public LogEntry enterLog(LogEntry log){
+        return logMapper.enterLog(log);
+    }
+
+    @Override
+    public List<LogResponse> getUserHistory(int userId){
+        return logMapper.getUserHistory(userId);
     }
 }
