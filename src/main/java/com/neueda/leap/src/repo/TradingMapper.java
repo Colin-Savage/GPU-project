@@ -75,6 +75,25 @@ public interface TradingMapper {
 
     @Select("""
         UPDATE users
+        SET user_password = #{password}
+        WHERE email = #{email}
+        RETURNING *
+        """)
+    @ConstructorArgs({
+            @Arg(column = "user_id", javaType = int.class),
+            @Arg(column = "first_name", javaType = String.class),
+            @Arg(column = "last_name", javaType = String.class),
+            @Arg(column = "email", javaType = String.class),
+            @Arg(column = "user_password", javaType = String.class),
+            @Arg(column = "user_role", javaType = RoleEnum.class),
+            @Arg(column = "cash", javaType = Double.class),
+            @Arg(column = "created_at", javaType = java.sql.Timestamp.class),
+            @Arg(column = "user_status", javaType = AccountStatusEnum.class),
+    })
+    Customer resetCustomerPassword(@Param("email") String email, @Param("password") String password);
+
+    @Select("""
+        UPDATE users
         SET cash = cash - (#{quantity} * #{price})
         WHERE user_id = #{userId}
           AND cash >= (#{quantity} * #{price})

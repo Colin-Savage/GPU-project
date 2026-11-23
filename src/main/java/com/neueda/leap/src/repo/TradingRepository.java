@@ -25,6 +25,8 @@ public interface TradingRepository {
 
     Customer getCustomerByEmail(String email);
 
+    Customer resetCustomerPassword(String email, String password);
+
     // Instrument controller/service methods:
 
     List<InstrumentResponse> getAllInstruments();

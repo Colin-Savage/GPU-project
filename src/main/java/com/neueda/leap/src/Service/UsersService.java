@@ -67,4 +67,11 @@ public class UsersService {
         }
          return new ResponseEntity<>(customer, HttpStatus.OK);
     }
+
+    public ResponseEntity<Customer> resetCustomerPassword(String email, String password){
+        if (password.length() <= 2){
+            throw new IllegalArgumentException("Bad password");
+        }
+        return new ResponseEntity<>(repository.resetCustomerPassword(email, password), HttpStatus.CREATED);
+    }
 }

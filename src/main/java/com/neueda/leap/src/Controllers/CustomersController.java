@@ -15,8 +15,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import com.neueda.leap.src.Service.TradingService;
 import com.neueda.leap.src.Service.UsersService;
+
+import jakarta.validation.Valid;
+
 import com.neueda.leap.src.DTOs.*;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PutMapping;
+
 
 
 @RestController 
@@ -50,6 +55,11 @@ public class CustomersController {
     @GetMapping("/customer/email/{email}")
     public ResponseEntity<Customer> getCustomerByEmail(@PathVariable String email) {
         return usersService.getCustomerByEmail(email);
+    }
+
+    @PutMapping("/customer/reset-password")
+        public ResponseEntity<Customer> resetCustomerPassword(@Valid @RequestBody PasswordResetRequest request) {
+        return usersService.resetCustomerPassword(request.email(), request.password());
     }
     
 }

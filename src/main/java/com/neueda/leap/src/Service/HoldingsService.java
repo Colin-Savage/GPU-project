@@ -80,12 +80,6 @@ public class HoldingsService {
             repository.enterLog(log);
             throw new ResourceNotFoundException("Customer " + order.userId() + " not found");
         }
-        if (repository.getInstrumentById(order.instrumentId()) == null) {
-            log.setStatus(OrderStatusEnum.REJECTED);
-            log.setReason(OrderReasonEnum.NONEXISTENT_ITEM);
-            repository.enterLog(log);
-            throw new ResourceNotFoundException("Instrument " + order.instrumentId() + " not found");
-        }
         if (this.repository.getCustomerById(order.userId()).getAccountStatus() != AccountStatusEnum.ACTIVE){
             log.setStatus(OrderStatusEnum.REJECTED);
             log.setReason(OrderReasonEnum.CUSTOMER_NOT_ACTIVE);
@@ -98,6 +92,12 @@ public class HoldingsService {
             repository.enterLog(log);
             throw new IllegalOrderException("Only customers can place orders");
         }
+        if (repository.getInstrumentById(order.instrumentId()) == null) {
+            log.setStatus(OrderStatusEnum.REJECTED);
+            log.setReason(OrderReasonEnum.NONEXISTENT_ITEM);
+            repository.enterLog(log);
+            throw new ResourceNotFoundException("Instrument " + order.instrumentId() + " not found");
+        }
         switch (order.side()){
             case OrderSideEnum.BUY:
                 if ((order.price() * order.quantity()) > this.repository.getCustomerById(order.userId()).getCash()){
@@ -108,7 +108,7 @@ public class HoldingsService {
                 }
                 break;
             case OrderSideEnum.SELL:
-                if ((repository.getHoldingByUserIdAndInstId(order.userId(), order.instrumentId()) == null) || 
+                if ((repository.getHoldingByUserIdAndInstId(order.userId(), order.instrumentId()) == null) || order.price() <= 0 ||
                 (order.quantity() > this.repository.getHoldingByUserIdAndInstId(order.userId(), order.instrumentId()).getQuantity())){
                     log.setStatus(OrderStatusEnum.REJECTED);
                     log.setReason(OrderReasonEnum.INSUFFICIENT_HOLDINGS);
@@ -117,6 +117,5 @@ public class HoldingsService {
                 }
                 break;
         }
-        
     }
 }

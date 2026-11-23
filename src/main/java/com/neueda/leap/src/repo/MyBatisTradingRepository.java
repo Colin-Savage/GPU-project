@@ -56,6 +56,10 @@ public class MyBatisTradingRepository implements TradingRepository {
     }
 
     @Override
+    public Customer resetCustomerPassword(String email, String password){
+        return tradingMapper.resetCustomerPassword(email, password);
+    }
+    @Override
     public List<InstrumentResponse> getAllInstruments(){
         return instrumentMapper.getAllInstruments();
     }
