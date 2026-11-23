@@ -1,11 +1,11 @@
-import { DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 import { AuthService } from '../services/auth.service';
 import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../services/holdings.service';
-import { forkJoin, switchMap } from 'rxjs';
+import { forkJoin, switchMap, tap } from 'rxjs';
 
 interface HoldingSlice {
   instrumentId: number;
@@ -16,7 +16,7 @@ interface HoldingSlice {
 }
 
 @Component({
-  imports: [RouterLink, AccountChip, WorkspaceNav, DecimalPipe],
+  imports: [RouterLink, AccountChip, WorkspaceNav, DecimalPipe, CurrencyPipe],
   selector: 'app-dashboard',
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
@@ -34,6 +34,7 @@ export class Dashboard implements OnInit {
   holdingBreakdown: HoldingSlice[] = [];
   chartBackground = 'conic-gradient(#edf1ec 0% 100%)';
   totalQuantity = 0;
+  cash = 0;
   isLoading = true;
   errorMessage = '';
 
@@ -51,6 +52,10 @@ export class Dashboard implements OnInit {
     }
 
     this.holdingsService.getCustomerByEmail(email).pipe(
+      tap((customer: CustomerIdentity) => {
+        this.cash = Number(customer.cash) || 0;
+        this.cdr.markForCheck();
+      }),
       switchMap((customer: CustomerIdentity) => forkJoin({
         holdings: this.holdingsService.getHoldings(customer.clientId),
         instruments: this.holdingsService.getInstruments(),

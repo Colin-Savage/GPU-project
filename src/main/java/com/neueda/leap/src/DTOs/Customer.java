@@ -17,6 +17,7 @@ public class Customer {
     //private double riskLimit = 0;
     //private Portfolio portfolio = new Portfolio();
     private RoleEnum role;
+    private java.math.BigDecimal cash = java.math.BigDecimal.ZERO;
 
     //NEED TO UPDATE THE DB AND THE CONSTRUCTOR WITH RISK LIMIT
     public Customer(int clientId, String firstName, String lastName, String email, String password, RoleEnum role, Timestamp createdAt, AccountStatusEnum accountStatus) {
@@ -98,6 +99,14 @@ public class Customer {
 
     // public double getRiskLimit() {return riskLimit;}
 
+
+    public java.math.BigDecimal getCash() {
+        return cash;
+    }
+
+    public void setCash(java.math.BigDecimal cash) {
+        this.cash = cash;
+    }
 
     public RoleEnum getRole() {
         return role;

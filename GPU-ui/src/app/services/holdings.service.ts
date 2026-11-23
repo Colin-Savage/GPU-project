@@ -17,6 +17,7 @@ export interface Instrument {
 
 export interface CustomerIdentity {
   clientId: number;
+  cash: number;
 }
 
 @Injectable({ providedIn: 'root' })
