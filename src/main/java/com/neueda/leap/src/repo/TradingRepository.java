@@ -1,5 +1,6 @@
 package com.neueda.leap.src.repo;
 
+import com.neueda.leap.src.DTOs.ChangeAccountStatusRequest;
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.CustomerRequest;
 import com.neueda.leap.src.DTOs.CustomerResponse;
@@ -8,6 +9,7 @@ import com.neueda.leap.src.DTOs.InstrumentResponse;
 import com.neueda.leap.src.DTOs.LogEntry;
 import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.DTOs.OrderRequest;
+import com.neueda.leap.src.Enums.AccountStatusEnum;
 
 import java.util.List;
 
@@ -19,13 +21,15 @@ public interface TradingRepository {
 
     public List<Customer> customers();
 
-    CustomerResponse createCustomer(CustomerRequest request);
+    Customer createCustomer(CustomerRequest request);
 
     Customer getCustomerById(int id);
 
     Customer getCustomerByEmail(String email);
 
     Customer resetCustomerPassword(String email, String password);
+
+    Customer changeAccountStatus(ChangeAccountStatusRequest change);
 
     // Instrument controller/service methods:
 
@@ -34,6 +38,8 @@ public interface TradingRepository {
     InstrumentResponse getInstrumentById(int instrumentId);
 
     // Holdings controller/service methods:
+
+    List<HoldingResponse> getAllHoldings();
 
     List<HoldingResponse> getHoldingsByUserId(int userId);
 
@@ -48,6 +54,8 @@ public interface TradingRepository {
     LogEntry enterLog(LogEntry log);
 
     List<LogResponse> getUserHistory(int userId);
+
+    List<LogResponse> getAllLogs();
 
     // Supporting/other methods:
 

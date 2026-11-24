@@ -35,15 +35,9 @@ public class CustomersController {
     }
 
     @PostMapping("/customer")
-    public ResponseEntity<CustomerResponse> createCustomer(@RequestBody CustomerRequest request) {
-        ResponseEntity<CustomerResponse> response = usersService.createCustomer(request);
+    public ResponseEntity<Customer> createCustomer(@RequestBody CustomerRequest request) {
+        ResponseEntity<Customer> response = usersService.createCustomer(request);
         return response;
-    }
-    
-    //GETS ALL CUSTOMERS, PLEASE DO NOT HAVE THIS IN FINAL PRODUCT
-    @GetMapping("/all-customers")
-    public ResponseEntity<List<Customer>> getAllCustomers() {
-        return new ResponseEntity<>(usersService.getAllCustomers(), HttpStatus.OK);
     }
     
     @GetMapping("/customer/{id}")

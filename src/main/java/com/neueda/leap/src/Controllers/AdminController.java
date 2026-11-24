@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+import org.apache.catalina.connector.Request;
 import org.apache.catalina.connector.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -14,11 +15,19 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import com.neueda.leap.src.Service.AdminService;
 import com.neueda.leap.src.Service.HoldingsService;
+import com.neueda.leap.src.Service.LogService;
 import com.neueda.leap.src.Service.TradingService;
 import com.neueda.leap.src.Service.UsersService;
+
+import jakarta.validation.Valid;
+
 import com.neueda.leap.src.DTOs.*;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.PutMapping;
+
 
 
 @RestController 
@@ -26,32 +35,62 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class AdminController {
 
     private UsersService usersService;
+    private HoldingsService holdingsService;
+    private LogService logService;
+    private AdminService adminService;
 
-    public AdminController(UsersService usersService){
+    public AdminController(UsersService usersService, HoldingsService holdingsService, LogService logService, AdminService adminService){
         this.usersService = usersService;
-    }
-
-    @PostMapping("/customer")
-    public ResponseEntity<CustomerResponse> createCustomer(@RequestBody CustomerRequest request) {
-        ResponseEntity<CustomerResponse> response = usersService.createCustomer(request);
-        return response;
+        this.holdingsService = holdingsService;
+        this.logService = logService;
+        this.adminService = adminService;
     }
     
-    //GETS ALL CUSTOMERS, PLEASE DO NOT HAVE THIS IN FINAL PRODUCT
     @GetMapping("/all-customers")
     public ResponseEntity<List<Customer>> getAllCustomers() {
-        return new ResponseEntity<>(usersService.getAllCustomers(), HttpStatus.OK);
-    }
-    
-    @GetMapping("/customer/{id}")
-    public ResponseEntity<Customer> getCustomerById(@PathVariable int id){
-        return usersService.getCustomerById(id);
+        return new ResponseEntity<>(adminService.getAllCustomers(), HttpStatus.OK);
     }
 
-    // Probably deprecated, may not be needed later
-    @GetMapping("/customer/email/{email}")
-    public ResponseEntity<Customer> getCustomerByEmail(@PathVariable String email) {
-        return usersService.getCustomerByEmail(email);
+    @GetMapping("/all-holdings")
+    public ResponseEntity<List<HoldingResponse>> getAllHoldings() {
+        return adminService.getAllHoldings();
+    }
+
+    @GetMapping("/{userId}")
+    public ResponseEntity<List<HoldingResponse>> getHoldingsByUserId(@PathVariable int userId) {
+        return holdingsService.getHoldingsByUserId(userId);
+    }
+
+    @GetMapping("/{userId}/{instrumentId}")
+    public ResponseEntity<HoldingResponse> getHoldingByUserIdAndInstId(@PathVariable int userId, @PathVariable int instrumentId){
+        return holdingsService.getHoldingByUserIdAndInstId(userId, instrumentId);
     }
     
+    @GetMapping("/history/{id}")
+    public ResponseEntity<List<LogResponse>> getUserHistory(@PathVariable int id) {
+        ResponseEntity<List<LogResponse>> response = logService.getUserHistory(id);
+        return response;
+    }
+
+    @GetMapping("/all-logs")
+    public ResponseEntity<List<LogResponse>> getAllLogs(){
+        ResponseEntity<List<LogResponse>> response = adminService.getAllLogs();
+        return response;
+    }
+
+    @PutMapping("/change-status")
+    public ResponseEntity<Customer> changeAccountStatus(@RequestBody ChangeAccountStatusRequest change){
+        ResponseEntity<Customer> response = adminService.changeAccountStatus(change);
+        return response;
+    }
+
+    @PostMapping("/buy")
+    public ResponseEntity<LogEntry> buyInstrument(@Valid @RequestBody OrderRequest buyRequest) {
+        return holdingsService.buyInstrument(buyRequest);
+    }
+
+    @PostMapping("/sell")
+    public ResponseEntity<LogEntry> sellInstrument(@Valid @RequestBody OrderRequest sellRequest){
+        return holdingsService.sellInstrument(sellRequest);
+    }
 }

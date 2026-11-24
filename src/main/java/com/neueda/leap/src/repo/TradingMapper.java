@@ -42,15 +42,22 @@ public interface TradingMapper {
     @Select("""
     INSERT INTO users (first_name, last_name, email, user_password, user_role, cash)
     VALUES (#{firstName}, #{lastName}, #{email}, #{password}, #{role}, #{cash})
-    RETURNING user_id AS "customerId",
-              email,
-              user_password,
-              user_role AS "role",
-              cash AS "cash",
-              created_at AS "createdAt",
-              user_status AS "accountStatus"
+    RETURNING *
     """)
-    CustomerResponse createCustomer(CustomerRequest request);
+    Customer createCustomer(CustomerRequest request);
+
+    // @Select("""
+    // INSERT INTO users (first_name, last_name, email, user_password, user_role, cash)
+    // VALUES (#{firstName}, #{lastName}, #{email}, #{password}, #{role}, #{cash})
+    // RETURNING user_id AS "customerId",
+    //           email,
+    //           user_password,
+    //           user_role AS "role",
+    //           cash AS "cash",
+    //           created_at AS "createdAt",
+    //           user_status AS "accountStatus"
+    // """)
+    // CustomerResponse createCustomer(CustomerRequest request);
 
     @Select("""
         SELECT * FROM users WHERE user_id = #{id}
@@ -91,6 +98,14 @@ public interface TradingMapper {
             @Arg(column = "user_status", javaType = AccountStatusEnum.class),
     })
     Customer resetCustomerPassword(@Param("email") String email, @Param("password") String password);
+
+    @Select("""
+        UPDATE users
+        SET user_status = #{status}
+        WHERE user_id = #{userId}
+        RETURNING *
+        """)
+    Customer changeAccountStatus(int userId, AccountStatusEnum status);
 
     @Select("""
         UPDATE users

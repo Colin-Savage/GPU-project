@@ -27,9 +27,7 @@ public class UsersService {
         this.repository = repository;
     }
 
-    public List<Customer> getAllCustomers() {return repository.customers();}
-
-    public ResponseEntity<CustomerResponse> createCustomer(CustomerRequest request) {
+    public ResponseEntity<Customer> createCustomer(CustomerRequest request) {
         if (repository.getCustomerByEmail(request.getEmail()) != null) {
             throw new EmailConflictException("Registration failed");
         }

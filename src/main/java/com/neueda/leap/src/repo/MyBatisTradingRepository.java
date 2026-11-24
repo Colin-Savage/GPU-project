@@ -1,5 +1,6 @@
 package com.neueda.leap.src.repo;
 
+import com.neueda.leap.src.DTOs.ChangeAccountStatusRequest;
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.CustomerRequest;
 import com.neueda.leap.src.DTOs.CustomerResponse;
@@ -41,7 +42,7 @@ public class MyBatisTradingRepository implements TradingRepository {
     public List<Customer> customers() { return tradingMapper.getAllCustomers();}
 
     @Override
-    public CustomerResponse createCustomer(@Valid @RequestBody CustomerRequest request) {
+    public Customer createCustomer(@Valid @RequestBody CustomerRequest request) {
         return tradingMapper.createCustomer(request);
     }
 
@@ -59,11 +60,20 @@ public class MyBatisTradingRepository implements TradingRepository {
     public Customer resetCustomerPassword(String email, String password){
         return tradingMapper.resetCustomerPassword(email, password);
     }
+
+    @Override 
+    public Customer changeAccountStatus(ChangeAccountStatusRequest change){
+        return tradingMapper.changeAccountStatus(change.userId(), change.status());
+    }
     @Override
     public List<InstrumentResponse> getAllInstruments(){
         return instrumentMapper.getAllInstruments();
     }
 
+    @Override 
+    public List<HoldingResponse> getAllHoldings(){
+        return holdingsMapper.getAllHoldings();
+    }
     @Override
     public List<HoldingResponse> getHoldingsByUserId(int userId) {
         return holdingsMapper.getHoldingsByUserId(userId);
@@ -113,5 +123,10 @@ public class MyBatisTradingRepository implements TradingRepository {
     @Override
     public List<LogResponse> getUserHistory(int userId){
         return logMapper.getUserHistory(userId);
+    }
+
+    @Override 
+    public List<LogResponse> getAllLogs(){
+        return logMapper.getAllLogs();
     }
 }

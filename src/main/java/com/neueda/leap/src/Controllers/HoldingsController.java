@@ -27,7 +27,6 @@ public class HoldingsController {
         this.holdingsService = holdingsService;
     }
 
-    // user id is passed in the path until login/JWT is wired in
     @GetMapping("/{userId}")
     public ResponseEntity<List<HoldingResponse>> getHoldingsByUserId(@PathVariable int userId) {
         return holdingsService.getHoldingsByUserId(userId);

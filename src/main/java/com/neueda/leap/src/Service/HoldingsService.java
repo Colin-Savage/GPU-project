@@ -30,7 +30,7 @@ public class HoldingsService {
     public HoldingsService(TradingRepository repository) {
         this.repository = repository;
     }
-
+    
     public ResponseEntity<List<HoldingResponse>> getHoldingsByUserId(int userId) {
         if (repository.getCustomerById(userId) == null){
             throw new ResourceNotFoundException("Customer " + userId + " not found"); 
