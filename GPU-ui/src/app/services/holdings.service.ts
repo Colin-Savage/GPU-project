@@ -15,6 +15,19 @@ export interface Instrument {
   assetClass: string;
 }
 
+export interface OrderLogEntry {
+  orderLogId: number;
+  userId: number;
+  instrumentId: number;
+  status: 'SUBMITTED' | 'ACCEPTED' | 'FILLED' | 'REJECTED';
+  reason: string | null;
+  side: 'BUY' | 'SELL';
+  quantity: number;
+  submittedAt: string;
+  executedAt: string | null;
+  price: number;
+}
+
 export interface CustomerIdentity {
   clientId: number;
   cash: number;
@@ -38,6 +51,12 @@ export class HoldingsService {
 
   getHoldings(userId: number): Observable<Holding[]> {
     return this.http.get<Holding[]>(`${this.apiUrl}/holdings/${userId}`, {
+      headers: this.authorizationHeaders,
+    });
+  }
+
+  getOrderHistory(userId: number): Observable<OrderLogEntry[]> {
+    return this.http.get<OrderLogEntry[]>(`${this.apiUrl}/logs/history/${userId}`, {
       headers: this.authorizationHeaders,
     });
   }
