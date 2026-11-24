@@ -38,6 +38,28 @@
 				}
 				<p class="chart-note">Allocation is calculated from share quantity; market values are not provided by the holdings endpoint.</p>
 			</article>
+			<article class="panel recent-orders-panel">
+				<div class="panel-title"><div><h2>Recent orders</h2><p>Your 7 most recent trades</p></div><a class="orders-button" routerLink="/order-history">Order history <b aria-hidden="true">→</b></a></div>
+				@if (isLoading) {
+					<p class="portfolio-message" role="status">Loading your orders…</p>
+				} @else if (errorMessage) {
+					<p class="portfolio-message error-message" role="alert">Your orders could not be loaded.</p>
+				} @else if (recentOrders.length) {
+					<ul class="recent-orders">
+						@for (order of recentOrders; track order.orderLogId) {
+							<li>
+								<b>{{ order.symbol }}</b>
+								<span class="recent-side" [class.side-sell]="order.side === 'SELL'">{{ order.side }}</span>
+								<span>{{ order.quantity }} @ {{ order.price | currency:'USD' }}</span>
+								<span class="recent-date">{{ order.submittedAt | date:'MMM d, y' }}</span>
+								<span class="recent-status" [class.status-rejected]="order.status === 'REJECTED'">{{ order.status }}</span>
+							</li>
+						}
+					</ul>
+				} @else {
+					<p class="portfolio-message">No orders yet.</p>
+				}
+			</article>
 		</section>
 		<p class="dashboard-disclaimer">Demo portfolio and market data are illustrative only and do not represent real investments.</p>
 	</section>
