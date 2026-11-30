@@ -1,5 +1,6 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -73,6 +74,38 @@ class AuthControllerTest {
                 new LoginRequest(customer.getEmail(), "wrong-password"));
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        verify(jwtEncoder, never()).encode(any(JwtEncoderParameters.class));
+    }
+
+    @Test
+    void missingCredentialsAreRejectedWithoutLookingUpCustomer() {
+        ResponseEntity<LoginResponse> missingEmail = authController.login(new LoginRequest(null, "password"));
+        ResponseEntity<LoginResponse> missingPassword = authController.login(new LoginRequest("ada@example.com", null));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, missingEmail.getStatusCode());
+        assertNull(missingEmail.getBody());
+        assertEquals(HttpStatus.UNAUTHORIZED, missingPassword.getStatusCode());
+        assertNull(missingPassword.getBody());
+        verify(tradingService, never()).getCustomerByEmail(any());
+        verify(jwtEncoder, never()).encode(any(JwtEncoderParameters.class));
+    }
+
+    @Test
+    void missingOrInactiveCustomerDoesNotReceiveJwt() {
+        when(tradingService.getCustomerByEmail("missing@example.com")).thenReturn(ResponseEntity.ok(null));
+        Customer suspendedCustomer = new Customer(2, "Ada", "Lovelace", "suspended@example.com",
+                "test-password", RoleEnum.CUSTOMER, 10000.00, Timestamp.from(Instant.now()),
+                AccountStatusEnum.SUSPENDED);
+        when(tradingService.getCustomerByEmail(suspendedCustomer.getEmail()))
+                .thenReturn(ResponseEntity.ok(suspendedCustomer));
+
+        ResponseEntity<LoginResponse> missing = authController.login(
+                new LoginRequest("missing@example.com", "test-password"));
+        ResponseEntity<LoginResponse> suspended = authController.login(
+                new LoginRequest(suspendedCustomer.getEmail(), "test-password"));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, missing.getStatusCode());
+        assertEquals(HttpStatus.UNAUTHORIZED, suspended.getStatusCode());
         verify(jwtEncoder, never()).encode(any(JwtEncoderParameters.class));
     }
 }

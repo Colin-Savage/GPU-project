@@ -1,0 +1,162 @@
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+
+import com.neueda.leap.src.DTOs.Customer;
+import com.neueda.leap.src.DTOs.HoldingResponse;
+import com.neueda.leap.src.DTOs.InstrumentResponse;
+import com.neueda.leap.src.DTOs.LogEntry;
+import com.neueda.leap.src.DTOs.OrderRequest;
+import com.neueda.leap.src.Enums.AccountStatusEnum;
+import com.neueda.leap.src.Enums.AssetClassEnum;
+import com.neueda.leap.src.Enums.OrderReasonEnum;
+import com.neueda.leap.src.Enums.OrderSideEnum;
+import com.neueda.leap.src.Enums.OrderStatusEnum;
+import com.neueda.leap.src.Enums.RoleEnum;
+import com.neueda.leap.src.Exception.IllegalOrderException;
+import com.neueda.leap.src.Exception.ResourceNotFoundException;
+import com.neueda.leap.src.Exception.UnaffordableException;
+import com.neueda.leap.src.Service.HoldingsService;
+import com.neueda.leap.src.repo.TradingRepository;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.http.HttpStatus;
+
+class HoldingsServiceTest {
+    private TradingRepository repository;
+    private HoldingsService holdingsService;
+
+    @BeforeEach
+    void setUp() {
+        repository = mock(TradingRepository.class);
+        holdingsService = new HoldingsService(repository);
+        when(repository.enterLog(any(LogEntry.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    }
+
+    @Test
+    void holdingsLookupsRequireExistingCustomerAndInstrument() {
+        Customer customer = customer(RoleEnum.CUSTOMER, AccountStatusEnum.ACTIVE, 1000.00);
+        HoldingResponse holding = new HoldingResponse(1L, 2L, 3);
+        when(repository.getCustomerById(1)).thenReturn(customer);
+        when(repository.getInstrumentById(2)).thenReturn(instrument());
+        when(repository.getHoldingsByUserId(1)).thenReturn(List.of(holding));
+        when(repository.getHoldingByUserIdAndInstId(1, 2)).thenReturn(holding);
+
+        assertEquals(List.of(holding), holdingsService.getHoldingsByUserId(1).getBody());
+        assertEquals(holding, holdingsService.getHoldingByUserIdAndInstId(1, 2).getBody());
+        assertThrows(ResourceNotFoundException.class, () -> holdingsService.getHoldingsByUserId(99));
+        assertThrows(ResourceNotFoundException.class, () -> holdingsService.getHoldingByUserIdAndInstId(99, 2));
+        assertThrows(ResourceNotFoundException.class, () -> holdingsService.getHoldingByUserIdAndInstId(1, 99));
+    }
+
+    @Test
+    void validBuyUpdatesHoldingCashAndReturnsAcceptedOrderLog() {
+        when(repository.getCustomerById(1)).thenReturn(customer(RoleEnum.CUSTOMER, AccountStatusEnum.ACTIVE, 1000.00));
+        when(repository.getInstrumentById(2)).thenReturn(instrument());
+        OrderRequest order = new OrderRequest(1, 2, OrderSideEnum.BUY, 2, 100.00);
+
+        var response = holdingsService.buyInstrument(order);
+
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertEquals(OrderStatusEnum.ACCEPTED, response.getBody().getStatus());
+        assertEquals(OrderSideEnum.BUY, response.getBody().getSide());
+        verify(repository).buyInstrument(order, response.getBody());
+        verify(repository).deductCash(order);
+        verify(repository).enterLog(response.getBody());
+    }
+
+    @Test
+    void validSellUpdatesHoldingCashAndReturnsAcceptedOrderLog() {
+        when(repository.getCustomerById(1)).thenReturn(customer(RoleEnum.CUSTOMER, AccountStatusEnum.ACTIVE, 0.00));
+        when(repository.getInstrumentById(2)).thenReturn(instrument());
+        when(repository.getHoldingByUserIdAndInstId(1, 2)).thenReturn(new HoldingResponse(1L, 2L, 5));
+        OrderRequest order = new OrderRequest(1, 2, OrderSideEnum.SELL, 3, 100.00);
+
+        var response = holdingsService.sellInstrument(order);
+
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertEquals(OrderStatusEnum.ACCEPTED, response.getBody().getStatus());
+        assertEquals(OrderSideEnum.SELL, response.getBody().getSide());
+        verify(repository).sellInstrument(order, response.getBody());
+        verify(repository).addCash(order);
+    }
+
+    @Test
+    void missingCustomerOrInstrumentRejectsAndLogsOrder() {
+        OrderRequest order = new OrderRequest(99, 2, OrderSideEnum.BUY, 1, 10.00);
+        when(repository.getCustomerById(99)).thenReturn(null);
+
+        assertThrows(ResourceNotFoundException.class, () -> holdingsService.buyInstrument(order));
+        assertRejectedLog(OrderReasonEnum.NONEXISTENT_ITEM);
+        verify(repository, never()).buyInstrument(any(), any());
+
+        when(repository.getCustomerById(1)).thenReturn(customer(RoleEnum.CUSTOMER, AccountStatusEnum.ACTIVE, 1000.00));
+        when(repository.getInstrumentById(99)).thenReturn(null);
+        assertThrows(ResourceNotFoundException.class,
+                () -> holdingsService.buyInstrument(new OrderRequest(1, 99, OrderSideEnum.BUY, 1, 10.00)));
+        assertRejectedLog(OrderReasonEnum.NONEXISTENT_ITEM);
+    }
+
+    @Test
+    void inactiveOrNonCustomerAccountsCannotPlaceOrders() {
+        when(repository.getInstrumentById(2)).thenReturn(instrument());
+        OrderRequest order = new OrderRequest(1, 2, OrderSideEnum.BUY, 1, 10.00);
+
+        when(repository.getCustomerById(1)).thenReturn(customer(RoleEnum.CUSTOMER, AccountStatusEnum.SUSPENDED, 1000.00));
+        assertThrows(IllegalOrderException.class, () -> holdingsService.buyInstrument(order));
+        assertRejectedLog(OrderReasonEnum.CUSTOMER_NOT_ACTIVE);
+
+        when(repository.getCustomerById(1)).thenReturn(customer(RoleEnum.SUPPORT, AccountStatusEnum.ACTIVE, 1000.00));
+        assertThrows(IllegalOrderException.class, () -> holdingsService.buyInstrument(order));
+        assertRejectedLog(OrderReasonEnum.NOT_A_CUSTOMER);
+
+        verify(repository, never()).buyInstrument(any(), any());
+        verify(repository, never()).deductCash(any());
+    }
+
+    @Test
+    void insufficientFundsOrHoldingsRejectsOrder() {
+        when(repository.getInstrumentById(2)).thenReturn(instrument());
+        when(repository.getCustomerById(1)).thenReturn(customer(RoleEnum.CUSTOMER, AccountStatusEnum.ACTIVE, 50.00));
+        OrderRequest buy = new OrderRequest(1, 2, OrderSideEnum.BUY, 1, 100.00);
+
+        assertThrows(UnaffordableException.class, () -> holdingsService.buyInstrument(buy));
+        assertRejectedLog(OrderReasonEnum.INSUFFICIENT_FUNDS);
+
+        when(repository.getCustomerById(1)).thenReturn(customer(RoleEnum.CUSTOMER, AccountStatusEnum.ACTIVE, 50.00));
+        when(repository.getHoldingByUserIdAndInstId(1, 2)).thenReturn(new HoldingResponse(1L, 2L, 1));
+        OrderRequest sell = new OrderRequest(1, 2, OrderSideEnum.SELL, 2, 100.00);
+        assertThrows(UnaffordableException.class, () -> holdingsService.sellInstrument(sell));
+        assertRejectedLog(OrderReasonEnum.INSUFFICIENT_HOLDINGS);
+
+        verify(repository, never()).deductCash(any());
+        verify(repository, never()).addCash(any());
+    }
+
+    private void assertRejectedLog(OrderReasonEnum reason) {
+        ArgumentCaptor<LogEntry> captor = ArgumentCaptor.forClass(LogEntry.class);
+        verify(repository, org.mockito.Mockito.atLeastOnce()).enterLog(captor.capture());
+        LogEntry lastLog = captor.getAllValues().get(captor.getAllValues().size() - 1);
+        assertEquals(OrderStatusEnum.REJECTED, lastLog.getStatus());
+        assertEquals(reason, lastLog.getReason());
+        assertNotNull(lastLog.getSubmittedAt());
+    }
+
+    private Customer customer(RoleEnum role, AccountStatusEnum status, Double cash) {
+        return new Customer(1, "Ada", "Lovelace", "ada@example.com", "password",
+                role, cash, null, status);
+    }
+
+    private InstrumentResponse instrument() {
+        return new InstrumentResponse(2L, "ABC", AssetClassEnum.EQUITY_US);
+    }
+}
