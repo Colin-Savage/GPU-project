@@ -1,1 +1,14 @@
 <router-outlet />
+
+@if (timeout.secondsLeft() !== null) {
+  <div class="timeout-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="timeout-title">
+    <div class="timeout-dialog">
+      <h2 id="timeout-title">Are you still there?</h2>
+      <p>You will be logged out due to inactivity in <strong>{{ timeout.secondsLeft() }}</strong> seconds.</p>
+      <div class="timeout-actions">
+        <button type="button" class="timeout-secondary" (click)="timeout.logout()">Logout</button>
+        <button type="button" class="timeout-primary" (click)="timeout.restart()">I'm still here</button>
+      </div>
+    </div>
+  </div>
+}
