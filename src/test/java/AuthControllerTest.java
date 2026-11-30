@@ -39,13 +39,13 @@ class AuthControllerTest {
     void setUp() {
         tradingService = mock(UsersService.class);
         jwtEncoder = mock(JwtEncoder.class);
-        authController = new AuthController(tradingService, jwtEncoder);
+        authController = new AuthController(tradingService, jwtEncoder, new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder());
     }
 
     @Test
     void validActiveCustomerReceivesJwt() {
         Instant now = Instant.now();
-        Customer customer = new Customer(1, "Ada", "Lovelace", "ada@example.com", "test-password",
+        Customer customer = new Customer(1, "Ada", "Lovelace", "ada@example.com", new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("test-password"),
                 RoleEnum.CUSTOMER, 10000.00, Timestamp.from(now), AccountStatusEnum.ACTIVE);
         Jwt jwt = Jwt.withTokenValue("signed.jwt.token")
                 .header("alg", "HS256")
@@ -73,7 +73,7 @@ class AuthControllerTest {
     @Test
     void invalidPasswordDoesNotReceiveJwt() {
         Instant now = Instant.now();
-        Customer customer = new Customer(1, "Ada", "Lovelace", "ada@example.com", "test-password",
+        Customer customer = new Customer(1, "Ada", "Lovelace", "ada@example.com", new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("test-password"),
                 RoleEnum.CUSTOMER, 10000.00, Timestamp.from(now), AccountStatusEnum.ACTIVE);
         when(tradingService.getCustomerByEmail(customer.getEmail())).thenReturn(ResponseEntity.ok(customer));
 

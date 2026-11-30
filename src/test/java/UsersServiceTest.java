@@ -32,7 +32,7 @@ class UsersServiceTest {
     @BeforeEach
     void setUp() {
         repository = mock(TradingRepository.class);
-        usersService = new UsersService(repository);
+        usersService = new UsersService(repository, new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder());
     }
 
     @Test
