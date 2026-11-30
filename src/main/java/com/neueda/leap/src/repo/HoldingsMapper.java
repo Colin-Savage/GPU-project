@@ -20,6 +20,10 @@ public interface HoldingsMapper {
     """)
     List<HoldingResponse> getHoldingsByUserId(int userId);
 
+    @Select("""
+        SELECT * FROM holdings
+        """)
+    List<HoldingResponse> getAllHoldings();
 
     @Select("""
         SELECT * FROM holdings WHERE user_id = #{userId} AND instrument_id = #{instrumentId}

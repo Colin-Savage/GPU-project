@@ -27,9 +27,7 @@ public class UsersService {
         this.repository = repository;
     }
 
-    public List<Customer> getAllCustomers() {return repository.customers();}
-
-    public ResponseEntity<CustomerResponse> createCustomer(CustomerRequest request) {
+    public ResponseEntity<Customer> createCustomer(CustomerRequest request) {
         if (repository.getCustomerByEmail(request.getEmail()) != null) {
             throw new EmailConflictException("Registration failed");
         }
@@ -66,5 +64,12 @@ public class UsersService {
             throw new ResourceNotFoundException("No user with that email");
         }
          return new ResponseEntity<>(customer, HttpStatus.OK);
+    }
+
+    public ResponseEntity<Customer> resetCustomerPassword(String email, String password){
+        if (password.length() <= 2){
+            throw new IllegalArgumentException("Bad password");
+        }
+        return new ResponseEntity<>(repository.resetCustomerPassword(email, password), HttpStatus.CREATED);
     }
 }
