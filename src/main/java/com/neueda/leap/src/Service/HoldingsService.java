@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.LogEntry;
+import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.DTOs.OrderRequest;
 import com.neueda.leap.src.Enums.AccountStatusEnum;
 import com.neueda.leap.src.Enums.OrderReasonEnum;
@@ -50,24 +51,21 @@ public class HoldingsService {
         return new ResponseEntity<>(holding, HttpStatus.OK);
     }
 
-    public ResponseEntity<LogEntry> buyInstrument(OrderRequest buyOrder) {
+    public ResponseEntity<LogResponse> buyInstrument(OrderRequest buyOrder) {
         Customer user = repository.getCustomerById(buyOrder.userId());
         LogEntry log = new LogEntry(buyOrder.userId(), buyOrder.instrumentId(), OrderStatusEnum.SUBMITTED, null, OrderSideEnum.BUY, buyOrder.quantity(), Timestamp.from(Instant.now()), null, buyOrder.price());
         orderValidityChecks(buyOrder, user, log);
         log.setStatus(OrderStatusEnum.ACCEPTED);
-        repository.buyInstrument(buyOrder, log);
-        repository.deductCash(buyOrder);
-        return new ResponseEntity<>(repository.enterLog(log), HttpStatus.CREATED);
+        return new ResponseEntity<>(repository.buyInstrument(buyOrder, log), HttpStatus.CREATED);
     }
 
-    public ResponseEntity<LogEntry> sellInstrument(OrderRequest sellOrder) {
+    public ResponseEntity<LogResponse> sellInstrument(OrderRequest sellOrder) {
         Customer user = repository.getCustomerById(sellOrder.userId());
         LogEntry log = new LogEntry(sellOrder.userId(), sellOrder.instrumentId(), OrderStatusEnum.SUBMITTED, null, OrderSideEnum.SELL, sellOrder.quantity(), Timestamp.from(Instant.now()), null, sellOrder.price());
         orderValidityChecks(sellOrder, user, log);
         log.setStatus(OrderStatusEnum.ACCEPTED);
-        repository.sellInstrument(sellOrder, log);
-        repository.addCash(sellOrder);
-        return new ResponseEntity<>(repository.enterLog(log), HttpStatus.CREATED);
+        LogResponse response = repository.sellInstrument(sellOrder, log);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
 
@@ -76,46 +74,54 @@ public class HoldingsService {
     private void orderValidityChecks(OrderRequest order, Customer user, LogEntry log){
         if (user == null) {
             log.setStatus(OrderStatusEnum.REJECTED);
-            log.setReason(OrderReasonEnum.NONEXISTENT_ITEM);
+            log.setReason(OrderReasonEnum.ONE_NONEXISTENT_USER);
             repository.enterLog(log);
-            throw new ResourceNotFoundException("Customer " + order.userId() + " not found");
+            throw new ResourceNotFoundException("1) Customer " + order.userId() + " not found");
         }
         if (this.repository.getCustomerById(order.userId()).getAccountStatus() != AccountStatusEnum.ACTIVE){
             log.setStatus(OrderStatusEnum.REJECTED);
-            log.setReason(OrderReasonEnum.CUSTOMER_NOT_ACTIVE);
+            log.setReason(OrderReasonEnum.TWO_CUSTOMER_NOT_ACTIVE);
             repository.enterLog(log);
-            throw new IllegalOrderException("Inactive account");
-        }
-        if (this.repository.getCustomerById(order.userId()).getRole() != RoleEnum.CUSTOMER){
-            log.setStatus(OrderStatusEnum.REJECTED);
-            log.setReason(OrderReasonEnum.NOT_A_CUSTOMER);
-            repository.enterLog(log);
-            throw new IllegalOrderException("Only customers can place orders");
+            throw new IllegalOrderException("2) Inactive account");
         }
         if (repository.getInstrumentById(order.instrumentId()) == null) {
             log.setStatus(OrderStatusEnum.REJECTED);
-            log.setReason(OrderReasonEnum.NONEXISTENT_ITEM);
+            log.setReason(OrderReasonEnum.THREEA_NONEXISTENT_ITEM);
             repository.enterLog(log);
-            throw new ResourceNotFoundException("Instrument " + order.instrumentId() + " not found");
+            throw new ResourceNotFoundException("3) Instrument " + order.instrumentId() + " not found");
+        }
+        if (order.quantity() <= 0){
+            log.setStatus(OrderStatusEnum.REJECTED);
+            log.setReason(OrderReasonEnum.FOUR_INSUFFICIENT_QUANTITY);
+            repository.enterLog(log);
+            throw new ResourceNotFoundException("4) Quantity must be greater than zero");
+        }
+        if (order.price() <= 0){
+            log.setStatus(OrderStatusEnum.REJECTED);
+            log.setReason(OrderReasonEnum.FIVE_PRICE_TOO_LOW);
+            repository.enterLog(log);
+            throw new ResourceNotFoundException("5) Price must be greater than zero");
         }
         switch (order.side()){
             case OrderSideEnum.BUY:
                 if ((order.price() * order.quantity()) > this.repository.getCustomerById(order.userId()).getCash()){
                     log.setStatus(OrderStatusEnum.REJECTED);
-                    log.setReason(OrderReasonEnum.INSUFFICIENT_FUNDS);
+                    log.setReason(OrderReasonEnum.SIX_INSUFFICIENT_FUNDS);
                     repository.enterLog(log);
-                    throw new UnaffordableException("Insufficient funds");
+                    throw new UnaffordableException("6) Insufficient funds");
                 }
                 break;
             case OrderSideEnum.SELL:
-                if ((repository.getHoldingByUserIdAndInstId(order.userId(), order.instrumentId()) == null) || order.price() <= 0 ||
+                if ((repository.getHoldingByUserIdAndInstId(order.userId(), order.instrumentId()) == null)  ||
                 (order.quantity() > this.repository.getHoldingByUserIdAndInstId(order.userId(), order.instrumentId()).getQuantity())){
                     log.setStatus(OrderStatusEnum.REJECTED);
-                    log.setReason(OrderReasonEnum.INSUFFICIENT_HOLDINGS);
+                    log.setReason(OrderReasonEnum.SEVEN_INSUFFICIENT_HOLDINGS);
                     repository.enterLog(log);
-                    throw new UnaffordableException("Insufficient holdings");
+                    throw new UnaffordableException("7) Insufficient holdings");
                 }
                 break;
+            default:
+                throw new IllegalOrderException("no side");
         }
     }
 }

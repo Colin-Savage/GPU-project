@@ -14,7 +14,7 @@ import java.util.List;
 
 import com.neueda.leap.src.Controllers.HoldingsController;
 import com.neueda.leap.src.DTOs.HoldingResponse;
-import com.neueda.leap.src.DTOs.LogEntry;
+import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.DTOs.OrderRequest;
 import com.neueda.leap.src.Enums.OrderReasonEnum;
 import com.neueda.leap.src.Enums.OrderSideEnum;
@@ -108,12 +108,11 @@ class HoldingsControllerTest {
     @Test
     void buyInstrumentReturnsServiceResponse() {
         OrderRequest request = buyOrder();
-        LogEntry log = logEntry();
-        ResponseEntity<LogEntry> serviceResponse =
-                ResponseEntity.status(HttpStatus.CREATED).body(log);
+        ResponseEntity<LogResponse> serviceResponse =
+                ResponseEntity.status(HttpStatus.CREATED).body(logResponse(OrderSideEnum.BUY));
         when(holdingsService.buyInstrument(request)).thenReturn(serviceResponse);
 
-        ResponseEntity<LogEntry> response = holdingsController.buyInstrument(request);
+        ResponseEntity<LogResponse> response = holdingsController.buyInstrument(request);
 
         assertSame(serviceResponse, response);
         verify(holdingsService).buyInstrument(request);
@@ -174,12 +173,11 @@ class HoldingsControllerTest {
     @Test
     void sellInstrumentReturnsServiceResponse() {
         OrderRequest request = sellOrder();
-        LogEntry log = logEntry();
-        ResponseEntity<LogEntry> serviceResponse =
-                ResponseEntity.status(HttpStatus.CREATED).body(log);
+        ResponseEntity<LogResponse> serviceResponse =
+                ResponseEntity.status(HttpStatus.CREATED).body(logResponse(OrderSideEnum.SELL));
         when(holdingsService.sellInstrument(request)).thenReturn(serviceResponse);
 
-        ResponseEntity<LogEntry> response = holdingsController.sellInstrument(request);
+        ResponseEntity<LogResponse> response = holdingsController.sellInstrument(request);
 
         assertSame(serviceResponse, response);
         verify(holdingsService).sellInstrument(request);
@@ -244,8 +242,8 @@ class HoldingsControllerTest {
         return new OrderRequest(1, 2, OrderSideEnum.SELL, 3, 10.0);
     }
 
-    private LogEntry logEntry() {
-        return new LogEntry(1, 2, OrderStatusEnum.ACCEPTED, OrderReasonEnum.ORDER_EXECUTED,
-                OrderSideEnum.BUY, 3, null, null, 10.0);
+    private LogResponse logResponse(OrderSideEnum side) {
+        return new LogResponse(1, 1, 2, OrderStatusEnum.FILLED, OrderReasonEnum.ORDER_EXECUTED,
+                side, 3, null, null, 10.0);
     }
 }

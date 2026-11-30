@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.neueda.leap.src.DTOs.OrderRequest;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.LogEntry;
+import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.Service.HoldingsService;
 
 import jakarta.validation.Valid;
@@ -38,12 +39,12 @@ public class HoldingsController {
     }
 
     @PostMapping("/buy")
-    public ResponseEntity<LogEntry> buyInstrument(@Valid @RequestBody OrderRequest buyRequest) {
+    public ResponseEntity<LogResponse> buyInstrument(@Valid @RequestBody OrderRequest buyRequest) {
         return holdingsService.buyInstrument(buyRequest);
     }
 
     @PostMapping("/sell")
-    public ResponseEntity<LogEntry> sellInstrument(@Valid @RequestBody OrderRequest sellRequest){
+    public ResponseEntity<LogResponse> sellInstrument(@Valid @RequestBody OrderRequest sellRequest){
         return holdingsService.sellInstrument(sellRequest);
     }
 }

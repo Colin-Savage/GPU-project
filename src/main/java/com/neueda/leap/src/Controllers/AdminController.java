@@ -85,12 +85,12 @@ public class AdminController {
     }
 
     @PostMapping("/buy")
-    public ResponseEntity<LogEntry> buyInstrument(@Valid @RequestBody OrderRequest buyRequest) {
+    public ResponseEntity<LogResponse> buyInstrument(@Valid @RequestBody OrderRequest buyRequest) {
         return holdingsService.buyInstrument(buyRequest);
     }
 
     @PostMapping("/sell")
-    public ResponseEntity<LogEntry> sellInstrument(@Valid @RequestBody OrderRequest sellRequest){
+    public ResponseEntity<LogResponse> sellInstrument(@Valid @RequestBody OrderRequest sellRequest){
         return holdingsService.sellInstrument(sellRequest);
     }
 }

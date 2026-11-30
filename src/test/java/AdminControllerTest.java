@@ -19,7 +19,6 @@ import com.neueda.leap.src.Controllers.AdminController;
 import com.neueda.leap.src.DTOs.ChangeAccountStatusRequest;
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.HoldingResponse;
-import com.neueda.leap.src.DTOs.LogEntry;
 import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.DTOs.OrderRequest;
 import com.neueda.leap.src.Enums.AccountStatusEnum;
@@ -190,8 +189,8 @@ class AdminControllerTest {
     @Test
     void buyInstrumentReturnsServiceResponse() {
         OrderRequest request = new OrderRequest(1, 2, OrderSideEnum.BUY, 3, 10.0);
-        ResponseEntity<LogEntry> serviceResponse =
-                ResponseEntity.status(HttpStatus.CREATED).body(logEntry(OrderSideEnum.BUY));
+        ResponseEntity<LogResponse> serviceResponse =
+                ResponseEntity.status(HttpStatus.CREATED).body(logResponse(OrderSideEnum.BUY));
         when(holdingsService.buyInstrument(request)).thenReturn(serviceResponse);
 
         assertSame(serviceResponse, adminController.buyInstrument(request));
@@ -225,8 +224,8 @@ class AdminControllerTest {
     @Test
     void sellInstrumentReturnsServiceResponse() {
         OrderRequest request = new OrderRequest(1, 2, OrderSideEnum.SELL, 3, 10.0);
-        ResponseEntity<LogEntry> serviceResponse =
-                ResponseEntity.status(HttpStatus.CREATED).body(logEntry(OrderSideEnum.SELL));
+        ResponseEntity<LogResponse> serviceResponse =
+                ResponseEntity.status(HttpStatus.CREATED).body(logResponse(OrderSideEnum.SELL));
         when(holdingsService.sellInstrument(request)).thenReturn(serviceResponse);
 
         assertSame(serviceResponse, adminController.sellInstrument(request));
@@ -341,14 +340,13 @@ class AdminControllerTest {
                 RoleEnum.CUSTOMER, 10000.00, Timestamp.from(Instant.now()), AccountStatusEnum.ACTIVE);
     }
 
-    private LogEntry logEntry(OrderSideEnum side) {
-        return new LogEntry(1, 2, OrderStatusEnum.ACCEPTED, OrderReasonEnum.ORDER_EXECUTED,
-                side, 3, null, null, 10.0);
+    private LogResponse logResponse() {
+        return logResponse(OrderSideEnum.BUY);
     }
 
-    private LogResponse logResponse() {
+    private LogResponse logResponse(OrderSideEnum side) {
         Timestamp now = Timestamp.from(Instant.now());
         return new LogResponse(1, 1, 2, OrderStatusEnum.FILLED, OrderReasonEnum.ORDER_EXECUTED,
-                OrderSideEnum.BUY, 3, now, now, 10.0);
+                side, 3, now, now, 10.0);
     }
 }

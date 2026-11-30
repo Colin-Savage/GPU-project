@@ -89,20 +89,17 @@ public class MyBatisTradingRepository implements TradingRepository {
     }
 
     @Override
-    public HoldingResponse buyInstrument(OrderRequest buyRequest, LogEntry log) {
-        HoldingResponse placeOrder = holdingsMapper.buyInstrument(buyRequest);
+    public LogResponse buyInstrument(OrderRequest buyRequest, LogEntry log) {
         log.setExecutedAt(Timestamp.from(Instant.now()));
         log.setStatus(OrderStatusEnum.FILLED);
-        return placeOrder;
+        return holdingsMapper.buyInstrument(buyRequest, log);
     }
-    // Make these happen in one SQL query
 
     @Override
-    public HoldingResponse sellInstrument(OrderRequest sellRequest, LogEntry log) {
-        HoldingResponse placeOrder = holdingsMapper.sellInstrument(sellRequest);
+    public LogResponse sellInstrument(OrderRequest sellRequest, LogEntry log) {
         log.setExecutedAt(Timestamp.from(Instant.now()));
         log.setStatus(OrderStatusEnum.FILLED);
-        return placeOrder;
+        return holdingsMapper.sellInstrument(sellRequest, log);
     }
 
     @Override 

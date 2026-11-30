@@ -44,9 +44,9 @@ public interface TradingRepository {
 
     HoldingResponse getHoldingByUserIdAndInstId(int userId, int instrumentId);
 
-    HoldingResponse buyInstrument(OrderRequest buyRequest, LogEntry log);
+    LogResponse buyInstrument(OrderRequest buyRequest, LogEntry log);
 
-    HoldingResponse sellInstrument(OrderRequest sellRequest, LogEntry log);
+    LogResponse sellInstrument(OrderRequest sellRequest, LogEntry log);
 
     // OrderLog controller/service methods:
 

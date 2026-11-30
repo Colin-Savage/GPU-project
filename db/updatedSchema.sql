@@ -41,13 +41,17 @@ CREATE TABLE IF NOT EXISTS order_log (
     reason        VARCHAR(32)
                   CHECK (reason IS NULL OR reason IN (
                   'ORDER_EXECUTED',
-                  'INSUFFICIENT_FUNDS',
-                  'INSUFFICIENT_HOLDINGS',
-                  'NONEXISTENT_ITEM',
-                  'INSTRUMENT_NOT_TRADABLE',
+                  'SIX_INSUFFICIENT_FUNDS',
+                  'SEVEN_INSUFFICIENT_HOLDINGS',
+                  'ONE_NONEXISTENT_USER',
+                  'THREEA_NONEXISTENT_ITEM',
+                  'THREEB_INSTRUMENT_NOT_TRADABLE',
+                  'FOUR_INSUFFICIENT_QUANTITY',
+                  'FIVE_PRICE_TOO_LOW',
                   'CANCELLED_BY_CUSTOMER',
-                  'CUSTOMER_NOT_ACTIVE',
-                  'NOT_A_CUSTOMER'
+                  'TWO_CUSTOMER_NOT_ACTIVE',
+                  'NOT_A_CUSTOMER',
+                  'EIGHT_ORDER_ID_NOT_UNIQUE'
                    )),
     side          VARCHAR(4) NOT NULL CHECK (side IN ('BUY', 'SELL')),
     quantity      INT NOT NULL CHECK (quantity > 0),
