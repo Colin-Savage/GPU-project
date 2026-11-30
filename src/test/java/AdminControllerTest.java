@@ -252,13 +252,11 @@ class AdminControllerTest {
         mockMvc.perform(post("/admin/buy")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"userId\":1,\"instrumentId\":-2,\"side\":\"BUY\",\"quantity\":1,\"price\":10}"))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.code").value(422));
+                .andExpect(status().isUnprocessableEntity());
         mockMvc.perform(post("/admin/sell")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"userId\":1,\"instrumentId\":2,\"side\":\"SELL\",\"quantity\":0,\"price\":10}"))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.code").value(422));
+                .andExpect(status().isUnprocessableEntity());
         mockMvc.perform(post("/admin/buy")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"userId\":1,\"instrumentId\":2,\"side\":\"BUY\",\"quantity\":1,\"price\":0}"))

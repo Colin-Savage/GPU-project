@@ -2,7 +2,6 @@ package com.neueda.leap.src.Service;
 
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.CustomerRequest;
-import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.Enums.RoleEnum;
 import com.neueda.leap.src.Exception.EmailConflictException;
 import com.neueda.leap.src.Exception.RegistrationException;

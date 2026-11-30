@@ -12,7 +12,6 @@ import java.util.List;
 
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.CustomerRequest;
-import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.Enums.AccountStatusEnum;
 import com.neueda.leap.src.Enums.RoleEnum;
 import com.neueda.leap.src.Exception.EmailConflictException;

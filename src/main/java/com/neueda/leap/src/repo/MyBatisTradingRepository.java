@@ -3,7 +3,6 @@ package com.neueda.leap.src.repo;
 import com.neueda.leap.src.DTOs.ChangeAccountStatusRequest;
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.CustomerRequest;
-import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.InstrumentResponse;
 import com.neueda.leap.src.DTOs.LogEntry;
@@ -96,6 +95,7 @@ public class MyBatisTradingRepository implements TradingRepository {
         log.setStatus(OrderStatusEnum.FILLED);
         return placeOrder;
     }
+    // Make these happen in one SQL query
 
     @Override
     public HoldingResponse sellInstrument(OrderRequest sellRequest, LogEntry log) {
@@ -106,12 +106,12 @@ public class MyBatisTradingRepository implements TradingRepository {
     }
 
     @Override 
-    public CustomerResponse deductCash(OrderRequest buyRequest){
+    public Customer deductCash(OrderRequest buyRequest){
         return tradingMapper.deductCash(buyRequest.userId(), buyRequest.quantity(), buyRequest.price());
     }
 
     @Override 
-    public CustomerResponse addCash(OrderRequest addRequest){
+    public Customer addCash(OrderRequest addRequest){
         return tradingMapper.addCash(addRequest.userId(), addRequest.quantity(), addRequest.price());
     }
 

@@ -3,7 +3,6 @@ package com.neueda.leap.src.repo;
 import com.neueda.leap.src.DTOs.ChangeAccountStatusRequest;
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.CustomerRequest;
-import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.InstrumentResponse;
 import com.neueda.leap.src.DTOs.LogEntry;
@@ -59,7 +58,7 @@ public interface TradingRepository {
 
     // Supporting/other methods:
 
-     CustomerResponse deductCash(OrderRequest buyRequest);
+     Customer deductCash(OrderRequest buyRequest);
 
-     CustomerResponse addCash(OrderRequest sellRequest);
+     Customer addCash(OrderRequest sellRequest);
 }

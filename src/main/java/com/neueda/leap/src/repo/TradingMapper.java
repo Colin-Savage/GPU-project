@@ -2,7 +2,6 @@ package com.neueda.leap.src.repo;
 
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.CustomerRequest;
-import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.Enums.AccountStatusEnum;
 import com.neueda.leap.src.Enums.RoleEnum;
 
@@ -112,27 +111,15 @@ public interface TradingMapper {
         SET cash = cash - (#{quantity} * #{price})
         WHERE user_id = #{userId}
           AND cash >= (#{quantity} * #{price})
-        RETURNING user_id AS "customerId",
-                  email,
-                  user_password,
-                  user_role AS "role",
-                  cash AS "cash",
-                  created_at AS "createdAt",
-                  user_status AS "accountStatus"
+        RETURNING *
         """)
-    CustomerResponse deductCash(@Param("userId") int userId, @Param("quantity") int quantity, @Param("price") Double price);
+    Customer deductCash(@Param("userId") int userId, @Param("quantity") int quantity, @Param("price") Double price);
 
     @Select("""
         UPDATE users
         SET cash = cash + (#{quantity} * #{price})
         WHERE user_id = #{userId}
-        RETURNING user_id AS "customerId",
-                  email,
-                  user_password,
-                  user_role AS "role",
-                  cash AS "cash",
-                  created_at AS "createdAt",
-                  user_status AS "accountStatus"
+        RETURNING *
         """)
-    CustomerResponse addCash(@Param("userId") int userId, @Param("quantity") int quantity, @Param("price") Double price);
+    Customer addCash(@Param("userId") int userId, @Param("quantity") int quantity, @Param("price") Double price);
 }

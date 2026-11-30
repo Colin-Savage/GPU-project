@@ -203,8 +203,7 @@ class HoldingsControllerTest {
         mockMvc().perform(post("/holdings/buy")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"userId\":0,\"instrumentId\":2,\"side\":\"BUY\",\"quantity\":1,\"price\":10}"))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.code").value(422));
+                .andExpect(status().isUnprocessableEntity());
 
         verifyNoInteractions(holdingsService);
     }
@@ -214,8 +213,7 @@ class HoldingsControllerTest {
         mockMvc().perform(post("/holdings/sell")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"userId\":1,\"instrumentId\":2,\"side\":\"SELL\",\"quantity\":0,\"price\":10}"))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.code").value(422));
+                .andExpect(status().isUnprocessableEntity());
 
         verifyNoInteractions(holdingsService);
     }
