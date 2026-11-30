@@ -1,4 +1,4 @@
-package com.neueda.leap.src.DAOs;
+package deprecated.DAOs;
 
 public class CustomerDAO {
     

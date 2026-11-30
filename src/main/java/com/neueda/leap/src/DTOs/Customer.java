@@ -85,6 +85,10 @@ public class Customer {
         return clientId;
     }
 
+    // public Portfolio getPortfolio() {return portfolio;}
+
+    // public double getRiskLimit() {return riskLimit;}
+
     public RoleEnum getRole() {
         return role;
     }

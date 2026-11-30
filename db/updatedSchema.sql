@@ -11,11 +11,11 @@ CREATE TABLE IF NOT EXISTS users (
     email         VARCHAR(255) NOT NULL UNIQUE,
     user_password VARCHAR(255) NOT NULL,
     user_role     VARCHAR(10) NOT NULL 
-                  CHECK (user_role IN ('CUSTOMER', 'SUPPORT', 'OPERATIONS', 'COMMERCIAL', 'COMPLIANCE')),
+                  CHECK (user_role IN ('CUSTOMER', 'SUPPORT', 'COMMERCIAL', 'COMPLIANCE')),
     cash          NUMERIC(20, 8) DEFAULT NULL,
     created_at    TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     user_status   VARCHAR(10) NOT NULL DEFAULT 'ACTIVE'
-                  CHECK (user_status IN ('ACTIVE', 'SUSPENDED', 'CLOSED'))
+                  CHECK (user_status IN ('ACTIVE', 'SUSPENDED', 'CLOSED', 'PENDING'))
 );
 
 CREATE TABLE IF NOT EXISTS instruments (
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS instruments (
     --currency      CHAR(3) NOT NULL CHECK (currency IN ('USD', 'EUR', 'INR')),
     symbol        VARCHAR(10) NOT NULL UNIQUE,
     asset_class   VARCHAR(32) NOT NULL
-                  CHECK (asset_class IN ('EQUITY_US', 'EQUITY_UK', 'EQUITY_IN', 'CRYPTO'))
+                  CHECK (asset_class IN ('EQUITY_US', 'EQUITY_UK', 'EQUITY_IN', 'FX', 'CRYPTO'))
 );
 
 CREATE TABLE IF NOT EXISTS holdings (
@@ -41,13 +41,17 @@ CREATE TABLE IF NOT EXISTS order_log (
     reason        VARCHAR(32)
                   CHECK (reason IS NULL OR reason IN (
                   'ORDER_EXECUTED',
-                  'INSUFFICIENT_FUNDS',
-                  'INSUFFICIENT_HOLDINGS',
-                  'NONEXISTENT_ITEM',
-                  'INSTRUMENT_NOT_TRADABLE',
+                  'SIX_INSUFFICIENT_FUNDS',
+                  'SEVEN_INSUFFICIENT_HOLDINGS',
+                  'ONE_NONEXISTENT_USER',
+                  'THREEA_NONEXISTENT_ITEM',
+                  'THREEB_INSTRUMENT_NOT_TRADEABLE',
+                  'FOUR_INSUFFICIENT_QUANTITY',
+                  'FIVE_PRICE_TOO_LOW',
                   'CANCELLED_BY_CUSTOMER',
-                  'CUSTOMER_NOT_ACTIVE',
-                  'NOT_A_CUSTOMER'
+                  'TWO_CUSTOMER_NOT_ACTIVE',
+                  'NOT_A_CUSTOMER',
+                  'EIGHT_ORDER_ID_NOT_UNIQUE'
                    )),
     side          VARCHAR(4) NOT NULL CHECK (side IN ('BUY', 'SELL')),
     quantity      INT NOT NULL CHECK (quantity > 0),

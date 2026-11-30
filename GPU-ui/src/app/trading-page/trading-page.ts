@@ -1,16 +1,10 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
+import { AuthService } from '../services/auth.service';
+import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../services/holdings.service';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
-
-interface Stock {
-  symbol: string;
-  name: string;
-  price: number;
-  change: string;
-  tone: string;
-}
 
 @Component({
   imports: [FormsModule, RouterLink, AccountChip, WorkspaceNav],
@@ -18,42 +12,68 @@ interface Stock {
   styleUrl: './trading-page.css',
   templateUrl: './trading-page.html',
 })
-export class TradingPage {
-  protected readonly stocks: Stock[] = [
-    { symbol: 'AAPL', name: 'Apple Inc.', price: 178.90, change: '+1.42%', tone: 'apple' },
-    { symbol: 'NVDA', name: 'NVIDIA Corporation', price: 141.08, change: '+2.81%', tone: 'nvidia' },
-    { symbol: 'MSFT', name: 'Microsoft Corporation', price: 421.05, change: '+0.64%', tone: 'microsoft' },
-    { symbol: 'TSLA', name: 'Tesla, Inc.', price: 338.22, change: '-0.37%', tone: 'tesla' },
-    { symbol: 'AMZN', name: 'Amazon.com, Inc.', price: 214.15, change: '+0.92%', tone: 'amazon' },
-  ];
+export class TradingPage implements OnInit {
+  private readonly auth = inject(AuthService);
+  private readonly holdingsService = inject(HoldingsService);
+  private readonly router = inject(Router);
+  // The app is zoneless, so async callbacks must request a render explicitly.
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  protected instruments: Instrument[] = [];
+  protected instrumentsError = '';
+  protected customer: CustomerIdentity | null = null;
+  protected holdings: Holding[] = [];
+
   protected searchTerm = '';
   protected searchPerformed = false;
-  protected searchResults: Stock[] = [];
-  protected selectedStock: Stock | null = null;
+  protected searchResults: Instrument[] = [];
+  protected selectedStock: Instrument | null = null;
   protected quantity = 1;
   protected orderPrice = 0;
   protected orderSide: 'Buy' | 'Sell' = 'Buy';
   protected orderMessage = '';
+  protected orderError = false;
+  protected isSubmitting = false;
+  protected modalState: 'closed' | 'processing' | 'submitted' | 'error' = 'closed';
+
+  ngOnInit(): void {
+    this.holdingsService.getInstruments().subscribe({
+      next: (instruments) => {
+        this.instruments = instruments;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.instrumentsError = 'Instruments could not be loaded. Please try again later.';
+        this.cdr.markForCheck();
+      },
+    });
+    this.loadCustomer();
+  }
+
+  protected get ownedQuantity(): number {
+    if (!this.selectedStock) {
+      return 0;
+    }
+    return this.holdings.find((h) => h.instrumentId === this.selectedStock!.instrumentId)?.quantity ?? 0;
+  }
 
   protected searchStocks(): void {
     const query = this.searchTerm.trim().toLowerCase();
     this.searchPerformed = true;
     this.selectedStock = null;
-    this.orderPrice = 0;
     this.orderMessage = '';
     this.searchResults = query
-      ? this.stocks.filter((stock) =>
-          stock.symbol.toLowerCase().includes(query) || stock.name.toLowerCase().includes(query),
+      ? this.instruments.filter((i) =>
+          i.symbol.toLowerCase().includes(query) || i.assetClass.toLowerCase().includes(query),
         )
-      : this.stocks;
+      : this.instruments;
   }
 
-  protected selectStock(stock: Stock): void {
+  protected selectStock(stock: Instrument): void {
     this.selectedStock = stock;
-    this.searchTerm = `${stock.symbol} — ${stock.name}`;
+    this.searchTerm = stock.symbol;
     this.searchResults = [];
     this.searchPerformed = false;
-    this.orderPrice = stock.price;
     this.orderMessage = '';
   }
 
@@ -67,11 +87,81 @@ export class TradingPage {
   }
 
   protected submitOrder(): void {
-    if (!this.selectedStock || Number(this.quantity) < 1 || Number(this.orderPrice) <= 0) {
-      this.orderMessage = 'Choose a stock and enter a valid quantity and price to preview this order.';
+    const quantity = Number(this.quantity);
+    const price = Number(this.orderPrice);
+    if (!this.selectedStock || !this.customer || !Number.isInteger(quantity) || quantity < 1 || price <= 0) {
+      this.setMessage('Choose an instrument and enter a whole-number quantity and a valid price.', true);
       return;
     }
 
-    this.orderMessage = `Demo ${this.orderSide.toLowerCase()} preview: ${this.quantity} ${this.selectedStock.symbol} share${Number(this.quantity) === 1 ? '' : 's'} at $${Number(this.orderPrice).toFixed(2)} each — $${this.estimatedTotal.toFixed(2)} total. No real order was placed.`;
+    const side = this.orderSide === 'Buy' ? 'BUY' : 'SELL';
+    const symbol = this.selectedStock.symbol;
+    this.isSubmitting = true;
+    this.modalState = 'processing';
+    this.holdingsService.placeOrder(side, {
+      userId: this.customer.clientId,
+      instrumentId: this.selectedStock.instrumentId,
+      side,
+      quantity,
+      price,
+    }).subscribe({
+      next: (response) => {
+        this.isSubmitting = false;
+        if (response.status !== 201) {
+          this.modalState = 'error';
+          this.setMessage('Order was not completed. Please check your order history.', true);
+          this.loadCustomer();
+          return;
+        }
+        this.modalState = 'submitted';
+        this.setMessage(`${this.orderSide} order accepted: ${quantity} ${symbol} at $${price.toFixed(2)} each.`, false);
+        this.loadCustomer();
+      },
+      error: (err) => {
+        this.isSubmitting = false;
+        this.modalState = 'error';
+        const detail = err?.error?.message ?? err?.error?.error;
+        this.setMessage(`Order rejected${detail ? `: ${detail}` : '. Please check your cash or holdings and try again.'}`, true);
+        this.loadCustomer();
+      },
+    });
+  }
+
+  protected closeModal(): void {
+    this.modalState = 'closed';
+  }
+
+  protected goToOrderHistory(): void {
+    this.modalState = 'closed';
+    this.router.navigateByUrl('/order-history');
+  }
+
+  private loadCustomer(): void {
+    const email = this.auth.userEmail;
+    if (!email) {
+      return;
+    }
+    this.holdingsService.getCustomerByEmail(email).subscribe({
+      next: (customer) => {
+        this.customer = customer;
+        this.cdr.markForCheck();
+        this.holdingsService.getHoldings(customer.clientId).subscribe({
+          next: (holdings) => {
+            this.holdings = holdings;
+            this.cdr.markForCheck();
+          },
+          error: () => {
+            this.holdings = [];
+            this.cdr.markForCheck();
+          },
+        });
+      },
+    });
+  }
+
+  private setMessage(message: string, isError: boolean): void {
+    this.orderMessage = message;
+    this.orderError = isError;
+    this.cdr.markForCheck();
   }
 }

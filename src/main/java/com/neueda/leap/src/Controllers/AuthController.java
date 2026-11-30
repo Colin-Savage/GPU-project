@@ -13,6 +13,7 @@ import com.neueda.leap.src.Service.UsersService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -27,9 +28,12 @@ public class AuthController {
     private final UsersService usersService;
     private final JwtEncoder jwtEncoder;
 
-    public AuthController(UsersService tradingService, JwtEncoder jwtEncoder) {
+    private final PasswordEncoder passwordEncoder;
+
+    public AuthController(UsersService tradingService, JwtEncoder jwtEncoder, PasswordEncoder passwordEncoder) {
         this.usersService = tradingService;
         this.jwtEncoder = jwtEncoder;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @PostMapping("/auth/login")
@@ -40,7 +44,7 @@ public class AuthController {
 
         Customer customer = usersService.getCustomerByEmail(request.email()).getBody();
         if (customer == null
-                || !request.password().equals(customer.getPassword())
+                || !passwordEncoder.matches(request.password(), customer.getPassword())
                 || customer.getAccountStatus() != AccountStatusEnum.ACTIVE) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }

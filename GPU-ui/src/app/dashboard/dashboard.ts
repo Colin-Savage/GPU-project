@@ -1,11 +1,15 @@
-import { DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 import { AuthService } from '../services/auth.service';
-import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../services/holdings.service';
-import { forkJoin, switchMap } from 'rxjs';
+import { CustomerIdentity, Holding, HoldingsService, Instrument, OrderLogEntry } from '../services/holdings.service';
+import { forkJoin, switchMap, tap } from 'rxjs';
+
+interface RecentOrder extends OrderLogEntry {
+  symbol: string;
+}
 
 interface HoldingSlice {
   instrumentId: number;
@@ -16,7 +20,7 @@ interface HoldingSlice {
 }
 
 @Component({
-  imports: [RouterLink, AccountChip, WorkspaceNav, DecimalPipe],
+  imports: [RouterLink, AccountChip, WorkspaceNav, DecimalPipe, CurrencyPipe, DatePipe],
   selector: 'app-dashboard',
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
@@ -34,6 +38,8 @@ export class Dashboard implements OnInit {
   holdingBreakdown: HoldingSlice[] = [];
   chartBackground = 'conic-gradient(#edf1ec 0% 100%)';
   totalQuantity = 0;
+  cash = 0;
+  recentOrders: RecentOrder[] = [];
   isLoading = true;
   errorMessage = '';
 
@@ -51,18 +57,32 @@ export class Dashboard implements OnInit {
     }
 
     this.holdingsService.getCustomerByEmail(email).pipe(
+      tap((customer: CustomerIdentity) => {
+        this.cash = Number(customer.cash) || 0;
+        this.cdr.markForCheck();
+      }),
       switchMap((customer: CustomerIdentity) => forkJoin({
         holdings: this.holdingsService.getHoldings(customer.clientId),
         instruments: this.holdingsService.getInstruments(),
+        orders: this.holdingsService.getOrderHistory(customer.clientId),
       })),
     ).subscribe({
-      next: ({ holdings, instruments }) => {
+      next: ({ holdings, instruments, orders }) => {
         this.setBreakdown(holdings, instruments);
+        this.setRecentOrders(orders, instruments);
         this.isLoading = false;
         this.cdr.markForCheck();
       },
       error: () => this.failToLoad(),
     });
+  }
+
+  private setRecentOrders(orders: OrderLogEntry[], instruments: Instrument[]): void {
+    const symbols = new Map(instruments.map((instrument) => [instrument.instrumentId, instrument.symbol]));
+    this.recentOrders = [...orders]
+      .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime())
+      .slice(0, 7)
+      .map((order) => ({ ...order, symbol: symbols.get(order.instrumentId) ?? `Instrument ${order.instrumentId}` }));
   }
 
   private setBreakdown(holdings: Holding[], instruments: Instrument[]): void {

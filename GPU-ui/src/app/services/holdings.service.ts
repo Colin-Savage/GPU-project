@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
@@ -15,8 +15,30 @@ export interface Instrument {
   assetClass: string;
 }
 
+export interface OrderLogEntry {
+  orderLogId: number;
+  userId: number;
+  instrumentId: number;
+  status: 'SUBMITTED' | 'ACCEPTED' | 'FILLED' | 'REJECTED';
+  reason: string | null;
+  side: 'BUY' | 'SELL';
+  quantity: number;
+  submittedAt: string;
+  executedAt: string | null;
+  price: number;
+}
+
+export interface OrderRequest {
+  userId: number;
+  instrumentId: number;
+  side: 'BUY' | 'SELL';
+  quantity: number;
+  price: number;
+}
+
 export interface CustomerIdentity {
   clientId: number;
+  cash: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -41,9 +63,23 @@ export class HoldingsService {
     });
   }
 
+  getOrderHistory(userId: number): Observable<OrderLogEntry[]> {
+    return this.http.get<OrderLogEntry[]>(`${this.apiUrl}/logs/history/${userId}`, {
+      headers: this.authorizationHeaders,
+    });
+  }
+
   getInstruments(): Observable<Instrument[]> {
     return this.http.get<Instrument[]>(`${this.apiUrl}/instruments`, {
       headers: this.authorizationHeaders,
+    });
+  }
+
+  placeOrder(side: 'BUY' | 'SELL', order: OrderRequest): Observable<HttpResponse<OrderLogEntry>> {
+    const path = side === 'BUY' ? 'buy' : 'sell';
+    return this.http.post<OrderLogEntry>(`${this.apiUrl}/holdings/${path}`, order, {
+      headers: this.authorizationHeaders,
+      observe: 'response',
     });
   }
 

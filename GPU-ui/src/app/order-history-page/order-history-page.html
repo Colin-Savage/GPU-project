@@ -7,9 +7,26 @@
 		<a class="back-link" routerLink="/dashboard">← <span>Back to dashboard</span></a>
 		<div class="page-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h1>Order history</h1><p class="page-subtitle">Review your recent trades and their status.</p></div><span class="demo-pill"><i></i> DEMO ACCOUNT</span></div>
 		<section class="history-panel">
-			<div class="history-toolbar"><div><h2>All orders</h2><p>Your demo account activity will appear here.</p></div><span class="order-count">0 ORDERS</span></div>
-			<div class="history-table-wrap"><div class="history-table history-table-head"><span>SYMBOL</span><span>TYPE</span><span>DATE</span><span>QUANTITY</span><span>STATUS</span></div>
-				<div class="empty-state"><span class="empty-icon">↗</span><h3>No orders yet</h3><p>When you place a demo trade, its details will show up here.</p><a routerLink="/dashboard">Explore your dashboard <span>→</span></a></div>
+			<div class="history-toolbar"><div><h2>All orders</h2><p>Your account activity, newest first.</p></div><span class="order-count">{{ orders().length }} ORDERS</span></div>
+			<div class="history-table-wrap"><div class="history-table history-table-head"><span>SYMBOL</span><span>TYPE</span><span>DATE</span><span>QUANTITY</span><span>PRICE</span><span>STATUS</span></div>
+				@if (isLoading()) {
+					<div class="empty-state"><p role="status">Loading your orders…</p></div>
+				} @else if (errorMessage()) {
+					<div class="empty-state"><p role="alert">{{ errorMessage() }}</p></div>
+				} @else if (orders().length) {
+					@for (order of orders(); track order.orderLogId) {
+						<div class="history-table history-row">
+							<span class="order-symbol">{{ order.symbol }}</span>
+							<span class="order-side" [class.side-sell]="order.side === 'SELL'">{{ order.side }}</span>
+							<span>{{ order.submittedAt | date:'MMM d, y, h:mm a' }}</span>
+							<span>{{ order.quantity }}</span>
+							<span>{{ order.price | currency:'USD' }}</span>
+							<span><b class="status-pill" [class.status-rejected]="order.status === 'REJECTED'">{{ order.status }}</b>@if (order.reason) {<small class="order-reason">{{ formatReason(order.reason) }}</small>}</span>
+						</div>
+					}
+				} @else {
+					<div class="empty-state"><span class="empty-icon">↗</span><h3>No orders yet</h3><p>When you place a demo trade, its details will show up here.</p><a routerLink="/dashboard">Explore your dashboard <span>→</span></a></div>
+				}
 			</div>
 		</section>
 		<p class="dashboard-disclaimer">Demo activity is illustrative only and does not represent real investments.</p>
