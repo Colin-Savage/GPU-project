@@ -113,8 +113,9 @@ public interface TradingMapper {
         WHERE user_id = #{userId}
           AND cash >= (#{quantity} * #{price})
         RETURNING user_id AS "customerId",
+                  first_name AS "firstName",
+                  last_name AS "lastName",
                   email,
-                  user_password,
                   user_role AS "role",
                   cash AS "cash",
                   created_at AS "createdAt",
@@ -127,8 +128,9 @@ public interface TradingMapper {
         SET cash = cash + (#{quantity} * #{price})
         WHERE user_id = #{userId}
         RETURNING user_id AS "customerId",
+                  first_name AS "firstName",
+                  last_name AS "lastName",
                   email,
-                  user_password,
                   user_role AS "role",
                   cash AS "cash",
                   created_at AS "createdAt",

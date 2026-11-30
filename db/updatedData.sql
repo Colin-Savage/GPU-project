@@ -5,7 +5,7 @@ INSERT INTO users (
     first_name, last_name, email, user_password, user_role, cash
 ) VALUES
     ('Alex', 'Morgan', 'alex.morgan@example.test', 'dummy-hash-1', 'CUSTOMER', 10000.00000000),
-    ('Jamie', 'Lee', 'jamie.lee@example.test', 'pass', 'SUPPORT', 25450.75000000);
+    ('Jamie', 'Lee', 'jamie.lee@example.test', 'pass', 'CUSTOMER', 25450.75000000);
 
 -- ==========================================
 -- 2. INSTRUMENTS (IDs 1 through 20)

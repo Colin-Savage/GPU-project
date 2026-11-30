@@ -28,6 +28,14 @@ export interface OrderLogEntry {
   price: number;
 }
 
+export interface OrderRequest {
+  userId: number;
+  instrumentId: number;
+  side: 'BUY' | 'SELL';
+  quantity: number;
+  price: number;
+}
+
 export interface CustomerIdentity {
   clientId: number;
   cash: number;
@@ -63,6 +71,13 @@ export class HoldingsService {
 
   getInstruments(): Observable<Instrument[]> {
     return this.http.get<Instrument[]>(`${this.apiUrl}/instruments`, {
+      headers: this.authorizationHeaders,
+    });
+  }
+
+  placeOrder(side: 'BUY' | 'SELL', order: OrderRequest): Observable<OrderLogEntry> {
+    const path = side === 'BUY' ? 'buy' : 'sell';
+    return this.http.post<OrderLogEntry>(`${this.apiUrl}/holdings/${path}`, order, {
       headers: this.authorizationHeaders,
     });
   }
