@@ -1,0 +1,8 @@
+
+.timeout-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #0008; }
+.timeout-dialog { width: min(380px, 90vw); padding: 24px; border-radius: 12px; background: #fff; text-align: center; box-shadow: 0 12px 40px #0004; }
+.timeout-dialog h2 { margin: 0 0 8px; font-size: 18px; }
+.timeout-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+.timeout-actions button { padding: 9px 16px; border-radius: 8px; border: 1px solid #176b4a; font-weight: 700; cursor: pointer; }
+.timeout-primary { background: #176b4a; color: #fff; }
+.timeout-secondary { background: #fff; color: #176b4a; }
