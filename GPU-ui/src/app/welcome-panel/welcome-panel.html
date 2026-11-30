@@ -1,0 +1,24 @@
+<section class="welcome-panel">
+	<div class="panel-orb panel-orb-top" aria-hidden="true"></div>
+	<div class="panel-orb panel-orb-bottom" aria-hidden="true"></div>
+	<header class="topbar">
+		<a class="brand" routerLink="/login" aria-label="Golden Goo$e log in">
+			<span class="brand-line">GOLDEN</span>
+			<span class="brand-line">GOO<span class="brand-dollar">$</span>E</span>
+		</a>
+	</header>
+	<section class="hero">
+		<div class="hero-copy">
+			<p class="eyebrow">The Portfolio Protector</p>
+			<p class="hero-description">The goose is on the loose on the dance floor</p>
+			<div class="hero-actions">
+				@if (mode === 'login') {
+					<a class="button button-primary" routerLink="/register">Create an account <span aria-hidden="true">→</span></a>
+				} @else {
+					<a class="button button-primary" routerLink="/login">Log in <span aria-hidden="true">→</span></a>
+				}
+			</div>
+		</div>
+		<img class="goose-art" src="standing-goose.png" alt="A standing goose dressed in a green suit and top hat" />
+	</section>
+</section>

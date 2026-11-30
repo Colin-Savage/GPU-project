@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AccountChip } from '../account-chip/account-chip';
+import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 
 interface Stock {
   symbol: string;
@@ -11,7 +13,7 @@ interface Stock {
 }
 
 @Component({
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, AccountChip, WorkspaceNav],
   selector: 'app-trading-page',
   styleUrl: './trading-page.css',
   templateUrl: './trading-page.html',
