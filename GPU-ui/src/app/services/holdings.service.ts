@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
@@ -75,10 +75,11 @@ export class HoldingsService {
     });
   }
 
-  placeOrder(side: 'BUY' | 'SELL', order: OrderRequest): Observable<OrderLogEntry> {
+  placeOrder(side: 'BUY' | 'SELL', order: OrderRequest): Observable<HttpResponse<OrderLogEntry>> {
     const path = side === 'BUY' ? 'buy' : 'sell';
     return this.http.post<OrderLogEntry>(`${this.apiUrl}/holdings/${path}`, order, {
       headers: this.authorizationHeaders,
+      observe: 'response',
     });
   }
 

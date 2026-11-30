@@ -67,4 +67,22 @@
 			</aside>
 		</div>
 	</section>
+
+	@if (modalState !== 'closed') {
+		<div class="order-modal-backdrop" role="dialog" aria-modal="true" aria-live="polite">
+			<div class="order-modal">
+				@if (modalState === 'processing') {
+					<div class="order-spinner" aria-hidden="true"></div>
+					<h2>Processing</h2>
+				} @else if (modalState === 'error') {
+					<h2>Order Rejected</h2>
+					<p>{{ orderMessage }}</p>
+					<button type="button" class="place-order-button" (click)="closeModal()">Close</button>
+				} @else {
+					<h2>Order Submitted</h2>
+					<button type="button" class="place-order-button" (click)="goToOrderHistory()">Order History</button>
+				}
+			</div>
+		</div>
+	}
 </main>
