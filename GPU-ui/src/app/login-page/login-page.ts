@@ -24,6 +24,8 @@ export class LoginPage {
     private readonly cdr: ChangeDetectorRef,
     route: ActivatedRoute,
   ) {
+    // The "Log out" links route here without calling logout, so clear the session on arrival.
+    this.auth.logout();
     this.email = route.snapshot.queryParamMap.get('email') ?? '';
     if (route.snapshot.queryParamMap.has('registered')) {
       this.registrationMessage = 'Registration successful. Log in with your new account.';
