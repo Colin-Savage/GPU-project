@@ -14,6 +14,7 @@ import org.springframework.context.support.BeanDefinitionDsl.Role;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,8 +24,11 @@ public class UsersService {
     private TradingRepository repository;
     private final Double PROMOTIONAL_CASH = 10000.00;
 
-    public UsersService(TradingRepository repository) {
+    private final PasswordEncoder passwordEncoder;
+
+    public UsersService(TradingRepository repository, PasswordEncoder passwordEncoder) {
         this.repository = repository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public ResponseEntity<Customer> createCustomer(CustomerRequest request) {
@@ -39,6 +43,7 @@ public class UsersService {
         } else {
             request.setCash(null);
         }
+        request.setPassword(passwordEncoder.encode(request.getPassword()));
         return new ResponseEntity<>(repository.createCustomer(request), HttpStatus.CREATED);
     }
 
@@ -70,6 +75,6 @@ public class UsersService {
         if (password.length() <= 2){
             throw new IllegalArgumentException("Bad password");
         }
-        return new ResponseEntity<>(repository.resetCustomerPassword(email, password), HttpStatus.CREATED);
+        return new ResponseEntity<>(repository.resetCustomerPassword(email, passwordEncoder.encode(password)), HttpStatus.CREATED);
     }
 }
