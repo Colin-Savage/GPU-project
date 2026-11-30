@@ -51,7 +51,7 @@ public class CustomersController {
         return usersService.getCustomerByEmail(email);
     }
 
-    @PutMapping("/customer/reset-password")
+    @PutMapping("/reset-password")
         public ResponseEntity<Customer> resetCustomerPassword(@Valid @RequestBody PasswordResetRequest request) {
         return usersService.resetCustomerPassword(request.email(), request.password());
     }
