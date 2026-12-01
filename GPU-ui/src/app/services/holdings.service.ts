@@ -69,6 +69,13 @@ export class HoldingsService {
     });
   }
 
+  getQuote(symbol: string): Observable<Record<string, unknown>> {
+    return this.http.get<Record<string, unknown>>(
+      `${this.apiUrl}/fauxnance/quote/${encodeURIComponent(symbol)}`,
+      { headers: this.authorizationHeaders },
+    );
+  }
+
   getInstruments(): Observable<Instrument[]> {
     return this.http.get<Instrument[]>(`${this.apiUrl}/instruments`, {
       headers: this.authorizationHeaders,
