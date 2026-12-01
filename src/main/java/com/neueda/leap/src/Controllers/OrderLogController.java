@@ -31,4 +31,10 @@ public class OrderLogController {
         ResponseEntity<List<LogResponse>> response = logService.getUserHistory(id);
         return response;
     }
+
+    @GetMapping("/instrument/{id}")
+    public ResponseEntity<List<LogResponse>> getInstrumentHistory(@PathVariable int id){
+        return logService.getInstrumentHistory(id);
+    }
+
 }

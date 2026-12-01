@@ -11,7 +11,7 @@ public class LogResponse {
     private int userId;
     private int instrumentId;
     private OrderStatusEnum status;
-    private OrderReasonEnum reason;
+    private String reason;
     private OrderSideEnum side;
     private int quantity;
     private Timestamp submittedAt;
@@ -23,7 +23,11 @@ public class LogResponse {
         this.userId = userId;
         this.instrumentId = instrumentId;
         this.status = status;
-        this.reason = reason;
+        if (reason == null){
+            this.reason = "";
+        } else {
+            this.reason = reason.getLabel();
+        }
         this.side = side;
         this.quantity = quantity;
         this.submittedAt = submittedAt;
@@ -63,12 +67,16 @@ public class LogResponse {
         this.status = status;
     }
 
-    public OrderReasonEnum getReason() {
+    public String getReason() {
         return reason;
     }
 
     public void setReason(OrderReasonEnum reason) {
-        this.reason = reason;
+        if (reason == null){
+            this.reason = "";
+        } else {
+            this.reason = reason.getLabel();
+        }
     }
 
     public OrderSideEnum getSide() {

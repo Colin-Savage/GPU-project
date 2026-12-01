@@ -243,7 +243,7 @@ class HoldingsControllerTest {
     }
 
     private LogResponse logResponse(OrderSideEnum side) {
-        return new LogResponse(1, 1, 2, OrderStatusEnum.FILLED, OrderReasonEnum.ORDER_EXECUTED,
+        return new LogResponse(1, 1, 2, OrderStatusEnum.FILLED, null,
                 side, 3, null, null, 10.0);
     }
 }

@@ -36,7 +36,17 @@ export class LoginPage {
     this.errorMessage = '';
     this.isSubmitting = true;
     this.auth.login(this.email, this.password).subscribe({
-      next: () => void this.router.navigate(['/dashboard']),
+      next: () => {
+        const role = this.auth.userRole;
+        const destination = role === 'SUPPORT'
+          ?           ['/support']
+          : role === 'COMPLIANCE'
+                      ? ['/compliance']
+            : role === 'COMMERCIAL'
+                        ? ['/commercial']
+              : ['/dashboard'];
+        void this.router.navigate(destination);
+      },
       error: () => {
         this.auth.logout();
         this.errorMessage = 'Login failed. Check your email and password, then try again.';
