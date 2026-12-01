@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 import { LoginPage } from './login-page/login-page';
-import { authGuard } from './auth/auth.guard';
+import { authGuard, roleGuard } from './auth/auth.guard';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -32,5 +32,20 @@ describe('App', () => {
     for (const path of ['dashboard', 'trade', 'order-history']) {
       expect(routes.find((route) => route.path === path)?.canActivate).toContain(authGuard);
     }
+  });
+
+  it('should expose role-protected admin pages for support, compliance, and commercial', () => {
+    expect(routes.find((route) => route.path === 'admin/support')).toMatchObject({
+      canActivate: [roleGuard],
+      data: { role: 'SUPPORT' },
+    });
+    expect(routes.find((route) => route.path === 'admin/complaince')).toMatchObject({
+      canActivate: [roleGuard],
+      data: { role: 'COMPLIANCE' },
+    });
+    expect(routes.find((route) => route.path === 'admin/commerical')).toMatchObject({
+      canActivate: [roleGuard],
+      data: { role: 'COMMERCIAL' },
+    });
   });
 });

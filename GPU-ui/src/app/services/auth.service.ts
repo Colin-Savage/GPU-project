@@ -11,6 +11,8 @@ export interface UserProfile {
   lastName: string;
 }
 
+export type UserRole = 'CUSTOMER' | 'SUPPORT' | 'OPERATIONS' | 'COMMERCIAL' | 'COMPLIANCE';
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly authUrl = 'http://localhost:8081/auth/login';
@@ -30,61 +32,52 @@ export class AuthService {
   }
 
   get userEmail(): string | null {
-    const token = this.token;
-    if (!token) {
-      return null;
-    }
-
-    try {
-      const payload = token.split('.')[1];
-      if (!payload) {
-        return null;
-      }
-
-      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
-      const bytes = Uint8Array.from(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')), (char) => char.charCodeAt(0));
-      const claims: unknown = JSON.parse(new TextDecoder().decode(bytes));
-      if (typeof claims !== 'object' || claims === null || !('sub' in claims) || typeof claims.sub !== 'string') {
-        return null;
-      }
-
-      return claims.sub.trim() || null;
-    } catch {
-      return null;
-    }
+    const subject = this.claims?.['sub'];
+    return typeof subject === 'string' ? subject.trim() || null : null;
   }
 
   get userProfile(): UserProfile | null {
-    const token = this.token;
-    if (!token) {
+    const firstName = this.claims?.['firstName'];
+    const lastName = this.claims?.['lastName'];
+    if (typeof firstName !== 'string' || typeof lastName !== 'string' || !firstName.trim() || !lastName.trim()) {
       return null;
     }
 
-    try {
-      const payload = token.split('.')[1];
-      if (!payload) {
-        return null;
-      }
+    return { firstName: firstName.trim(), lastName: lastName.trim() };
+  }
 
-      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
-      const bytes = Uint8Array.from(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')), (char) => char.charCodeAt(0));
-      const claims: unknown = JSON.parse(new TextDecoder().decode(bytes));
-      if (typeof claims !== 'object' || claims === null || !('firstName' in claims) || !('lastName' in claims)) {
-        return null;
-      }
+  get userRole(): UserRole | null {
+    const roles = this.claims?.['roles'];
+    const role = Array.isArray(roles) ? roles[0] : null;
 
-      const { firstName, lastName } = claims;
-      if (typeof firstName !== 'string' || typeof lastName !== 'string' || !firstName.trim() || !lastName.trim()) {
-        return null;
-      }
-
-      return { firstName: firstName.trim(), lastName: lastName.trim() };
-    } catch {
-      return null;
-    }
+    return role === 'CUSTOMER'
+      || role === 'SUPPORT'
+      || role === 'OPERATIONS'
+      || role === 'COMMERCIAL'
+      || role === 'COMPLIANCE'
+      ? role
+      : null;
   }
 
   logout(): void {
     sessionStorage.removeItem(this.tokenKey);
+  }
+
+  private get claims(): Record<string, unknown> | null {
+    const payload = this.token?.split('.')[1];
+    if (!payload) {
+      return null;
+    }
+
+    try {
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')), (char) => char.charCodeAt(0));
+      const claims: unknown = JSON.parse(new TextDecoder().decode(bytes));
+      return typeof claims === 'object' && claims !== null && !Array.isArray(claims)
+        ? claims as Record<string, unknown>
+        : null;
+    } catch {
+      return null;
+    }
   }
 }

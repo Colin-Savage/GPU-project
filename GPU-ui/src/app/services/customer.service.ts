@@ -7,7 +7,7 @@ export interface CreateCustomerRequest {
   lastName: string;
   email: string;
   password: string;
-  role: 'CUSTOMER' | 'SUPPORT' | 'OPERATIONS' | 'COMMERCIAL' | 'COMPLIANCE';
+  role: 'CUSTOMER' | 'SUPPORT' | 'COMMERCIAL' | 'COMPLIANCE';
 }
 
 export interface CreateCustomerResponse {

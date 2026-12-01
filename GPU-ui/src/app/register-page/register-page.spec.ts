@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RegisterPage } from './register-page';
 import { provideRouter } from '@angular/router';
+import { CustomerService } from '../services/customer.service';
+import { of } from 'rxjs';
 
 describe('RegisterPage', () => {
   let component: RegisterPage;
@@ -9,7 +11,10 @@ describe('RegisterPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RegisterPage],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: CustomerService, useValue: { createCustomer: () => of({}) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RegisterPage);
@@ -19,5 +24,14 @@ describe('RegisterPage', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('offers support and compliance without an operations registration option', () => {
+    expect(component.roles.map(({ value }) => value)).toEqual([
+      'CUSTOMER',
+      'SUPPORT',
+      'COMMERCIAL',
+      'COMPLIANCE',
+    ]);
   });
 });
