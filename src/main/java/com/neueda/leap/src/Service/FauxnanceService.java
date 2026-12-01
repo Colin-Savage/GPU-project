@@ -57,4 +57,21 @@ private String key;
             String.class
     );
     }
+
+
+     public ResponseEntity<?> quotes(String symbols){
+        String urlFinal = urlFront.concat("/quotes?symbols=").concat(symbols);
+        
+    HttpHeaders headers = new HttpHeaders();
+    headers.set("X-API-KEY", key);
+
+    HttpEntity<Void> request = new HttpEntity<>(headers);
+
+    return restTemplate.exchange(
+            urlFinal,
+            HttpMethod.GET,
+            request,
+            String.class
+    );
+    }
 }
