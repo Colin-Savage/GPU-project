@@ -3,12 +3,15 @@ import { Router } from '@angular/router';
 import { AuthService } from './auth.service';
 
 const IDLE_LIMIT_MS = 5 * 60 * 1000;
-const WARNING_SECONDS = 20;
+const WARNING_SECONDS = 60;
+const ANNOUNCE_AT_SECONDS = [30, 10];
 const ACTIVITY_EVENTS = ['click', 'keydown', 'input'];
 
 @Injectable({ providedIn: 'root' })
 export class SessionTimeoutService {
   readonly secondsLeft = signal<number | null>(null);
+  // Screen-reader-only text, updated only at key milestones.
+  readonly announcement = signal('');
 
   private idleTimer?: ReturnType<typeof setTimeout>;
   private countdownTimer?: ReturnType<typeof setInterval>;
@@ -31,6 +34,7 @@ export class SessionTimeoutService {
   restart(): void {
     this.clearTimers();
     this.secondsLeft.set(null);
+    this.announcement.set('');
     this.idleTimer = setTimeout(() => this.startCountdown(), IDLE_LIMIT_MS);
   }
 
@@ -47,6 +51,9 @@ export class SessionTimeoutService {
         this.logout();
       } else {
         this.secondsLeft.set(next);
+        if (ANNOUNCE_AT_SECONDS.includes(next)) {
+          this.announcement.set(`${next} seconds until you are logged out.`);
+        }
       }
     }, 1000);
   }
