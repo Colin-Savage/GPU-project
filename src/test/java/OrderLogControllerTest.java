@@ -83,7 +83,7 @@ class OrderLogControllerTest {
 
     private LogResponse logResponse() {
         Timestamp now = Timestamp.from(Instant.now());
-        return new LogResponse(1, 1, 2, OrderStatusEnum.FILLED, OrderReasonEnum.ORDER_EXECUTED,
+        return new LogResponse(1, 1, 2, OrderStatusEnum.FILLED, null,
                 OrderSideEnum.BUY, 3, now, now, 10.0);
     }
 }
