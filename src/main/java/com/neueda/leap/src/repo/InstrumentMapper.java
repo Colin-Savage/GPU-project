@@ -23,4 +23,8 @@ public interface InstrumentMapper {
     @ResultMap("InstrumentResponseMap")
     @Select("SELECT * FROM instruments WHERE instrument_id = #{instrumentId}")
     InstrumentResponse getInstrumentById(int instrumentId);
+
+    @ResultMap("InstrumentResponseMap")
+    @Select("SELECT * FROM instruments WHERE symbol = #{symbol}")
+    InstrumentResponse getInstrumentBySymbol(String symbol);
 }

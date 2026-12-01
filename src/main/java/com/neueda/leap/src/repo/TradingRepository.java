@@ -36,6 +36,8 @@ public interface TradingRepository {
 
     InstrumentResponse getInstrumentById(int instrumentId);
 
+    InstrumentResponse getInstrumentBySymbol(String symbol);
+
     // Holdings controller/service methods:
 
     List<HoldingResponse> getAllHoldings();
@@ -51,6 +53,8 @@ public interface TradingRepository {
     // OrderLog controller/service methods:
 
     LogEntry enterLog(LogEntry log);
+
+    List<LogResponse> getInstrumentHistory(int instId);
 
     List<LogResponse> getUserHistory(int userId);
 

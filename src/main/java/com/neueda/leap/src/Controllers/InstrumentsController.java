@@ -32,4 +32,9 @@ public class InstrumentsController {
     public ResponseEntity<InstrumentResponse> getInstrumentById(@PathVariable int instrumentId) {
         return tradingService.getInstrumentById(instrumentId);
     }
+
+    @GetMapping("/instruments/symbol/{symbol}")
+    public ResponseEntity<InstrumentResponse> getInstrumentBySymbol(@PathVariable String symbol) {
+        return tradingService.getInstrumentBySymbol(symbol);
+    }
 }

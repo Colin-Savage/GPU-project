@@ -34,7 +34,7 @@ class InstrumentsControllerTest {
 
     @Test
     void getAllInstrumentsReturnsServiceResponse() {
-        List<InstrumentResponse> instruments = List.of(instrument(1L));
+        List<InstrumentResponse> instruments = List.of(instrument(1));
         ResponseEntity<List<InstrumentResponse>> serviceResponse = ResponseEntity.ok(instruments);
         when(tradingService.getAllInstruments()).thenReturn(serviceResponse);
 
@@ -59,7 +59,7 @@ class InstrumentsControllerTest {
     @Test
     void getInstrumentByIdReturnsServiceResponse() {
         ResponseEntity<InstrumentResponse> serviceResponse =
-                ResponseEntity.ok(instrument(1L));
+                ResponseEntity.ok(instrument(1));
         when(tradingService.getInstrumentById(1)).thenReturn(serviceResponse);
 
         ResponseEntity<InstrumentResponse> response = instrumentsController.getInstrumentById(1);
@@ -90,7 +90,7 @@ class InstrumentsControllerTest {
         verifyNoInteractions(tradingService);
     }
 
-    private InstrumentResponse instrument(long id) {
+    private InstrumentResponse instrument(int id) {
         return new InstrumentResponse(id, "AAPL", AssetClassEnum.EQUITY_US);
     }
 }

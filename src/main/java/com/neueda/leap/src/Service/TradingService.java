@@ -30,4 +30,12 @@ public class TradingService {
         }
         return new ResponseEntity<>(instrument, HttpStatus.OK);
     }
+
+    public ResponseEntity<InstrumentResponse> getInstrumentBySymbol(String symbol) {
+        InstrumentResponse instrument = repository.getInstrumentBySymbol(symbol);
+        if (instrument == null) {
+            throw new ResourceNotFoundException("Instrument " + symbol + " not found");
+        }
+        return new ResponseEntity<>(instrument, HttpStatus.OK);
+    }
 }

@@ -30,6 +30,6 @@ public class LogService {
         if (repository.getInstrumentById(instId) == null){
             throw new ResourceNotFoundException("No user with that id");
         }
-        return new ResponseEntity<>(repository.getUserHistory(instId), HttpStatus.OK);
+        return new ResponseEntity<>(repository.getInstrumentHistory(instId), HttpStatus.OK);
     }
 }

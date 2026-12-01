@@ -65,7 +65,7 @@ public class TradingPlatformController {
     // }
 
     // @GetMapping("/instruments/{instrumentId}/quotes/latest")
-    // public LiveQuoteResponse getLatestQuote(@PathVariable Long instrumentId) {
+    // public LiveQuoteResponse getLatestQuote(@PathVariable int instrumentId) {
     //     return new LiveQuoteResponse(5001L, instrumentId, 175.50, false, MarketStateEnum.OPEN, LocalDateTime.now());
     // }
 
