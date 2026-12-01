@@ -159,7 +159,7 @@ class HoldingsServiceTest {
 
     private LogResponse logResponse(OrderSideEnum side) {
         Timestamp now = Timestamp.from(Instant.now());
-        return new LogResponse(1, 1, 2, OrderStatusEnum.FILLED, OrderReasonEnum.ORDER_EXECUTED,
+        return new LogResponse(1, 1, 2, OrderStatusEnum.FILLED, null,
                 side, 2, now, now, 100.00);
     }
 
