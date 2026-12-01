@@ -41,9 +41,9 @@ describe('LoginPage', () => {
   });
 
   it.each([
-    ['SUPPORT', ['/admin/support']],
-    ['COMPLIANCE', ['/admin/complaince']],
-    ['COMMERCIAL', ['/admin/commerical']],
+    ['SUPPORT', ['/support']],
+    ['COMPLIANCE', ['/compliance']],
+    ['COMMERCIAL', ['/commercial']],
     ['CUSTOMER', ['/dashboard']],
   ] as const)('routes a %s user after login', (role, destination) => {
     userRole = role;

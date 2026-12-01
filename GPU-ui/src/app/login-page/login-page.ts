@@ -39,11 +39,11 @@ export class LoginPage {
       next: () => {
         const role = this.auth.userRole;
         const destination = role === 'SUPPORT'
-          ? ['/admin/support']
+          ?           ['/support']
           : role === 'COMPLIANCE'
-            ? ['/admin/complaince']
+                      ? ['/compliance']
             : role === 'COMMERCIAL'
-              ? ['/admin/commerical']
+                        ? ['/commercial']
               : ['/dashboard'];
         void this.router.navigate(destination);
       },

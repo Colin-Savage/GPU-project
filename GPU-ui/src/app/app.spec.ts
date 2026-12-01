@@ -34,16 +34,16 @@ describe('App', () => {
     }
   });
 
-  it('should expose role-protected admin pages for support, compliance, and commercial', () => {
-    expect(routes.find((route) => route.path === 'admin/support')).toMatchObject({
+  it('should expose role-protected   pages for support, compliance, and commercial', () => {
+      expect(routes.find((route) => route.path === 'support')).toMatchObject({
       canActivate: [roleGuard],
       data: { role: 'SUPPORT' },
     });
-    expect(routes.find((route) => route.path === 'admin/complaince')).toMatchObject({
+    expect(routes.find((route) => route.path === 'compliance')).toMatchObject({
       canActivate: [roleGuard],
       data: { role: 'COMPLIANCE' },
     });
-    expect(routes.find((route) => route.path === 'admin/commerical')).toMatchObject({
+    expect(routes.find((route) => route.path === 'commercial')).toMatchObject({
       canActivate: [roleGuard],
       data: { role: 'COMMERCIAL' },
     });
