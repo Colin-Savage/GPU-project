@@ -43,7 +43,7 @@ export interface CustomerIdentity {
 
 @Injectable({ providedIn: 'root' })
 export class HoldingsService {
-  private readonly apiUrl = 'http://localhost:8081';
+  private readonly apiUrl = '/api';
 
   constructor(
     private readonly http: HttpClient,

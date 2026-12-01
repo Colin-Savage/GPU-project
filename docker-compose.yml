@@ -27,6 +27,7 @@ services:
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-n3u3d4!}
       JWT_SHARED_SECRET: ${JWT_SHARED_SECRET:-local-development-only-secret-change-this-32bytes}
+      FAUXNANCE_KEY: ${FAUXNANCE_KEY:-}
     ports:
       - "${BACKEND_PORT:-8081}:8081"
     depends_on:

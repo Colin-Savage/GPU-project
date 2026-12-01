@@ -30,7 +30,7 @@ public class SecurityConfig {
     @Value("${jwt.shared-secret}")
     private String sharedSecret;
 
-    @Value("${app.cors.allowed-origins:http://localhost:4200}")
+    @Value("${app.cors.allowed-origins:http://localhost:4200,http://127.0.0.1:4200}")
     private String[] allowedOrigins;
 
     @Bean
