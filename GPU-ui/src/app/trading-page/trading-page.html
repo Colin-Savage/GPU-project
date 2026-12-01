@@ -7,7 +7,7 @@
 	<section class="trading-content">
 		<a class="back-link" routerLink="/dashboard">← <span>Back to dashboard</span></a>
 		<div class="page-heading">
-			<div><p class="eyebrow">PRACTICE WITH CONFIDENCE</p><h1>Trade stocks</h1><p class="page-subtitle">Place buy and sell orders for instruments available on the platform.</p></div>
+			<div><p class="eyebrow">TRADE WITH CONFIDENCE</p><h1>Trade stocks</h1><p class="page-subtitle">Place buy and sell orders for instruments available on the platform.</p></div>
 			<span class="demo-pill"><i></i> SIMULATION ONLY</span>
 		</div>
 
@@ -25,6 +25,7 @@
 							@for (stock of searchResults; track stock.instrumentId) {
 								<button type="button" class="stock-result" (click)="selectStock(stock)">
 									<span class="stock-identity"><i class="stock-icon">{{ stock.symbol.charAt(0) }}</i><span><b>{{ stock.symbol }}</b><small>{{ stock.assetClass }}</small></span></span>
+									<span class="selected-price"><b>{{ quoteLabel(stock.symbol) }}</b><small>Live price</small></span>
 								</button>
 							}
 						</div>
@@ -45,10 +46,17 @@
 					</div>
 					<div class="order-fields">
 						<div class="field-group"><label for="quantity">Quantity</label><div class="input-with-unit"><input id="quantity" name="quantity" type="number" min="1" step="1" [(ngModel)]="quantity" /><span>shares</span></div></div>
-						<div class="field-group"><label for="order-price">Price per share</label><div class="input-with-unit"><span class="currency-prefix">$</span><input id="order-price" name="orderPrice" type="number" min="0.01" step="0.01" [(ngModel)]="orderPrice" /><span>USD</span></div></div>
+						<div class="field-group"><label for="order-price">Price per share</label><div class="input-with-unit"><span class="currency-prefix">$</span><input id="order-price" name="orderPrice" type="number" min="0.01" step="0.01" [ngModel]="orderPrice" readonly /><span>USD</span></div></div>
 					</div>
 					<div class="estimate-row"><span>Estimated {{ orderSide.toLowerCase() }} total</span><strong>${{ estimatedTotal.toFixed(2) }} <small>USD</small></strong></div>
-					<button type="button" class="place-order-button" [disabled]="!selectedStock || !customer || isSubmitting" (click)="submitOrder()">{{ isSubmitting ? 'Submitting…' : 'Place ' + orderSide.toLowerCase() + ' order' }} <span aria-hidden="true">→</span></button>
+					@if (confirming) {
+						<div class="confirm-actions">
+							<button type="button" class="place-order-button confirm-button" [disabled]="isSubmitting" (click)="submitOrder()"><span aria-hidden="true">✓</span> Confirm</button>
+							<button type="button" class="place-order-button cancel-button" [disabled]="isSubmitting" (click)="confirming = false"><span aria-hidden="true">✘</span> Cancel</button>
+						</div>
+					} @else {
+						<button type="button" class="place-order-button" [disabled]="!selectedStock || !customer || isSubmitting" (click)="confirming = true">{{ 'Place ' + orderSide.toLowerCase() + ' order' }} <span aria-hidden="true">→</span></button>
+					}
 					@if (customer) { <p class="search-hint">Available cash: ${{ customer.cash.toFixed(2) }}</p> }
 					@if (orderMessage) { <p class="order-message" [class.negative]="orderError" aria-live="polite">{{ orderMessage }}</p> }
 				</article>
@@ -63,26 +71,8 @@
 					<div class="summary-total"><span>Estimated total</span><strong>${{ estimatedTotal.toFixed(2) }}</strong></div>
 					<a class="history-button" routerLink="/order-history">Go to order history <span aria-hidden="true">→</span></a>
 				</article>
-				<div class="simulation-note"><span>i</span><p><b>Practice mode</b><br />Orders are executed against your account's cash and holdings at the price you enter.</p></div>
+				<div class="simulation-note"><span>i</span><p><b></b><br />Orders are executed against your account's cash and holdings at the most recent live market quote.</p></div>
 			</aside>
 		</div>
 	</section>
-
-	@if (modalState !== 'closed') {
-		<div class="order-modal-backdrop" role="dialog" aria-modal="true" aria-live="polite">
-			<div class="order-modal">
-				@if (modalState === 'processing') {
-					<div class="order-spinner" aria-hidden="true"></div>
-					<h2>Processing</h2>
-				} @else if (modalState === 'error') {
-					<h2>Order Rejected</h2>
-					<p>{{ orderMessage }}</p>
-					<button type="button" class="place-order-button" (click)="closeModal()">Close</button>
-				} @else {
-					<h2>Order Submitted</h2>
-					<button type="button" class="place-order-button" (click)="goToOrderHistory()">Order History</button>
-				}
-			</div>
-		</div>
-	}
 </main>

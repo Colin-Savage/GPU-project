@@ -15,8 +15,9 @@
 @media (max-width: 760px) { .trading-layout { grid-template-columns: 1fr; }.trade-sidebar { grid-template-columns: 1fr 1fr; align-items: start; }.order-summary { grid-row: span 2; } }
 @media (max-width: 560px) { .trading-content { width: calc(100% - 34px); padding-top: 26px; }.page-heading { align-items: flex-start; gap: 10px; }.page-heading h1 { font-size: 27px; }.page-subtitle { max-width: 250px; font-size: 11px; }.demo-pill { margin-top: 17px; padding: 7px; font-size: 7px; }.trade-card { padding: 18px 15px; }.stock-search { gap: 6px; }.search-button { min-width: 82px; }.stock-result { padding: 10px 8px; }.stock-identity small { max-width: 145px; }.stock-price { flex-direction: column; align-items: flex-end; gap: 3px; }.order-fields { grid-template-columns: 1fr; gap: 11px; }.trade-sidebar { grid-template-columns: 1fr; }.order-summary { grid-row: auto; }.header-right { gap: 14px; } }
 
-.order-modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; z-index: 1000; }
-.order-modal { background: #fff; color: #111; border-radius: 16px; padding: 2rem 2.5rem; min-width: 280px; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; text-align: center; }
-.order-modal h2 { margin: 0; }
-.order-spinner { width: 48px; height: 48px; border: 4px solid #ddd; border-top-color: #c9a227; border-radius: 50%; animation: order-spin 0.8s linear infinite; }
-@keyframes order-spin { to { transform: rotate(360deg); } }
+.confirm-actions { display: flex; gap: 10px; }
+.confirm-actions .place-order-button { flex: 1; }
+.confirm-actions .confirm-button { background: #1f9d55; }
+.confirm-actions .confirm-button:hover:not(:disabled) { background: #187a43; }
+.confirm-actions .cancel-button { background: #d64545; }
+.confirm-actions .cancel-button:hover:not(:disabled) { background: #b53030; }
