@@ -39,6 +39,11 @@ public class FauxnanceController {
     public  ResponseEntity<?> quote(@PathVariable("symbol") String symbol) {
         return fauxnanceService.quote(symbol);
     }
+
+    @GetMapping("/fauxnance/quotes/{symbols}")
+    public  ResponseEntity<?> quotes(@PathVariable("symbols") String symbols) {
+        return fauxnanceService.quotes(symbols);
+    }
     
     
 }
