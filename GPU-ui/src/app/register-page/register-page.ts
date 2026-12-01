@@ -15,7 +15,6 @@ export class RegisterPage {
   readonly roles = [
     { label: 'Customer', value: 'CUSTOMER' },
     { label: 'Support', value: 'SUPPORT' },
-    { label: 'Operations', value: 'OPERATIONS' },
     { label: 'Commercial', value: 'COMMERCIAL' },
     { label: 'Compliance', value: 'COMPLIANCE' },
   ] as const;

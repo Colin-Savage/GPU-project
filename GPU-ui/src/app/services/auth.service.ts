@@ -13,7 +13,7 @@ export interface UserProfile {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly authUrl = 'http://localhost:8081/auth/login';
+  private readonly authUrl = '/api/auth/login';
   private readonly tokenKey = 'northstar.jwt';
 
   constructor(private readonly http: HttpClient) {}
