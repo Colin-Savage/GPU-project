@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { SessionTimeoutService } from '../services/session-timeout.service';
+import { DevCashService } from '../services/dev-cash.service';
 
 @Component({
   imports: [RouterLink, RouterLinkActive],
@@ -9,5 +10,8 @@ import { SessionTimeoutService } from '../services/session-timeout.service';
   templateUrl: './workspace-nav.html',
 })
 export class WorkspaceNav {
-  constructor(protected readonly timeout: SessionTimeoutService) {}
+  constructor(
+    protected readonly timeout: SessionTimeoutService,
+    protected readonly devCash: DevCashService,
+  ) {}
 }

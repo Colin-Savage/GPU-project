@@ -9,11 +9,11 @@
 		<section class="summary-grid" aria-label="Portfolio summary">
 			<article class="summary-card balance-card"><div class="card-heading"><span>Portfolio value</span><span class="mini-icon">◈</span></div><strong>$24,680.50</strong><p><span class="positive">↗ 2.48%</span> <span>past month</span></p><div class="balance-sparkline" aria-hidden="true"><svg viewBox="0 0 240 48" preserveAspectRatio="none"><path d="M0 38 C24 32 31 39 52 27 S85 31 105 18 S138 24 158 15 S193 24 213 6 S229 10 240 2" fill="none" stroke="#87bd8e" stroke-width="2"/></svg></div></article>
 			<article class="summary-card"><div class="card-heading"><span>Today's change</span><span class="mini-icon pale">↗</span></div><strong class="positive large">+$318.42</strong><p><span class="positive">+1.31%</span> <span>since market open</span></p><div class="card-footnote">Compared with previous close</div></article>
-			<article class="summary-card"><div class="card-heading"><span>Buying power</span><span class="mini-icon pale">$</span></div><strong>{{ cash | currency:'USD' }}</strong><p><span>Available to invest</span></p><div class="card-footnote">Cash balance on your account</div></article>
+			<article class="summary-card"><div class="card-heading"><span>Buying power</span><span class="mini-icon pale">$</span></div><strong>{{ cash + devCash.bonus() | currency:'USD' }}</strong><p><span>Available to invest</span></p><div class="card-footnote">Cash balance on your account</div></article>
 		</section>
 		<section class="dashboard-grid">
 			<article class="panel portfolio-panel">
-				<div class="panel-title"><div><h2>Portfolio breakdown</h2><p>Holdings by instrument quantity</p></div><span class="holdings-count">{{ holdingBreakdown.length }} ASSETS</span></div>
+				<div class="panel-title"><div><h2>Portfolio breakdown</h2><p>{{ valueBased ? 'Holdings by market value' : 'Holdings by quantity (prices unavailable)' }}</p></div><span class="holdings-count">{{ holdingBreakdown.length }} {{ holdingBreakdown.length === 1 ? 'SLICE' : 'SLICES' }}</span></div>
 				@if (isLoading) {
 					<p class="portfolio-message" role="status">Loading your holdings…</p>
 				} @else if (errorMessage) {
@@ -21,14 +21,14 @@
 				} @else if (holdingBreakdown.length) {
 					<div class="chart-wrap">
 						<div class="pie-chart" [style.background]="chartBackground" role="img" aria-label="Portfolio allocation by instrument quantity">
-							<div class="chart-center"><small>TOTAL UNITS</small><strong>{{ totalQuantity | number:'1.0-2' }}</strong></div>
+							<div class="chart-center">@if (valueBased) {<small>TOTAL VALUE</small><strong>{{ totalValue | currency:'USD':'symbol':'1.0-0' }}</strong>} @else {<small>TOTAL UNITS</small><strong>{{ totalQuantity | number:'1.0-2' }}</strong>}</div>
 						</div>
 					</div>
 					<ul class="pie-legend" aria-label="Holdings ticker and color legend">
 						@for (slice of holdingBreakdown; track slice.instrumentId) {
 							<li class="legend-item">
-								<span class="legend-ticker"><i class="legend-swatch" [style.background-color]="slice.color" aria-hidden="true"></i><b>{{ slice.ticker }}</b></span>
-								<span class="legend-quantity">{{ slice.quantity | number:'1.0-2' }} shares</span>
+								<span class="legend-ticker"><i class="legend-swatch" [style.background-color]="slice.color" aria-hidden="true"></i><span class="legend-text"><b>{{ slice.ticker }}</b>@if (slice.name) {<small class="legend-name">{{ slice.name }}</small>}</span></span>
+								<span class="legend-quantity">@if (slice.value !== null) { {{ slice.value | currency:'USD':'symbol':'1.0-0' }} } @else { {{ slice.quantity | number:'1.0-2' }} units }</span>
 								<strong>{{ slice.percentage | number:'1.0-1' }}%</strong>
 							</li>
 						}
@@ -36,7 +36,7 @@
 				} @else {
 					<p class="portfolio-message">No holdings yet. Your instrument allocation will appear here after you add a position.</p>
 				}
-				<p class="chart-note">Allocation is calculated from share quantity; market values are not provided by the holdings endpoint.</p>
+				<p class="chart-note">{{ valueBased ? 'Allocation is share quantity multiplied by the latest quote.' : 'Live quotes were unavailable, so allocation falls back to share quantity.' }}</p>
 			</article>
 			<article class="panel recent-orders-panel">
 				<div class="panel-title"><div><h2>Recent orders</h2><p>Your 7 most recent trades</p></div><a class="orders-button" routerLink="/order-history">Order history <b aria-hidden="true">→</b></a></div>

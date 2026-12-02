@@ -28,8 +28,10 @@ import com.neueda.leap.src.Enums.RoleEnum;
 import com.neueda.leap.src.Exception.IllegalOrderException;
 import com.neueda.leap.src.Exception.ResourceNotFoundException;
 import com.neueda.leap.src.Exception.UnaffordableException;
+import com.neueda.leap.src.Service.FauxnanceService;
 import com.neueda.leap.src.Service.HoldingsService;
 import com.neueda.leap.src.repo.TradingRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,14 +45,14 @@ class HoldingsServiceTest {
     @BeforeEach
     void setUp() {
         repository = mock(TradingRepository.class);
-        holdingsService = new HoldingsService(repository);
+        holdingsService = new HoldingsService(repository, new FauxnanceService(), new ObjectMapper());
         when(repository.enterLog(any(LogEntry.class))).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     @Test
     void holdingsLookupsRequireExistingCustomerAndInstrument() {
         Customer customer = customer(RoleEnum.CUSTOMER, AccountStatusEnum.ACTIVE, 1000.00);
-        HoldingResponse holding = new HoldingResponse(1L, 2L, 3);
+        HoldingResponse holding = new HoldingResponse(1L, 2, 3);
         when(repository.getCustomerById(1)).thenReturn(customer);
         when(repository.getInstrumentById(2)).thenReturn(instrument());
         when(repository.getHoldingsByUserId(1)).thenReturn(List.of(holding));
@@ -85,7 +87,7 @@ class HoldingsServiceTest {
     void validSellUpdatesHoldingCashAndReturnsAcceptedOrderLog() {
         when(repository.getCustomerById(1)).thenReturn(customer(RoleEnum.CUSTOMER, AccountStatusEnum.ACTIVE, 0.00));
         when(repository.getInstrumentById(2)).thenReturn(instrument());
-        when(repository.getHoldingByUserIdAndInstId(1, 2)).thenReturn(new HoldingResponse(1L, 2L, 5));
+        when(repository.getHoldingByUserIdAndInstId(1, 2)).thenReturn(new HoldingResponse(1L, 2, 5));
         OrderRequest order = new OrderRequest(1, 2, OrderSideEnum.SELL, 3, 100.00);
         LogResponse logResponse = logResponse(OrderSideEnum.SELL);
         when(repository.sellInstrument(eq(order), any(LogEntry.class))).thenReturn(logResponse);
@@ -139,7 +141,7 @@ class HoldingsServiceTest {
         assertRejectedLog(OrderReasonEnum.SIX_INSUFFICIENT_FUNDS);
 
         when(repository.getCustomerById(1)).thenReturn(customer(RoleEnum.CUSTOMER, AccountStatusEnum.ACTIVE, 50.00));
-        when(repository.getHoldingByUserIdAndInstId(1, 2)).thenReturn(new HoldingResponse(1L, 2L, 1));
+        when(repository.getHoldingByUserIdAndInstId(1, 2)).thenReturn(new HoldingResponse(1L, 2, 1));
         OrderRequest sell = new OrderRequest(1, 2, OrderSideEnum.SELL, 2, 100.00);
         assertThrows(UnaffordableException.class, () -> holdingsService.sellInstrument(sell));
         assertRejectedLog(OrderReasonEnum.SEVEN_INSUFFICIENT_HOLDINGS);
@@ -159,7 +161,7 @@ class HoldingsServiceTest {
 
     private LogResponse logResponse(OrderSideEnum side) {
         Timestamp now = Timestamp.from(Instant.now());
-        return new LogResponse(1, 1, 2, OrderStatusEnum.FILLED, OrderReasonEnum.ORDER_EXECUTED,
+        return new LogResponse(1, 1, 2, OrderStatusEnum.FILLED, null,
                 side, 2, now, now, 100.00);
     }
 
@@ -169,6 +171,6 @@ class HoldingsServiceTest {
     }
 
     private InstrumentResponse instrument() {
-        return new InstrumentResponse(2L, "ABC", AssetClassEnum.EQUITY_US);
+        return new InstrumentResponse(2, "ABC", AssetClassEnum.EQUITY_US);
     }
 }

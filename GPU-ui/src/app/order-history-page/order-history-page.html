@@ -7,7 +7,7 @@
 		<a class="back-link" routerLink="/dashboard">← <span>Back to dashboard</span></a>
 		<div class="page-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h1>Order history</h1><p class="page-subtitle">Review your recent trades and their status.</p></div><span class="demo-pill"><i></i> DEMO ACCOUNT</span></div>
 		<section class="history-panel">
-			<div class="history-toolbar"><div><h2>All orders</h2><p>Your account activity, newest first.</p></div><span class="order-count">{{ orders().length }} ORDERS</span></div>
+			<div class="history-toolbar"><div><h2>All orders</h2><p>Your account activity, newest first.</p></div><span class="order-count">{{ orders().length }} ORDERS</span><button type="button" class="csv-button" (click)="downloadCsv()" [disabled]="!orders().length">Download CSV</button></div>
 			<div class="history-table-wrap"><div class="history-table history-table-head"><span>SYMBOL</span><span>TYPE</span><span>DATE</span><span>QUANTITY</span><span>PRICE</span><span>STATUS</span></div>
 				@if (isLoading()) {
 					<div class="empty-state"><p role="status">Loading your orders…</p></div>
@@ -16,7 +16,7 @@
 				} @else if (orders().length) {
 					@for (order of orders(); track order.orderLogId) {
 						<div class="history-table history-row">
-							<span class="order-symbol">{{ order.symbol }}</span>
+							<span class="order-symbol">{{ order.symbol }}@if (order.instrumentName) {<small class="order-name">{{ order.instrumentName }}</small>}</span>
 							<span class="order-side" [class.side-sell]="order.side === 'SELL'">{{ order.side }}</span>
 							<span>{{ order.submittedAt | date:'MMM d, y, h:mm a' }}</span>
 							<span>{{ order.quantity }}</span>
@@ -29,6 +29,5 @@
 				}
 			</div>
 		</section>
-		<p class="dashboard-disclaimer">Demo activity is illustrative only and does not represent real investments.</p>
 	</section>
 </main>

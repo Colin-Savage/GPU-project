@@ -4,4 +4,4 @@ import com.neueda.leap.src.Enums.MarketStateEnum;
 
 import java.time.LocalDateTime;
 
-public record LiveQuoteResponse(Long quoteId, Long instrumentId, Double price, Boolean isStale, MarketStateEnum marketState, LocalDateTime quotedAt) {}
+public record LiveQuoteResponse(Long quoteId, int instrumentId, Double price, Boolean isStale, MarketStateEnum marketState, LocalDateTime quotedAt) {}

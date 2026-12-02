@@ -56,6 +56,9 @@ public interface LogMapper {
     @Select("SELECT * FROM order_log WHERE user_id = #{userId}")
     List<LogResponse> getUserHistory(int userId);
 
+    @Select("SELECT * FROM order_log WHERE instrument_id = #{instId}")
+    public List<LogResponse> getInstrumentHistory(int instId);
+
     @Select("SELECT * FROM order_log")
     List<LogResponse> getAllLogs();
 }

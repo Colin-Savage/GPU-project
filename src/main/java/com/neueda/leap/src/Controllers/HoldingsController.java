@@ -47,4 +47,9 @@ public class HoldingsController {
     public ResponseEntity<LogResponse> sellInstrument(@Valid @RequestBody OrderRequest sellRequest){
         return holdingsService.sellInstrument(sellRequest);
     }
+
+    @GetMapping("/value/{userId}")
+    public ResponseEntity<Double> getPortfolioValue(@PathVariable int userId){
+        return holdingsService.getPortfolioValue(userId);
+    }
 }

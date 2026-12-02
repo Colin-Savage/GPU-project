@@ -45,7 +45,7 @@ class HoldingsControllerTest {
 
     @Test
     void getHoldingsReturnsServiceResponse() {
-        List<HoldingResponse> holdings = List.of(new HoldingResponse(1L, 2L, 3));
+        List<HoldingResponse> holdings = List.of(new HoldingResponse(1L, 2, 3));
         ResponseEntity<List<HoldingResponse>> serviceResponse =
                 ResponseEntity.ok(holdings);
         when(holdingsService.getHoldingsByUserId(1)).thenReturn(serviceResponse);
@@ -70,7 +70,7 @@ class HoldingsControllerTest {
 
     @Test
     void getHoldingReturnsServiceResponse() {
-        HoldingResponse holding = new HoldingResponse(1L, 2L, 3);
+        HoldingResponse holding = new HoldingResponse(1L, 2, 3);
         ResponseEntity<HoldingResponse> serviceResponse = ResponseEntity.ok(holding);
         when(holdingsService.getHoldingByUserIdAndInstId(1, 2)).thenReturn(serviceResponse);
 
@@ -243,7 +243,7 @@ class HoldingsControllerTest {
     }
 
     private LogResponse logResponse(OrderSideEnum side) {
-        return new LogResponse(1, 1, 2, OrderStatusEnum.FILLED, OrderReasonEnum.ORDER_EXECUTED,
+        return new LogResponse(1, 1, 2, OrderStatusEnum.FILLED, null,
                 side, 3, null, null, 10.0);
     }
 }

@@ -24,9 +24,11 @@ describe('Dashboard', () => {
               { userId: 7, instrumentId: 2, quantity: 1 },
             ]),
             getInstruments: () => of([
-              { instrumentId: 1, symbol: 'AAPL', assetClass: 'EQUITY' },
-              { instrumentId: 2, symbol: 'MSFT', assetClass: 'EQUITY' },
+              { instrumentId: 1, symbol: 'AAPL', assetClass: 'EQUITY_US' },
+              { instrumentId: 2, symbol: 'X:BTC-USD', assetClass: 'CRYPTO' },
             ]),
+            getOrderHistory: () => of([]),
+            getQuotes: () => of({ quotes: [{ symbol: 'AAPL', price: 100 }, { symbol: 'X:BTC-USD', price: 700 }] }),
           },
         },
       ],
@@ -42,10 +44,10 @@ describe('Dashboard', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should build a quantity-based ticker breakdown from the API data', () => {
-    expect(component.holdingBreakdown.map(({ ticker }) => ticker)).toEqual(['AAPL', 'MSFT']);
-    expect(component.holdingBreakdown.map(({ percentage }) => percentage)).toEqual([75, 25]);
-    expect(component.totalQuantity).toBe(4);
+  it('should weight the breakdown by market value', () => {
+    expect(component.holdingBreakdown.map(({ ticker }) => ticker)).toEqual(['X:BTC-USD', 'AAPL']);
+    expect(component.holdingBreakdown.map(({ percentage }) => percentage)).toEqual([70, 30]);
+    expect(component.totalValue).toBe(1000);
     expect(component.chartBackground).toContain('conic-gradient');
   });
 });

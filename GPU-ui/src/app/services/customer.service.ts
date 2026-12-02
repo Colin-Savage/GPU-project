@@ -20,7 +20,7 @@ export interface CreateCustomerResponse {
 
 @Injectable({ providedIn: 'root' })
 export class CustomerService {
-  private readonly customerUrl = 'http://localhost:8081/customer';
+  private readonly customerUrl = '/api/customer';
 
   constructor(private readonly http: HttpClient) {}
 
