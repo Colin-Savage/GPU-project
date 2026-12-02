@@ -17,14 +17,14 @@ public interface InstrumentMapper {
         @Result(property = "assetClass", column = "asset_class", id = true),
     })
 
-    @Select("SELECT * FROM instruments")
+    @Select("SELECT instrument_id, symbol, asset_class FROM instruments")
     List<InstrumentResponse> getAllInstruments();
 
     @ResultMap("InstrumentResponseMap")
-    @Select("SELECT * FROM instruments WHERE instrument_id = #{instrumentId}")
+    @Select("SELECT instrument_id, symbol, asset_class FROM instruments WHERE instrument_id = #{instrumentId}")
     InstrumentResponse getInstrumentById(int instrumentId);
 
     @ResultMap("InstrumentResponseMap")
-    @Select("SELECT * FROM instruments WHERE symbol = #{symbol}")
+    @Select("SELECT instrument_id, symbol, asset_class FROM instruments WHERE symbol = #{symbol}")
     InstrumentResponse getInstrumentBySymbol(String symbol);
 }
