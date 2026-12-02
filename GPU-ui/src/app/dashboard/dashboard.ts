@@ -98,18 +98,47 @@ export class Dashboard implements OnInit {
   }
 
   private loadPrices(holdings: Holding[], instruments: Instrument[]): Observable<Record<number, number | null>> {
-    const symbols = new Map(instruments.map((instrument) => [instrument.instrumentId, instrument.symbol]));
-    const requests: Record<number, Observable<number | null>> = {};
-    for (const holding of holdings) {
-      const symbol = symbols.get(holding.instrumentId);
-      if (holding.quantity > 0 && symbol && !(holding.instrumentId in requests)) {
-        requests[holding.instrumentId] = this.holdingsService.getQuote(symbol).pipe(
-          map((body) => this.extractPrice(body)),
-          catchError(() => of(null)),
-        );
+    const symbolsById = new Map(instruments.map((instrument) => [instrument.instrumentId, instrument.symbol]));
+    const heldIds = [...new Set(holdings.filter((holding) => holding.quantity > 0).map((holding) => holding.instrumentId))]
+      .filter((id) => symbolsById.has(id));
+    if (!heldIds.length) {
+      return of({});
+    }
+
+    // One batch request covers every held symbol instead of one call per symbol.
+    const symbols = heldIds.map((id) => symbolsById.get(id)!);
+    return this.holdingsService.getQuotes(symbols).pipe(
+      map((body) => this.extractPrices(body)),
+      catchError(() => of(new Map<string, number>())),
+      map((pricesBySymbol) => Object.fromEntries(
+        heldIds.map((id) => [id, pricesBySymbol.get(symbolsById.get(id)!.toUpperCase()) ?? null]),
+      ) as Record<number, number | null>),
+    );
+  }
+
+  private extractPrices(body: unknown): Map<string, number> {
+    const prices = new Map<string, number>();
+    const root = body as Record<string, unknown> | null;
+    const data = (root?.['data'] ?? root) as Record<string, unknown> | unknown[] | null;
+    const list = Array.isArray(data) ? data : (data as Record<string, unknown> | null)?.['quotes'] ?? data;
+
+    if (Array.isArray(list)) {
+      for (const item of list as Record<string, unknown>[]) {
+        const symbol = item?.['symbol'] ?? item?.['ticker'] ?? item?.['s'];
+        const price = this.extractPrice(item);
+        if (typeof symbol === 'string' && price !== null) {
+          prices.set(symbol.toUpperCase(), price);
+        }
+      }
+    } else if (list && typeof list === 'object') {
+      for (const [symbol, value] of Object.entries(list as Record<string, unknown>)) {
+        const price = typeof value === 'number' ? value : this.extractPrice(value as Record<string, unknown>);
+        if (price !== null && price > 0) {
+          prices.set(symbol.toUpperCase(), price);
+        }
       }
     }
-    return Object.keys(requests).length ? forkJoin(requests) : of({});
+    return prices;
   }
 
   private extractPrice(body: Record<string, unknown>): number | null {

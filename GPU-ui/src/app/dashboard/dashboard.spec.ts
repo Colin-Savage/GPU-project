@@ -28,7 +28,7 @@ describe('Dashboard', () => {
               { instrumentId: 2, symbol: 'X:BTC-USD', assetClass: 'CRYPTO' },
             ]),
             getOrderHistory: () => of([]),
-            getQuote: (symbol: string) => of({ price: symbol === 'AAPL' ? 100 : 700 }),
+            getQuotes: () => of({ quotes: [{ symbol: 'AAPL', price: 100 }, { symbol: 'X:BTC-USD', price: 700 }] }),
           },
         },
       ],
