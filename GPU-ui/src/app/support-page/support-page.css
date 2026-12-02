@@ -44,6 +44,7 @@
 .user-actions button:last-child { border: 1px solid #d6e0d7; background: #fff; color: #317b51; }
 .user-actions button:last-child:hover { background: #f3f7f2; }
 .empty-state { margin: 0; padding: 45px 20px; color: #89958c; font-size: 12px; text-align: center; }
+.error-state { color: #a83232; }
 @media (max-width: 760px) {
 	.user-table { grid-template-columns: minmax(130px, 1fr) minmax(100px, .7fr); }
 	.user-table-head span:last-child { display: none; }

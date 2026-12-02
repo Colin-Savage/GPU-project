@@ -6,7 +6,12 @@ INSERT INTO users (
     first_name, last_name, email, user_password, user_role, cash
 ) VALUES
     ('Jamie', 'Lee', 'jamie.lee@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 25450.75000000),
+    ('Hugo', 'Stigletz', 'hugo@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
+    ('Bobbart', 'Goggert', 'bob@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
+    ('Stacy', 'Sheep', 'stacy@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
+    ('Hunter', 'Brickers', 'hunt.brick@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
     ('H', 'B', 'hb@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'SUPPORT', 0);
+
 
 -- ==========================================
 -- 2. INSTRUMENTS (generated from scripts/symbols.json; IDs 1-20 are the symbols used by the holdings/orders seeds)

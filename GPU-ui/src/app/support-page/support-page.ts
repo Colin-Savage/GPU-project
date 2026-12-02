@@ -1,15 +1,9 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
-
-interface SupportUser {
-  firstName: string;
-  lastName: string;
-  email: string;
-  status: 'ACTIVE' | 'SUSPENDED' | 'CLOSED' | 'PENDING';
-}
+import { SupportCustomer, SupportCustomerService } from '../services/support-customer.service';
 
 @Component({
   imports: [FormsModule, RouterLink, AccountChip, WorkspaceNav],
@@ -18,23 +12,44 @@ interface SupportUser {
   templateUrl: './support-page.html',
 })
 export class SupportPage {
+  private readonly cdr = inject(ChangeDetectorRef);
   protected searchTerm = '';
-  protected submittedSearch = '';
+  protected users: SupportCustomer[] = [];
+  protected hasSearched = false;
+  protected isLoading = false;
+  protected errorMessage = '';
+  private searchSequence = 0;
 
-  // Temporary UI data until the support user-search endpoint is connected.
-  protected readonly users: SupportUser[] = [
-    { firstName: 'Alex', lastName: 'Morgan', email: 'alex.morgan@example.com', status: 'ACTIVE' },
-    { firstName: 'Jordan', lastName: 'Lee', email: 'jordan.lee@example.com', status: 'SUSPENDED' },
-    { firstName: 'Taylor', lastName: 'Chen', email: 'taylor.chen@example.com', status: 'PENDING' },
-    { firstName: 'Casey', lastName: 'Rivera', email: 'casey.rivera@example.com', status: 'CLOSED' },
-  ];
-
-  protected get filteredUsers(): SupportUser[] {
-    const query = this.submittedSearch.trim().toLowerCase();
-    return query ? this.users.filter((user) => `${user.firstName} ${user.lastName} ${user.email}`.toLowerCase().includes(query)) : this.users;
-  }
+  constructor(private readonly supportCustomerService: SupportCustomerService) {}
 
   protected searchUsers(): void {
-    this.submittedSearch = this.searchTerm;
+    const query = this.searchTerm.trim();
+    this.searchSequence++;
+    const sequence = this.searchSequence;
+    this.users = [];
+    this.errorMessage = '';
+
+    if (!query) {
+      this.hasSearched = false;
+      this.isLoading = false;
+      return;
+    }
+
+    this.hasSearched = true;
+    this.isLoading = true;
+    this.supportCustomerService.search(query).subscribe({
+      next: (users) => {
+        if (sequence !== this.searchSequence) return;
+        this.users = users;
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        if (sequence !== this.searchSequence) return;
+        this.errorMessage = 'Could not search user accounts. Please try again.';
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 }
