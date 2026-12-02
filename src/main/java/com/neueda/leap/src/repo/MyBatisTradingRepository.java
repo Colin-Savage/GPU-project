@@ -9,6 +9,7 @@ import com.neueda.leap.src.DTOs.LogEntry;
 import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.DTOs.OrderRequest;
 import com.neueda.leap.src.Enums.OrderReasonEnum;
+import com.neueda.leap.src.Enums.OrderSideEnum;
 import com.neueda.leap.src.Enums.OrderStatusEnum;
 
 import jakarta.validation.Valid;
@@ -140,5 +141,11 @@ public class MyBatisTradingRepository implements TradingRepository {
     @Override 
     public List<LogResponse> getAllLogs(){
         return logMapper.getAllLogs();
+    }
+
+    @Override
+    public List<LogResponse> filterLogs(Integer customerId, OrderSideEnum side, Timestamp start, Timestamp end,
+            List<Integer> instrumentIds, boolean ascending) {
+        return logMapper.filterLogs(customerId, side, start, end, instrumentIds, ascending);
     }
 }

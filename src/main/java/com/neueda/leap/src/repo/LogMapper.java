@@ -1,5 +1,6 @@
 package com.neueda.leap.src.repo;
 
+import java.sql.Timestamp;
 import java.util.List;
 
 import org.apache.ibatis.annotations.*;
@@ -8,6 +9,7 @@ import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.LogEntry;
 import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.DTOs.OrderRequest;
+import com.neueda.leap.src.Enums.OrderSideEnum;
 
 @Mapper
 public interface LogMapper {
@@ -61,4 +63,29 @@ public interface LogMapper {
 
     @Select("SELECT * FROM order_log")
     List<LogResponse> getAllLogs();
+
+    // null parameters are ignored; instrumentIds must be null (no filter) or non-empty
+    @ResultMap("LogResponseMap")
+    @Select("""
+        <script>
+        SELECT * FROM order_log
+        <where>
+            <if test="customerId != null">AND user_id = #{customerId}</if>
+            <if test="side != null">AND side = #{side}</if>
+            <if test="start != null">AND executed_at &gt;= #{start}</if>
+            <if test="end != null">AND executed_at &lt;= #{end}</if>
+            <if test="instrumentIds != null">
+                AND instrument_id IN
+                <foreach item="id" collection="instrumentIds" open="(" separator="," close=")">#{id}</foreach>
+            </if>
+        </where>
+        ORDER BY order_log_id <if test="ascending">ASC</if><if test="!ascending">DESC</if>
+        </script>
+        """)
+    List<LogResponse> filterLogs(@Param("customerId") Integer customerId,
+                                 @Param("side") OrderSideEnum side,
+                                 @Param("start") Timestamp start,
+                                 @Param("end") Timestamp end,
+                                 @Param("instrumentIds") List<Integer> instrumentIds,
+                                 @Param("ascending") boolean ascending);
 }
