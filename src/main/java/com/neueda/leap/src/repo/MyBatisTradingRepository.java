@@ -84,6 +84,11 @@ public class MyBatisTradingRepository implements TradingRepository {
     }
 
     @Override
+    public InstrumentResponse getInstrumentBySymbol(String symbol) {
+        return instrumentMapper.getInstrumentBySymbol(symbol);
+    }
+
+    @Override
     public HoldingResponse getHoldingByUserIdAndInstId(int userId, int instrumentId){
         return holdingsMapper.getHoldingByUserIdAndInstId(userId, instrumentId);
     }
@@ -120,6 +125,11 @@ public class MyBatisTradingRepository implements TradingRepository {
     @Override
     public List<LogResponse> getUserHistory(int userId){
         return logMapper.getUserHistory(userId);
+    }
+
+    @Override 
+    public List<LogResponse> getInstrumentHistory(int instId){
+        return logMapper.getInstrumentHistory(instId);
     }
 
     @Override 

@@ -34,7 +34,7 @@ class TradingAndLogServiceTest {
 
     @Test
     void instrumentListAndLookupReturnRepositoryResults() {
-        InstrumentResponse instrument = new InstrumentResponse(5L, "ABC", AssetClassEnum.EQUITY_US);
+        InstrumentResponse instrument = new InstrumentResponse(5, "ABC", AssetClassEnum.EQUITY_US);
         List<InstrumentResponse> instruments = List.of(instrument);
         when(repository.getAllInstruments()).thenReturn(instruments);
         when(repository.getInstrumentById(5)).thenReturn(instrument);

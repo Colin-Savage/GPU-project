@@ -74,7 +74,7 @@ class AdminControllerTest {
     @Test
     void getAllHoldingsReturnsServiceResponse() {
         ResponseEntity<List<HoldingResponse>> serviceResponse =
-                ResponseEntity.ok(List.of(new HoldingResponse(1L, 2L, 3)));
+                ResponseEntity.ok(List.of(new HoldingResponse(1L, 2, 3)));
         when(adminService.getAllHoldings()).thenReturn(serviceResponse);
 
         assertSame(serviceResponse, adminController.getAllHoldings());
@@ -84,7 +84,7 @@ class AdminControllerTest {
     @Test
     void getHoldingsByUserIdReturnsServiceResponse() {
         ResponseEntity<List<HoldingResponse>> serviceResponse =
-                ResponseEntity.ok(List.of(new HoldingResponse(1L, 2L, 3)));
+                ResponseEntity.ok(List.of(new HoldingResponse(1L, 2, 3)));
         when(holdingsService.getHoldingsByUserId(1)).thenReturn(serviceResponse);
 
         assertSame(serviceResponse, adminController.getHoldingsByUserId(1));
@@ -105,7 +105,7 @@ class AdminControllerTest {
     @Test
     void getHoldingByUserIdAndInstIdReturnsServiceResponse() {
         ResponseEntity<HoldingResponse> serviceResponse =
-                ResponseEntity.ok(new HoldingResponse(1L, 2L, 3));
+                ResponseEntity.ok(new HoldingResponse(1L, 2, 3));
         when(holdingsService.getHoldingByUserIdAndInstId(1, 2)).thenReturn(serviceResponse);
 
         assertSame(serviceResponse, adminController.getHoldingByUserIdAndInstId(1, 2));

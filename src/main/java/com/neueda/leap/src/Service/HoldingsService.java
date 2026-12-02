@@ -4,11 +4,16 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.support.BeanDefinitionDsl.Role;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.LogEntry;
@@ -27,9 +32,13 @@ import com.neueda.leap.src.repo.TradingRepository;
 @Service
 public class HoldingsService {
     private TradingRepository repository;
+    private FauxnanceService fauxServe;
+    @Autowired private ObjectMapper objectMapper;
 
-    public HoldingsService(TradingRepository repository) {
+    public HoldingsService(TradingRepository repository, FauxnanceService fauxServe, ObjectMapper objectMapper) {
         this.repository = repository;
+        this.fauxServe = fauxServe;
+        this.objectMapper = objectMapper;
     }
     
     public ResponseEntity<List<HoldingResponse>> getHoldingsByUserId(int userId) {
@@ -67,6 +76,33 @@ public class HoldingsService {
         LogResponse response = repository.sellInstrument(sellOrder, log);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
+
+    @SuppressWarnings("unchecked")
+    public ResponseEntity<Double> getPortfolioValue(int userId){
+        double retval = 0;
+        String values = "";
+        List<HoldingResponse> holdings = getHoldingsByUserId(userId).getBody();
+        try {
+            values = repository.getInstrumentById(holdings.get(0).getInstrumentId()).getSymbol();
+            for (int i = 1; i < holdings.size(); i++){
+                values += ",";
+                values += repository.getInstrumentById(holdings.get(i).getInstrumentId()).getSymbol();
+            }
+            ResponseEntity<String> resp = (ResponseEntity<String>) fauxServe.quotes(values);
+            JsonNode root = objectMapper.readTree(resp.getBody());
+            for (JsonNode quote : root.at("/data/quotes")) { 
+                double price = quote.path("quote").path("price").asDouble();
+                String symbol = quote.path("quote").path("symbol").asText();
+                System.out.println(symbol + price);
+                retval += (price * repository.getHoldingByUserIdAndInstId(userId, repository.getInstrumentBySymbol(symbol).getInstrumentId()).getQuantity());
+            }
+            System.out.println(root);
+
+        } catch (Exception e){
+            return new ResponseEntity<Double>(8008.0, HttpStatus.OK);
+        }
+        return new ResponseEntity<>(retval, HttpStatus.OK);
+    }   
 
 
     // Validity checks, used by buy / sell methods
