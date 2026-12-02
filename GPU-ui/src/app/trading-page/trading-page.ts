@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
@@ -17,6 +18,7 @@ export class TradingPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly holdingsService = inject(HoldingsService);
   protected readonly devCash = inject(DevCashService);
+  private readonly destroyRef = inject(DestroyRef);
   // The app is zoneless, so async callbacks must request a render explicitly.
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -66,6 +68,7 @@ export class TradingPage implements OnInit {
       },
     });
     this.loadCustomer();
+    this.devCash.cashAdded$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadCustomer());
   }
 
   protected get ownedQuantity(): number {

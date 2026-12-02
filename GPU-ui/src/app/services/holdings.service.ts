@@ -92,6 +92,12 @@ export class HoldingsService {
     });
   }
 
+  addCash(userId: number): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/holdings/add-cash/${userId}`, null, {
+      headers: this.authorizationHeaders,
+    });
+  }
+
   placeOrder(side: 'BUY' | 'SELL', order: OrderRequest): Observable<HttpResponse<OrderLogEntry>> {
     const path = side === 'BUY' ? 'buy' : 'sell';
     return this.http.post<OrderLogEntry>(`${this.apiUrl}/holdings/${path}`, order, {

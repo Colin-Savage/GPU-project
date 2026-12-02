@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
@@ -51,6 +52,8 @@ export class Dashboard implements OnInit {
   isLoading = true;
   errorMessage = '';
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private readonly auth: AuthService,
     private readonly holdingsService: HoldingsService,
@@ -64,6 +67,15 @@ export class Dashboard implements OnInit {
       this.failToLoad();
       return;
     }
+
+    // Only the balance changes, so skip reloading holdings and quotes.
+    this.devCash.cashAdded$.pipe(
+      switchMap(() => this.holdingsService.getCustomerByEmail(email)),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((customer) => {
+      this.cash = Number(customer.cash) || 0;
+      this.cdr.markForCheck();
+    });
 
     this.holdingsService.getCustomerByEmail(email).pipe(
       tap((customer: CustomerIdentity) => {

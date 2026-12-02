@@ -68,7 +68,7 @@
 					} @else {
 						<button type="button" class="place-order-button" [disabled]="!selectedStock || !customer || isSubmitting" (click)="confirming = true">{{ 'Place ' + orderSide.toLowerCase() + ' order' }} <span aria-hidden="true">→</span></button>
 					}
-					@if (customer) { <p class="search-hint">Available cash: ${{ (customer.cash + devCash.bonus()).toFixed(2) }}</p> }
+					@if (customer) { <p class="search-hint">Available cash: ${{ customer.cash.toFixed(2) }}</p> }
 					@if (orderMessage) { <p class="order-message" [class.negative]="orderError" aria-live="polite">{{ orderMessage }}</p> }
 				</article>
 			</section>
