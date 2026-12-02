@@ -1,9 +1,10 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
 import { AuthService } from '../services/auth.service';
 import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../services/holdings.service';
+import { DevCashService } from '../services/dev-cash.service';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 
 @Component({
@@ -15,7 +16,7 @@ import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 export class TradingPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly holdingsService = inject(HoldingsService);
-  private readonly router = inject(Router);
+  protected readonly devCash = inject(DevCashService);
   // The app is zoneless, so async callbacks must request a render explicitly.
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -25,16 +26,33 @@ export class TradingPage implements OnInit {
   protected holdings: Holding[] = [];
 
   protected searchTerm = '';
+  protected marketFilter = 'ALL';
+  protected resultsLimit = 'ALL';
+  protected readonly limits = [
+    { value: '5', label: 'Show 5' },
+    { value: '10', label: 'Show 10' },
+    { value: '15', label: 'Show 15' },
+    { value: '20', label: 'Show 20' },
+    { value: 'ALL', label: 'Show all' },
+  ];
+  protected readonly markets = [
+    { value: 'ALL', label: 'All markets' },
+    { value: 'EQUITY_US', label: 'United States' },
+    { value: 'EQUITY_IN', label: 'Indian' },
+    { value: 'FX', label: 'Foreign Exchange' },
+    { value: 'CRYPTO', label: 'Crypto' },
+  ];
   protected searchPerformed = false;
   protected searchResults: Instrument[] = [];
   protected selectedStock: Instrument | null = null;
   protected quantity = 1;
   protected orderPrice = 0;
+  protected quotes: Record<string, number | 'error' | undefined> = {};
   protected orderSide: 'Buy' | 'Sell' = 'Buy';
   protected orderMessage = '';
   protected orderError = false;
   protected isSubmitting = false;
-  protected modalState: 'closed' | 'processing' | 'submitted' | 'error' = 'closed';
+  protected confirming = false;
 
   ngOnInit(): void {
     this.holdingsService.getInstruments().subscribe({
@@ -62,22 +80,62 @@ export class TradingPage implements OnInit {
     this.searchPerformed = true;
     this.selectedStock = null;
     this.orderMessage = '';
-    this.searchResults = query
-      ? this.instruments.filter((i) =>
-          i.symbol.toLowerCase().includes(query) || i.assetClass.toLowerCase().includes(query),
-        )
-      : this.instruments;
+    this.searchResults = this.instruments
+      .filter((i) => this.marketFilter === 'ALL' || i.assetClass === this.marketFilter)
+      .filter((i) => !query ||
+        i.symbol.toLowerCase().includes(query) ||
+        (i.instrumentName ?? '').toLowerCase().includes(query) ||
+        i.assetClass.toLowerCase().includes(query));
+    if (this.resultsLimit !== 'ALL') {
+      this.searchResults = this.searchResults.slice(0, Number(this.resultsLimit));
+    }
   }
 
   protected selectStock(stock: Instrument): void {
+    this.confirming = false;
     this.selectedStock = stock;
     this.searchTerm = stock.symbol;
     this.searchResults = [];
     this.searchPerformed = false;
     this.orderMessage = '';
+    const cached = this.quotes[stock.symbol];
+    this.orderPrice = typeof cached === 'number' ? cached : 0;
+    this.loadQuote(stock.symbol, true);
+  }
+
+  private loadQuote(symbol: string, force = false): void {
+    if (!force && this.quotes[symbol] !== undefined && this.quotes[symbol] !== 'error') {
+      return;
+    }
+    this.holdingsService.getQuote(symbol).subscribe({
+      next: (body) => {
+        const price = this.extractPrice(body);
+        this.quotes[symbol] = price ?? 'error';
+        if (price !== null && this.selectedStock?.symbol === symbol) {
+          this.orderPrice = price;
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.quotes[symbol] = 'error';
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  private extractPrice(body: Record<string, unknown>): number | null {
+    const source = (body?.['quote'] ?? body?.['data'] ?? body) as Record<string, unknown>;
+    for (const key of ['price', 'lastPrice', 'last', 'currentPrice', 'regularMarketPrice', 'c']) {
+      const value = Number(source?.[key]);
+      if (source?.[key] != null && Number.isFinite(value) && value > 0) {
+        return value;
+      }
+    }
+    return null;
   }
 
   protected setOrderSide(side: 'Buy' | 'Sell'): void {
+    this.confirming = false;
     this.orderSide = side;
     this.orderMessage = '';
   }
@@ -87,6 +145,7 @@ export class TradingPage implements OnInit {
   }
 
   protected submitOrder(): void {
+    this.confirming = false;
     const quantity = Number(this.quantity);
     const price = Number(this.orderPrice);
     if (!this.selectedStock || !this.customer || !Number.isInteger(quantity) || quantity < 1 || price <= 0) {
@@ -97,7 +156,7 @@ export class TradingPage implements OnInit {
     const side = this.orderSide === 'Buy' ? 'BUY' : 'SELL';
     const symbol = this.selectedStock.symbol;
     this.isSubmitting = true;
-    this.modalState = 'processing';
+    this.cdr.detectChanges();
     this.holdingsService.placeOrder(side, {
       userId: this.customer.clientId,
       instrumentId: this.selectedStock.instrumentId,
@@ -108,32 +167,20 @@ export class TradingPage implements OnInit {
       next: (response) => {
         this.isSubmitting = false;
         if (response.status !== 201) {
-          this.modalState = 'error';
           this.setMessage('Order was not completed. Please check your order history.', true);
           this.loadCustomer();
           return;
         }
-        this.modalState = 'submitted';
         this.setMessage(`${this.orderSide} order accepted: ${quantity} ${symbol} at $${price.toFixed(2)} each.`, false);
         this.loadCustomer();
       },
       error: (err) => {
         this.isSubmitting = false;
-        this.modalState = 'error';
         const detail = err?.error?.message ?? err?.error?.error;
         this.setMessage(`Order rejected${detail ? `: ${detail}` : '. Please check your cash or holdings and try again.'}`, true);
         this.loadCustomer();
       },
     });
-  }
-
-  protected closeModal(): void {
-    this.modalState = 'closed';
-  }
-
-  protected goToOrderHistory(): void {
-    this.modalState = 'closed';
-    this.router.navigateByUrl('/order-history');
   }
 
   private loadCustomer(): void {
@@ -163,5 +210,6 @@ export class TradingPage implements OnInit {
     this.orderMessage = message;
     this.orderError = isError;
     this.cdr.markForCheck();
+    this.cdr.detectChanges();
   }
 }

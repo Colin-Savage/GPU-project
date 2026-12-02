@@ -21,9 +21,13 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS instruments (
     instrument_id SERIAL PRIMARY KEY,
     --currency      CHAR(3) NOT NULL CHECK (currency IN ('USD', 'EUR', 'INR')),
-    symbol        VARCHAR(10) NOT NULL UNIQUE,
-    asset_class   VARCHAR(32) NOT NULL
-                  CHECK (asset_class IN ('EQUITY_US', 'EQUITY_UK', 'EQUITY_IN', 'FX', 'CRYPTO'))
+    symbol          VARCHAR(32) NOT NULL UNIQUE,
+    instrument_name VARCHAR(255) NOT NULL,
+    asset_class     VARCHAR(32) NOT NULL
+                    CHECK (asset_class IN ('EQUITY_US', 'EQUITY_UK', 'EQUITY_IN', 'FX', 'CRYPTO')),
+    exchange        VARCHAR(64) NOT NULL,
+    currency        CHAR(3) NOT NULL,
+    tradable        BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 CREATE TABLE IF NOT EXISTS holdings (

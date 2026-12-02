@@ -12,6 +12,9 @@ export interface Holding {
 export interface Instrument {
   instrumentId: number;
   symbol: string;
+  instrumentName?: string;
+  exchange?: string;
+  currency?: string;
   assetClass: string;
 }
 
@@ -43,7 +46,7 @@ export interface CustomerIdentity {
 
 @Injectable({ providedIn: 'root' })
 export class HoldingsService {
-  private readonly apiUrl = 'http://localhost:8081';
+  private readonly apiUrl = '/api';
 
   constructor(
     private readonly http: HttpClient,
@@ -67,6 +70,13 @@ export class HoldingsService {
     return this.http.get<OrderLogEntry[]>(`${this.apiUrl}/logs/history/${userId}`, {
       headers: this.authorizationHeaders,
     });
+  }
+
+  getQuote(symbol: string): Observable<Record<string, unknown>> {
+    return this.http.get<Record<string, unknown>>(
+      `${this.apiUrl}/fauxnance/quote/${encodeURIComponent(symbol)}`,
+      { headers: this.authorizationHeaders },
+    );
   }
 
   getInstruments(): Observable<Instrument[]> {
