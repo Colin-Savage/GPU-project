@@ -1,6 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin, switchMap } from 'rxjs';
 import { AccountChip } from '../account-chip/account-chip';
 import { AuthService } from '../services/auth.service';
@@ -21,12 +21,28 @@ interface OrderRow extends OrderLogEntry {
 export class OrderHistoryPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly holdingsService = inject(HoldingsService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly orders = signal<OrderRow[]>([]);
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
+  readonly supportAccountName = signal('');
+  readonly isSupportView = signal(false);
+  supportQueryParams: Record<string, string | number> | null = null;
 
   ngOnInit(): void {
+    const query = this.route.snapshot.queryParamMap;
+    const supportUserId = Number(query.get('supportUserId'));
+    const supportFirstName = query.get('supportFirstName')?.trim() ?? '';
+    const supportLastName = query.get('supportLastName')?.trim() ?? '';
+    if (this.auth.userRole === 'SUPPORT' && Number.isInteger(supportUserId) && supportUserId > 0) {
+      this.isSupportView.set(true);
+      this.supportAccountName.set(`${supportFirstName} ${supportLastName}`.trim() || 'Customer');
+      this.supportQueryParams = { supportUserId, supportFirstName, supportLastName };
+      this.loadHistory(supportUserId);
+      return;
+    }
+
     const email = this.auth.userEmail;
     if (!email) {
       this.fail();
@@ -34,25 +50,38 @@ export class OrderHistoryPage implements OnInit {
     }
 
     this.holdingsService.getCustomerByEmail(email).pipe(
-      switchMap((customer) => forkJoin({
-        history: this.holdingsService.getOrderHistory(customer.clientId),
-        instruments: this.holdingsService.getInstruments(),
-      })),
+      switchMap((customer) => this.getHistoryData(customer.clientId)),
     ).subscribe({
-      next: ({ history, instruments }) => {
-        const instrumentsById = new Map(instruments.map((instrument) => [instrument.instrumentId, instrument]));
-        const rows = history
-          .map((order) => ({
-            ...order,
-            symbol: instrumentsById.get(order.instrumentId)?.symbol ?? `Instrument ${order.instrumentId}`,
-            instrumentName: instrumentsById.get(order.instrumentId)?.instrumentName ?? '',
-          }))
-          .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
-        this.orders.set(rows);
-        this.isLoading.set(false);
-      },
+      next: (data) => this.setHistory(data),
       error: () => this.fail(),
     });
+  }
+
+  private loadHistory(userId: number): void {
+    this.getHistoryData(userId).subscribe({
+      next: (data) => this.setHistory(data),
+      error: () => this.fail(),
+    });
+  }
+
+  private getHistoryData(userId: number) {
+    return forkJoin({
+      history: this.holdingsService.getOrderHistory(userId),
+      instruments: this.holdingsService.getInstruments(),
+    });
+  }
+
+  private setHistory({ history, instruments }: { history: OrderLogEntry[]; instruments: { instrumentId: number; symbol: string; instrumentName?: string }[] }): void {
+    const instrumentsById = new Map(instruments.map((instrument) => [instrument.instrumentId, instrument]));
+    const rows = history
+      .map((order) => ({
+        ...order,
+        symbol: instrumentsById.get(order.instrumentId)?.symbol ?? `Instrument ${order.instrumentId}`,
+        instrumentName: instrumentsById.get(order.instrumentId)?.instrumentName ?? '',
+      }))
+      .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+    this.orders.set(rows);
+    this.isLoading.set(false);
   }
 
   formatReason(reason: string | null): string {

@@ -60,6 +60,12 @@ export class HoldingsService {
     );
   }
 
+  getCustomerById(userId: number): Observable<CustomerIdentity> {
+    return this.http.get<CustomerIdentity>(`${this.apiUrl}/customer/${userId}`, {
+      headers: this.authorizationHeaders,
+    });
+  }
+
   getHoldings(userId: number): Observable<Holding[]> {
     return this.http.get<Holding[]>(`${this.apiUrl}/holdings/${userId}`, {
       headers: this.authorizationHeaders,

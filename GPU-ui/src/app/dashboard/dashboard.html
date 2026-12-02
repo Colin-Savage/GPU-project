@@ -1,11 +1,11 @@
 <main class="workspace-shell">
 	<header class="workspace-header">
-		<a class="brand" routerLink="/dashboard" aria-label="Northstar dashboard"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
+		<a class="brand" routerLink="/dashboard" [queryParams]="supportQueryParams" aria-label="Northstar dashboard"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
 		<div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
 	</header>
 	<section class="dashboard-content">
-		<div class="page-heading"><div><p class="eyebrow">{{ currentDate }}</p><h1>Your dashboard</h1><p class="page-subtitle">A snapshot of your demo portfolio and the market.</p></div><span class="demo-pill"><i></i> DEMO ACCOUNT</span></div>
-		<a class="dashboard-trade-cta" routerLink="/trade"><span class="trade-cta-icon">↗</span><span class="trade-cta-copy"><strong>Ready to make a move?</strong><small>Search stocks and preview a simulated buy or sell order.</small></span><span class="trade-cta-button">Trade <b aria-hidden="true">→</b></span></a>
+		<div class="page-heading"><div><p class="eyebrow">{{ currentDate }}</p><h1>Your dashboard</h1><p class="page-subtitle">A snapshot of your demo portfolio and the market.</p></div>@if (isSupportView) {<span class="support-view-pill">Viewing {{ supportAccountName }}'s account • Support Mode</span>} @else {<span class="demo-pill"><i></i> DEMO ACCOUNT</span>}</div>
+		<a class="dashboard-trade-cta" routerLink="/trade" [queryParams]="supportQueryParams"><span class="trade-cta-icon">↗</span><span class="trade-cta-copy"><strong>Ready to make a move?</strong><small>Search stocks and preview a simulated buy or sell order.</small></span><span class="trade-cta-button">Trade <b aria-hidden="true">→</b></span></a>
 		<section class="summary-grid" aria-label="Portfolio summary">
 			<article class="summary-card balance-card"><div class="card-heading"><span>Portfolio value</span><span class="mini-icon">◈</span></div><strong>$24,680.50</strong><p><span class="positive">↗ 2.48%</span> <span>past month</span></p><div class="balance-sparkline" aria-hidden="true"><svg viewBox="0 0 240 48" preserveAspectRatio="none"><path d="M0 38 C24 32 31 39 52 27 S85 31 105 18 S138 24 158 15 S193 24 213 6 S229 10 240 2" fill="none" stroke="#87bd8e" stroke-width="2"/></svg></div></article>
 			<article class="summary-card"><div class="card-heading"><span>Today's change</span><span class="mini-icon pale">↗</span></div><strong class="positive large">+$318.42</strong><p><span class="positive">+1.31%</span> <span>since market open</span></p><div class="card-footnote">Compared with previous close</div></article>
@@ -39,7 +39,7 @@
 				<p class="chart-note">{{ valueBased ? 'Allocation is share quantity multiplied by the latest quote.' : 'Live quotes were unavailable, so allocation falls back to share quantity.' }}</p>
 			</article>
 			<article class="panel recent-orders-panel">
-				<div class="panel-title"><div><h2>Recent orders</h2><p>Your 7 most recent trades</p></div><a class="orders-button" routerLink="/order-history">Order history <b aria-hidden="true">→</b></a></div>
+				<div class="panel-title"><div><h2>Recent orders</h2><p>Your 7 most recent trades</p></div><a class="orders-button" routerLink="/order-history" [queryParams]="supportQueryParams">Order history <b aria-hidden="true">→</b></a></div>
 				@if (isLoading) {
 					<p class="portfolio-message" role="status">Loading your orders…</p>
 				} @else if (errorMessage) {

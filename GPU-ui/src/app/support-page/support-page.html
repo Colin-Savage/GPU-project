@@ -1,7 +1,7 @@
 <main class="workspace-shell">
 	<header class="workspace-header">
 		<a class="brand" routerLink="/dashboard" aria-label="Northstar dashboard"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
-		<div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
+		<div class="header-right"><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
 	</header>
 
 	<section class="support-content">
@@ -33,7 +33,7 @@
 					<div class="user-table user-row">
 						<span class="user-name"><span class="user-avatar" aria-hidden="true">{{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}</span><span class="user-identity"><strong>{{ user.firstName }} {{ user.lastName }}</strong><small>{{ user.email }}</small></span></span>
 						<span><b class="status-pill" [class.status-active]="user.accountStatus === 'ACTIVE'" [class.status-pending]="user.accountStatus === 'PENDING'" [class.status-suspended]="user.accountStatus === 'SUSPENDED'" [class.status-closed]="user.accountStatus === 'CLOSED'">{{ user.accountStatus }}</b></span>
-						<div class="user-actions"><button type="button">History</button><button type="button">Trade</button><button type="button">Portfolio</button></div>
+						<div class="user-actions"><button type="button" [routerLink]="['/order-history']" [queryParams]="supportParams(user)">History</button><button type="button" [routerLink]="['/trade']" [queryParams]="supportParams(user)">Trade</button><button type="button" [routerLink]="['/dashboard']" [queryParams]="supportParams(user)">Portfolio</button></div>
 					</div>
 					}
 				}

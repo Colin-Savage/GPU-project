@@ -2,11 +2,10 @@ import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
-import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 import { SupportCustomer, SupportCustomerService } from '../services/support-customer.service';
 
 @Component({
-  imports: [FormsModule, RouterLink, AccountChip, WorkspaceNav],
+  imports: [FormsModule, RouterLink, AccountChip],
   selector: 'app-support-page',
   styleUrl: './support-page.css',
   templateUrl: './support-page.html',
@@ -21,6 +20,10 @@ export class SupportPage {
   private searchSequence = 0;
 
   constructor(private readonly supportCustomerService: SupportCustomerService) {}
+
+  protected supportParams(user: SupportCustomer): { supportUserId: number; supportFirstName: string; supportLastName: string } {
+    return { supportUserId: user.userId, supportFirstName: user.firstName, supportLastName: user.lastName };
+  }
 
   protected searchUsers(): void {
     const query = this.searchTerm.trim();
