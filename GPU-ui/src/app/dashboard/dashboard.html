@@ -27,7 +27,7 @@
 					<ul class="pie-legend" aria-label="Holdings ticker and color legend">
 						@for (slice of holdingBreakdown; track slice.instrumentId) {
 							<li class="legend-item">
-								<span class="legend-ticker"><i class="legend-swatch" [style.background-color]="slice.color" aria-hidden="true"></i><b>{{ slice.ticker }}</b></span>
+								<span class="legend-ticker"><i class="legend-swatch" [style.background-color]="slice.color" aria-hidden="true"></i><span class="legend-text"><b>{{ slice.ticker }}</b>@if (slice.name) {<small class="legend-name">{{ slice.name }}</small>}</span></span>
 								<span class="legend-quantity">@if (slice.value !== null) { {{ slice.value | currency:'USD':'symbol':'1.0-0' }} } @else { {{ slice.quantity | number:'1.0-2' }} units }</span>
 								<strong>{{ slice.percentage | number:'1.0-1' }}%</strong>
 							</li>

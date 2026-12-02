@@ -14,6 +14,7 @@ interface RecentOrder extends OrderLogEntry {
 interface HoldingSlice {
   instrumentId: number;
   ticker: string;
+  name: string;
   quantity: number;
   value: number | null;
   percentage: number;
@@ -149,6 +150,7 @@ export class Dashboard implements OnInit {
     const toSlice = (entry: (typeof entries)[number], index: number): HoldingSlice => ({
       instrumentId: entry.instrumentId,
       ticker: instrumentsById.get(entry.instrumentId)?.symbol || `Instrument ${entry.instrumentId}`,
+      name: instrumentsById.get(entry.instrumentId)?.instrumentName ?? '',
       quantity: entry.quantity,
       value: entry.value,
       percentage: (weight(entry) / totalWeight) * 100,
@@ -164,6 +166,7 @@ export class Dashboard implements OnInit {
       this.holdingBreakdown.push({
         instrumentId: -1,
         ticker: `Other (${folded.length})`,
+        name: 'Smaller holdings',
         quantity: folded.reduce((total, entry) => total + entry.quantity, 0),
         value: this.valueBased ? folded.reduce((total, entry) => total + entry.value!, 0) : null,
         percentage: (foldedWeight / totalWeight) * 100,
