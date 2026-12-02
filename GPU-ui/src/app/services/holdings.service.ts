@@ -12,6 +12,9 @@ export interface Holding {
 export interface Instrument {
   instrumentId: number;
   symbol: string;
+  instrumentName?: string;
+  exchange?: string;
+  currency?: string;
   assetClass: string;
 }
 
@@ -67,6 +70,13 @@ export class HoldingsService {
     return this.http.get<OrderLogEntry[]>(`${this.apiUrl}/logs/history/${userId}`, {
       headers: this.authorizationHeaders,
     });
+  }
+
+  getQuotes(symbols: string[]): Observable<unknown> {
+    return this.http.get<unknown>(
+      `${this.apiUrl}/fauxnance/quotes/${symbols.map(encodeURIComponent).join(',')}`,
+      { headers: this.authorizationHeaders },
+    );
   }
 
   getQuote(symbol: string): Observable<Record<string, unknown>> {

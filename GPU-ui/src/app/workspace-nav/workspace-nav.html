@@ -2,5 +2,8 @@
   <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
   <a routerLink="/order-history" routerLinkActive="active">History</a>
   <a routerLink="/trade" routerLinkActive="active">Trade</a>
-  <button type="button" class="dev-timeout" (click)="timeout.startCountdown()">[DEV: Timeout]</button>
 </nav>
+<div class="dev-tools" role="group" aria-label="Developer tools">
+  <button type="button" class="dev-button" (click)="timeout.startCountdown()">[Timeout]</button>
+  <button type="button" class="dev-button" (click)="devCash.addMoney()">[+Money]</button>
+</div>

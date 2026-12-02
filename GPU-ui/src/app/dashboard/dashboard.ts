@@ -4,8 +4,9 @@ import { RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 import { AuthService } from '../services/auth.service';
+import { DevCashService } from '../services/dev-cash.service';
 import { CustomerIdentity, Holding, HoldingsService, Instrument, OrderLogEntry } from '../services/holdings.service';
-import { forkJoin, switchMap, tap } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 
 interface RecentOrder extends OrderLogEntry {
   symbol: string;
@@ -14,10 +15,15 @@ interface RecentOrder extends OrderLogEntry {
 interface HoldingSlice {
   instrumentId: number;
   ticker: string;
+  name: string;
   quantity: number;
+  value: number | null;
   percentage: number;
   color: string;
 }
+
+const MAX_SLICES = 7;
+const OTHER_COLOR = '#aab4ac';
 
 @Component({
   imports: [RouterLink, AccountChip, WorkspaceNav, DecimalPipe, CurrencyPipe, DatePipe],
@@ -38,6 +44,8 @@ export class Dashboard implements OnInit {
   holdingBreakdown: HoldingSlice[] = [];
   chartBackground = 'conic-gradient(#edf1ec 0% 100%)';
   totalQuantity = 0;
+  totalValue = 0;
+  valueBased = false;
   cash = 0;
   recentOrders: RecentOrder[] = [];
   isLoading = true;
@@ -47,6 +55,7 @@ export class Dashboard implements OnInit {
     private readonly auth: AuthService,
     private readonly holdingsService: HoldingsService,
     private readonly cdr: ChangeDetectorRef,
+    protected readonly devCash: DevCashService,
   ) {}
 
   ngOnInit(): void {
@@ -66,9 +75,12 @@ export class Dashboard implements OnInit {
         instruments: this.holdingsService.getInstruments(),
         orders: this.holdingsService.getOrderHistory(customer.clientId),
       })),
+      switchMap((data) => this.loadPrices(data.holdings, data.instruments).pipe(
+        map((prices) => ({ ...data, prices })),
+      )),
     ).subscribe({
-      next: ({ holdings, instruments, orders }) => {
-        this.setBreakdown(holdings, instruments);
+      next: ({ holdings, instruments, orders, prices }) => {
+        this.setBreakdown(holdings, instruments, prices);
         this.setRecentOrders(orders, instruments);
         this.isLoading = false;
         this.cdr.markForCheck();
@@ -85,7 +97,62 @@ export class Dashboard implements OnInit {
       .map((order) => ({ ...order, symbol: symbols.get(order.instrumentId) ?? `Instrument ${order.instrumentId}` }));
   }
 
-  private setBreakdown(holdings: Holding[], instruments: Instrument[]): void {
+  private loadPrices(holdings: Holding[], instruments: Instrument[]): Observable<Record<number, number | null>> {
+    const symbolsById = new Map(instruments.map((instrument) => [instrument.instrumentId, instrument.symbol]));
+    const heldIds = [...new Set(holdings.filter((holding) => holding.quantity > 0).map((holding) => holding.instrumentId))]
+      .filter((id) => symbolsById.has(id));
+    if (!heldIds.length) {
+      return of({});
+    }
+
+    // One batch request covers every held symbol instead of one call per symbol.
+    const symbols = heldIds.map((id) => symbolsById.get(id)!);
+    return this.holdingsService.getQuotes(symbols).pipe(
+      map((body) => this.extractPrices(body)),
+      catchError(() => of(new Map<string, number>())),
+      map((pricesBySymbol) => Object.fromEntries(
+        heldIds.map((id) => [id, pricesBySymbol.get(symbolsById.get(id)!.toUpperCase()) ?? null]),
+      ) as Record<number, number | null>),
+    );
+  }
+
+  private extractPrices(body: unknown): Map<string, number> {
+    const prices = new Map<string, number>();
+    const root = body as Record<string, unknown> | null;
+    const data = (root?.['data'] ?? root) as Record<string, unknown> | unknown[] | null;
+    const list = Array.isArray(data) ? data : (data as Record<string, unknown> | null)?.['quotes'] ?? data;
+
+    if (Array.isArray(list)) {
+      for (const item of list as Record<string, unknown>[]) {
+        const symbol = item?.['symbol'] ?? item?.['ticker'] ?? item?.['s'];
+        const price = this.extractPrice(item);
+        if (typeof symbol === 'string' && price !== null) {
+          prices.set(symbol.toUpperCase(), price);
+        }
+      }
+    } else if (list && typeof list === 'object') {
+      for (const [symbol, value] of Object.entries(list as Record<string, unknown>)) {
+        const price = typeof value === 'number' ? value : this.extractPrice(value as Record<string, unknown>);
+        if (price !== null && price > 0) {
+          prices.set(symbol.toUpperCase(), price);
+        }
+      }
+    }
+    return prices;
+  }
+
+  private extractPrice(body: Record<string, unknown>): number | null {
+    const source = (body?.['quote'] ?? body?.['data'] ?? body) as Record<string, unknown>;
+    for (const key of ['price', 'lastPrice', 'last', 'currentPrice', 'regularMarketPrice', 'c']) {
+      const value = Number(source?.[key]);
+      if (source?.[key] != null && Number.isFinite(value) && value > 0) {
+        return value;
+      }
+    }
+    return null;
+  }
+
+  private setBreakdown(holdings: Holding[], instruments: Instrument[], prices: Record<number, number | null>): void {
     const instrumentsById = new Map(instruments.map((instrument) => [instrument.instrumentId, instrument]));
     const quantitiesByInstrument = new Map<number, number>();
     for (const holding of holdings) {
@@ -97,16 +164,46 @@ export class Dashboard implements OnInit {
       }
     }
 
-    this.totalQuantity = [...quantitiesByInstrument.values()].reduce((total, quantity) => total + quantity, 0);
-    this.holdingBreakdown = [...quantitiesByInstrument.entries()]
-      .sort(([, quantityA], [, quantityB]) => quantityB - quantityA)
-      .map(([instrumentId, quantity], index) => ({
-        instrumentId,
-        ticker: instrumentsById.get(instrumentId)?.symbol || `Instrument ${instrumentId}`,
-        quantity,
-        percentage: (quantity / this.totalQuantity) * 100,
-        color: this.chartColors[index % this.chartColors.length],
-      }));
+    // Share counts across asset classes are not comparable, so weight by market value when every price is known.
+    const entries = [...quantitiesByInstrument.entries()].map(([instrumentId, quantity]) => ({
+      instrumentId,
+      quantity,
+      value: prices[instrumentId] != null ? quantity * (prices[instrumentId] as number) : null,
+    }));
+    this.valueBased = entries.length > 0 && entries.every((entry) => entry.value !== null);
+    const weight = (entry: { quantity: number; value: number | null }) => (this.valueBased ? entry.value! : entry.quantity);
+    entries.sort((a, b) => weight(b) - weight(a));
+
+    this.totalQuantity = entries.reduce((total, entry) => total + entry.quantity, 0);
+    this.totalValue = this.valueBased ? entries.reduce((total, entry) => total + entry.value!, 0) : 0;
+    const totalWeight = entries.reduce((total, entry) => total + weight(entry), 0);
+
+    const toSlice = (entry: (typeof entries)[number], index: number): HoldingSlice => ({
+      instrumentId: entry.instrumentId,
+      ticker: instrumentsById.get(entry.instrumentId)?.symbol || `Instrument ${entry.instrumentId}`,
+      name: instrumentsById.get(entry.instrumentId)?.instrumentName ?? '',
+      quantity: entry.quantity,
+      value: entry.value,
+      percentage: (weight(entry) / totalWeight) * 100,
+      color: this.chartColors[index % this.chartColors.length],
+    });
+
+    // Only a few distinct colors exist, so fold the smallest holdings into one slice.
+    const visible = entries.length > MAX_SLICES + 1 ? entries.slice(0, MAX_SLICES) : entries;
+    const folded = entries.slice(visible.length);
+    this.holdingBreakdown = visible.map(toSlice);
+    if (folded.length) {
+      const foldedWeight = folded.reduce((total, entry) => total + weight(entry), 0);
+      this.holdingBreakdown.push({
+        instrumentId: -1,
+        ticker: `Other (${folded.length})`,
+        name: 'Smaller holdings',
+        quantity: folded.reduce((total, entry) => total + entry.quantity, 0),
+        value: this.valueBased ? folded.reduce((total, entry) => total + entry.value!, 0) : null,
+        percentage: (foldedWeight / totalWeight) * 100,
+        color: OTHER_COLOR,
+      });
+    }
 
     let position = 0;
     const segments = this.holdingBreakdown.map((slice) => {

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
 import { AuthService } from '../services/auth.service';
 import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../services/holdings.service';
+import { DevCashService } from '../services/dev-cash.service';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 
 @Component({
@@ -15,6 +16,7 @@ import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 export class TradingPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly holdingsService = inject(HoldingsService);
+  protected readonly devCash = inject(DevCashService);
   // The app is zoneless, so async callbacks must request a render explicitly.
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -24,6 +26,22 @@ export class TradingPage implements OnInit {
   protected holdings: Holding[] = [];
 
   protected searchTerm = '';
+  protected marketFilter = 'ALL';
+  protected resultsLimit = 'ALL';
+  protected readonly limits = [
+    { value: '5', label: 'Show 5' },
+    { value: '10', label: 'Show 10' },
+    { value: '15', label: 'Show 15' },
+    { value: '20', label: 'Show 20' },
+    { value: 'ALL', label: 'Show all' },
+  ];
+  protected readonly markets = [
+    { value: 'ALL', label: 'All markets' },
+    { value: 'EQUITY_US', label: 'United States' },
+    { value: 'EQUITY_IN', label: 'Indian' },
+    { value: 'FX', label: 'Foreign Exchange' },
+    { value: 'CRYPTO', label: 'Crypto' },
+  ];
   protected searchPerformed = false;
   protected searchResults: Instrument[] = [];
   protected selectedStock: Instrument | null = null;
@@ -62,12 +80,15 @@ export class TradingPage implements OnInit {
     this.searchPerformed = true;
     this.selectedStock = null;
     this.orderMessage = '';
-    this.searchResults = query
-      ? this.instruments.filter((i) =>
-          i.symbol.toLowerCase().includes(query) || i.assetClass.toLowerCase().includes(query),
-        )
-      : this.instruments;
-    this.searchResults.forEach((i) => this.loadQuote(i.symbol));
+    this.searchResults = this.instruments
+      .filter((i) => this.marketFilter === 'ALL' || i.assetClass === this.marketFilter)
+      .filter((i) => !query ||
+        i.symbol.toLowerCase().includes(query) ||
+        (i.instrumentName ?? '').toLowerCase().includes(query) ||
+        i.assetClass.toLowerCase().includes(query));
+    if (this.resultsLimit !== 'ALL') {
+      this.searchResults = this.searchResults.slice(0, Number(this.resultsLimit));
+    }
   }
 
   protected selectStock(stock: Instrument): void {
@@ -80,14 +101,6 @@ export class TradingPage implements OnInit {
     const cached = this.quotes[stock.symbol];
     this.orderPrice = typeof cached === 'number' ? cached : 0;
     this.loadQuote(stock.symbol, true);
-  }
-
-  protected quoteLabel(symbol: string): string {
-    const q = this.quotes[symbol];
-    if (q === undefined) {
-      return '…';
-    }
-    return q === 'error' ? 'N/A' : `$${q.toFixed(2)}`;
   }
 
   private loadQuote(symbol: string, force = false): void {

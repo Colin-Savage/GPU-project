@@ -2,6 +2,7 @@ package com.neueda.leap.src.Service;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.HoldingResponse;
+import com.neueda.leap.src.DTOs.InstrumentResponse;
 import com.neueda.leap.src.DTOs.LogEntry;
 import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.DTOs.OrderRequest;
@@ -24,6 +26,7 @@ import com.neueda.leap.src.Enums.OrderReasonEnum;
 import com.neueda.leap.src.Enums.OrderSideEnum;
 import com.neueda.leap.src.Enums.OrderStatusEnum;
 import com.neueda.leap.src.Enums.RoleEnum;
+import com.neueda.leap.src.Exception.FauxnanceException;
 import com.neueda.leap.src.Exception.UnaffordableException;
 import com.neueda.leap.src.Exception.IllegalOrderException;
 import com.neueda.leap.src.Exception.ResourceNotFoundException;
@@ -80,26 +83,40 @@ public class HoldingsService {
     @SuppressWarnings("unchecked")
     public ResponseEntity<Double> getPortfolioValue(int userId){
         double retval = 0;
-        String values = "";
         List<HoldingResponse> holdings = getHoldingsByUserId(userId).getBody();
-        try {
-            values = repository.getInstrumentById(holdings.get(0).getInstrumentId()).getSymbol();
-            for (int i = 1; i < holdings.size(); i++){
-                values += ",";
-                values += repository.getInstrumentById(holdings.get(i).getInstrumentId()).getSymbol();
+        if (holdings == null || holdings.isEmpty()) {
+            return new ResponseEntity<>(0.0, HttpStatus.OK);
+        }
+        List<String> symbols = new ArrayList<>();
+        for (HoldingResponse holding : holdings) {
+            InstrumentResponse instrument = repository.getInstrumentById(holding.getInstrumentId());
+            if (instrument == null) {
+                throw new ResourceNotFoundException("Instrument " + holding.getInstrumentId() + " not found");
             }
-            ResponseEntity<String> resp = (ResponseEntity<String>) fauxServe.quotes(values);
-            JsonNode root = objectMapper.readTree(resp.getBody());
-            for (JsonNode quote : root.at("/data/quotes")) { 
-                double price = quote.path("quote").path("price").asDouble();
-                String symbol = quote.path("quote").path("symbol").asText();
-                System.out.println(symbol + price);
-                retval += (price * repository.getHoldingByUserIdAndInstId(userId, repository.getInstrumentBySymbol(symbol).getInstrumentId()).getQuantity());
-            }
-            System.out.println(root);
+            symbols.add(instrument.getSymbol());
+        }
 
-        } catch (Exception e){
-            return new ResponseEntity<Double>(8008.0, HttpStatus.OK);
+        JsonNode quotes;
+        try {
+            ResponseEntity<String> resp = (ResponseEntity<String>) fauxServe.quotes(String.join(",", symbols));
+            quotes = objectMapper.readTree(resp.getBody()).at("/data/quotes");
+        } catch (Exception e) {
+            throw new FauxnanceException("Unable to retrieve quotes from Fauxnance", e);
+        }
+        if (!quotes.isArray() || quotes.isEmpty()) {
+            throw new FauxnanceException("Fauxnance returned no quotes");
+        }
+
+        for (JsonNode quote : quotes) {
+            double price = quote.path("quote").path("price").asDouble();
+            String symbol = quote.path("quote").path("symbol").asText();
+            InstrumentResponse instrument = repository.getInstrumentBySymbol(symbol);
+            HoldingResponse holding = instrument == null ? null
+                    : repository.getHoldingByUserIdAndInstId(userId, instrument.getInstrumentId());
+            if (holding == null) {
+                throw new FauxnanceException("Fauxnance returned a quote for unexpected symbol " + symbol);
+            }
+            retval += price * holding.getQuantity();
         }
         return new ResponseEntity<>(retval, HttpStatus.OK);
     }   
