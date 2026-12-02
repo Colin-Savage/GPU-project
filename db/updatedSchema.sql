@@ -55,7 +55,8 @@ CREATE TABLE IF NOT EXISTS order_log (
                   'CANCELLED_BY_CUSTOMER',
                   'TWO_CUSTOMER_NOT_ACTIVE',
                   'NOT_A_CUSTOMER',
-                  'EIGHT_ORDER_ID_NOT_UNIQUE'
+                  'EIGHT_ORDER_ID_NOT_UNIQUE',
+                  'DUPLICATE_ORDER_SUSPECTED'
                    )),
     side          VARCHAR(4) NOT NULL CHECK (side IN ('BUY', 'SELL')),
     quantity      INT NOT NULL CHECK (quantity > 0),

@@ -55,7 +55,7 @@ public interface LogMapper {
             @Result(property = "price", column = "price"),
     })
 
-    @Select("SELECT * FROM order_log WHERE user_id = #{userId}")
+    @Select("SELECT * FROM order_log WHERE user_id = #{userId} ORDER BY order_log_id DESC")
     List<LogResponse> getUserHistory(int userId);
 
     @Select("SELECT * FROM order_log WHERE instrument_id = #{instId}")

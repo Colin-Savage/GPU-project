@@ -36,6 +36,7 @@ import com.neueda.leap.src.repo.TradingRepository;
 public class HoldingsService {
     private TradingRepository repository;
     private FauxnanceService fauxServe;
+    private static long DUPLICATE_ORDER_CHECK_TIME = 5000;
     @Autowired private ObjectMapper objectMapper;
 
     public HoldingsService(TradingRepository repository, FauxnanceService fauxServe, ObjectMapper objectMapper) {
@@ -180,5 +181,16 @@ public class HoldingsService {
             default:
                 throw new IllegalOrderException("no side");
         }
+        List<LogResponse> orderHistory =  this.repository.getUserHistory(user.getClientId());
+        if (orderHistory != null && !orderHistory.isEmpty()){
+            Timestamp latestOrderTime = orderHistory.getFirst().getSubmittedAt();
+            Timestamp now = Timestamp.from(Instant.now());
+            if ((now.getTime() - latestOrderTime.getTime()) < DUPLICATE_ORDER_CHECK_TIME){
+                log.setStatus(OrderStatusEnum.REJECTED);
+                log.setReason(OrderReasonEnum.DUPLICATE_ORDER_SUSPECTED);
+                repository.enterLog(log);
+                throw new IllegalOrderException("Duplicate order suspected, try again");
+            }
+        } 
     }
 }
