@@ -18,6 +18,18 @@
 					<form class="stock-search" (ngSubmit)="searchStocks()">
 						<label class="visually-hidden" for="stock-search">Search stocks</label>
 						<input id="stock-search" name="searchTerm" type="search" [(ngModel)]="searchTerm" (ngModelChange)="searchPerformed = false" placeholder="Search by ticker or company name" autocomplete="off" />
+						<label class="visually-hidden" for="market-filter">Market</label>
+						<select id="market-filter" name="marketFilter" class="market-filter" [(ngModel)]="marketFilter" (ngModelChange)="searchStocks()">
+							@for (market of markets; track market.value) {
+								<option [value]="market.value">{{ market.label }}</option>
+							}
+						</select>
+						<label class="visually-hidden" for="results-limit">Results to show</label>
+						<select id="results-limit" name="resultsLimit" class="market-filter" [(ngModel)]="resultsLimit" (ngModelChange)="searchStocks()">
+							@for (option of limits; track option.value) {
+								<option [value]="option.value">{{ option.label }}</option>
+							}
+						</select>
 						<button type="submit" class="search-button"><span aria-hidden="true">⌕</span> Search</button>
 					</form>
 					@if (searchResults.length > 0) {

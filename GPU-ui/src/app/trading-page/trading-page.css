@@ -21,3 +21,4 @@
 .confirm-actions .confirm-button:hover:not(:disabled) { background: #187a43; }
 .confirm-actions .cancel-button { background: #d64545; }
 .confirm-actions .cancel-button:hover:not(:disabled) { background: #b53030; }
+.market-filter { flex: 0 0 auto; height: 44px; padding: 0 10px; border: 1px solid #dfe6de; border-radius: 8px; background: #fff; color: #354139; font: inherit; font-size: 12px; }.market-filter:focus-visible { outline: 2px solid #176b4a; outline-offset: 1px; }@media (max-width: 600px) { .stock-search { flex-wrap: wrap; }.market-filter { width: 100%; } }

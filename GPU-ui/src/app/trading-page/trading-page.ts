@@ -26,6 +26,22 @@ export class TradingPage implements OnInit {
   protected holdings: Holding[] = [];
 
   protected searchTerm = '';
+  protected marketFilter = 'ALL';
+  protected resultsLimit = 'ALL';
+  protected readonly limits = [
+    { value: '5', label: 'Show 5' },
+    { value: '10', label: 'Show 10' },
+    { value: '15', label: 'Show 15' },
+    { value: '20', label: 'Show 20' },
+    { value: 'ALL', label: 'Show all' },
+  ];
+  protected readonly markets = [
+    { value: 'ALL', label: 'All markets' },
+    { value: 'EQUITY_US', label: 'United States' },
+    { value: 'EQUITY_IN', label: 'Indian' },
+    { value: 'FX', label: 'Foreign Exchange' },
+    { value: 'CRYPTO', label: 'Crypto' },
+  ];
   protected searchPerformed = false;
   protected searchResults: Instrument[] = [];
   protected selectedStock: Instrument | null = null;
@@ -64,13 +80,15 @@ export class TradingPage implements OnInit {
     this.searchPerformed = true;
     this.selectedStock = null;
     this.orderMessage = '';
-    this.searchResults = query
-      ? this.instruments.filter((i) =>
-          i.symbol.toLowerCase().includes(query) ||
-          (i.instrumentName ?? '').toLowerCase().includes(query) ||
-          i.assetClass.toLowerCase().includes(query),
-        )
-      : this.instruments;
+    this.searchResults = this.instruments
+      .filter((i) => this.marketFilter === 'ALL' || i.assetClass === this.marketFilter)
+      .filter((i) => !query ||
+        i.symbol.toLowerCase().includes(query) ||
+        (i.instrumentName ?? '').toLowerCase().includes(query) ||
+        i.assetClass.toLowerCase().includes(query));
+    if (this.resultsLimit !== 'ALL') {
+      this.searchResults = this.searchResults.slice(0, Number(this.resultsLimit));
+    }
   }
 
   protected selectStock(stock: Instrument): void {
