@@ -183,9 +183,10 @@ public class HoldingsService {
         }
         List<LogResponse> orderHistory =  this.repository.getUserHistory(user.getClientId());
         if (orderHistory != null && !orderHistory.isEmpty()){
-            Timestamp latestOrderTime = orderHistory.getFirst().getSubmittedAt();
+            LogResponse latestOrder = orderHistory.getFirst();
+            Timestamp latestOrderTime = latestOrder.getSubmittedAt();
             Timestamp now = Timestamp.from(Instant.now());
-            if ((now.getTime() - latestOrderTime.getTime()) < DUPLICATE_ORDER_CHECK_TIME){
+            if (((now.getTime() - latestOrderTime.getTime()) < DUPLICATE_ORDER_CHECK_TIME) && (latestOrder.getQuantity() == order.quantity()) && (latestOrder.getSide() == order.side())){
                 log.setStatus(OrderStatusEnum.REJECTED);
                 log.setReason(OrderReasonEnum.DUPLICATE_ORDER_SUSPECTED);
                 repository.enterLog(log);
