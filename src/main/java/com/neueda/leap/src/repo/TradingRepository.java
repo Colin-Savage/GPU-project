@@ -65,4 +65,6 @@ public interface TradingRepository {
      Customer deductCash(OrderRequest buyRequest);
 
      Customer addCash(OrderRequest sellRequest);
+     
+     void addMoney(int userId);
 }

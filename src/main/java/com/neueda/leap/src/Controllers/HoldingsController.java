@@ -52,4 +52,9 @@ public class HoldingsController {
     public ResponseEntity<Double> getPortfolioValue(@PathVariable int userId){
         return holdingsService.getPortfolioValue(userId);
     }
+
+    @PostMapping("/add-cash/{userId}")
+        public void addCash(@PathVariable int userId){
+            holdingsService.addCash(userId);
+        }
 }
