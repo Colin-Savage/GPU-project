@@ -50,5 +50,11 @@ public class GlobalExceptionHandler extends RuntimeException {
             return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
             .body(ex.getMessage()); // 422
         }
+
+        @ExceptionHandler(FauxnanceException.class)
+        public ResponseEntity<String> handleFauxnanceException(FauxnanceException ex) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+            .body(ex.getMessage()); // 503
+        }
     }
 
