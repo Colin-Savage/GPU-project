@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
 import { AuthService } from '../services/auth.service';
 import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../services/holdings.service';
+import { DevCashService } from '../services/dev-cash.service';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 
 @Component({
@@ -15,6 +16,7 @@ import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 export class TradingPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly holdingsService = inject(HoldingsService);
+  protected readonly devCash = inject(DevCashService);
   // The app is zoneless, so async callbacks must request a render explicitly.
   private readonly cdr = inject(ChangeDetectorRef);
 

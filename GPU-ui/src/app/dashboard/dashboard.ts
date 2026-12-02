@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 import { AuthService } from '../services/auth.service';
+import { DevCashService } from '../services/dev-cash.service';
 import { CustomerIdentity, Holding, HoldingsService, Instrument, OrderLogEntry } from '../services/holdings.service';
 import { catchError, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 
@@ -54,6 +55,7 @@ export class Dashboard implements OnInit {
     private readonly auth: AuthService,
     private readonly holdingsService: HoldingsService,
     private readonly cdr: ChangeDetectorRef,
+    protected readonly devCash: DevCashService,
   ) {}
 
   ngOnInit(): void {
