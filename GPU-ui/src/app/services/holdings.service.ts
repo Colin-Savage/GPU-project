@@ -12,6 +12,9 @@ export interface Holding {
 export interface Instrument {
   instrumentId: number;
   symbol: string;
+  instrumentName?: string;
+  exchange?: string;
+  currency?: string;
   assetClass: string;
 }
 

@@ -14,18 +14,17 @@
 		<div class="trading-layout">
 			<section class="trade-workspace">
 				<article class="trade-card search-card">
-					<div class="section-heading"><span class="step-number">1</span><div><h2>Find an instrument</h2><p>Search by ticker symbol or asset class</p></div></div>
+					<div class="section-heading"><span class="step-number">1</span><div><h2>Find an instrument</h2><p>Search by ticker symbol, company name or asset class</p></div></div>
 					<form class="stock-search" (ngSubmit)="searchStocks()">
 						<label class="visually-hidden" for="stock-search">Search stocks</label>
-						<input id="stock-search" name="searchTerm" type="search" [(ngModel)]="searchTerm" (ngModelChange)="searchPerformed = false" placeholder="Search by ticker" autocomplete="off" />
+						<input id="stock-search" name="searchTerm" type="search" [(ngModel)]="searchTerm" (ngModelChange)="searchPerformed = false" placeholder="Search by ticker or company name" autocomplete="off" />
 						<button type="submit" class="search-button"><span aria-hidden="true">⌕</span> Search</button>
 					</form>
 					@if (searchResults.length > 0) {
 						<div class="search-results" aria-label="Stock search results">
 							@for (stock of searchResults; track stock.instrumentId) {
 								<button type="button" class="stock-result" (click)="selectStock(stock)">
-									<span class="stock-identity"><i class="stock-icon">{{ stock.symbol.charAt(0) }}</i><span><b>{{ stock.symbol }}</b><small>{{ stock.assetClass }}</small></span></span>
-									<span class="selected-price"><b>{{ quoteLabel(stock.symbol) }}</b><small>Live price</small></span>
+									<span class="stock-identity"><i class="stock-icon">{{ stock.symbol.charAt(0) }}</i><span><b>{{ stock.symbol }}</b><small>{{ stock.instrumentName }}</small><small>{{ stock.assetClass }} · {{ stock.exchange }} · {{ stock.currency }}</small></span></span>
 								</button>
 							}
 						</div>
@@ -34,7 +33,7 @@
 					}
 					@if (instrumentsError) { <p class="search-hint">{{ instrumentsError }}</p> }
 					@if (selectedStock) {
-						<div class="selected-stock"><span class="stock-identity"><i class="stock-icon">{{ selectedStock.symbol.charAt(0) }}</i><span><b>{{ selectedStock.symbol }}</b><small>{{ selectedStock.assetClass }} · ID {{ selectedStock.instrumentId }}</small></span></span><span class="selected-price"><b>{{ ownedQuantity }}</b><small>Shares owned</small></span></div>
+						<div class="selected-stock"><span class="stock-identity"><i class="stock-icon">{{ selectedStock.symbol.charAt(0) }}</i><span><b>{{ selectedStock.symbol }}</b><small>{{ selectedStock.instrumentName ? selectedStock.instrumentName + ' · ' : '' }}{{ selectedStock.assetClass }} · ID {{ selectedStock.instrumentId }}</small></span></span><span class="selected-price"><b>{{ ownedQuantity }}</b><small>Shares owned</small></span></div>
 					}
 				</article>
 

@@ -64,10 +64,11 @@ export class TradingPage implements OnInit {
     this.orderMessage = '';
     this.searchResults = query
       ? this.instruments.filter((i) =>
-          i.symbol.toLowerCase().includes(query) || i.assetClass.toLowerCase().includes(query),
+          i.symbol.toLowerCase().includes(query) ||
+          (i.instrumentName ?? '').toLowerCase().includes(query) ||
+          i.assetClass.toLowerCase().includes(query),
         )
       : this.instruments;
-    this.searchResults.forEach((i) => this.loadQuote(i.symbol));
   }
 
   protected selectStock(stock: Instrument): void {
@@ -80,14 +81,6 @@ export class TradingPage implements OnInit {
     const cached = this.quotes[stock.symbol];
     this.orderPrice = typeof cached === 'number' ? cached : 0;
     this.loadQuote(stock.symbol, true);
-  }
-
-  protected quoteLabel(symbol: string): string {
-    const q = this.quotes[symbol];
-    if (q === undefined) {
-      return '…';
-    }
-    return q === 'error' ? 'N/A' : `$${q.toFixed(2)}`;
   }
 
   private loadQuote(symbol: string, force = false): void {
