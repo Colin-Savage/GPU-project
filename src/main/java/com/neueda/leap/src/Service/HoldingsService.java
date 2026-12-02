@@ -80,6 +80,10 @@ public class HoldingsService {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
+    public void addCash(int userId){
+        repository.addMoney(userId);
+    }
+
     @SuppressWarnings("unchecked")
     public ResponseEntity<Double> getPortfolioValue(int userId){
         double retval = 0;

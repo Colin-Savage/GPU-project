@@ -1,6 +1,7 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
 import { AuthService } from '../services/auth.service';
 import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../services/holdings.service';
@@ -16,7 +17,9 @@ import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 export class TradingPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly holdingsService = inject(HoldingsService);
+  private readonly route = inject(ActivatedRoute);
   protected readonly devCash = inject(DevCashService);
+  private readonly destroyRef = inject(DestroyRef);
   // The app is zoneless, so async callbacks must request a render explicitly.
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -53,8 +56,24 @@ export class TradingPage implements OnInit {
   protected orderError = false;
   protected isSubmitting = false;
   protected confirming = false;
+  protected isSupportView = false;
+  protected supportAccountName = '';
+  protected supportUserId: number | null = null;
+  protected supportQueryParams: Record<string, string | number> | null = null;
 
   ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const supportUserId = Number(params.get('supportUserId'));
+    if (this.auth.userRole === 'SUPPORT' && Number.isInteger(supportUserId) && supportUserId > 0) {
+      this.isSupportView = true;
+      this.supportUserId = supportUserId;
+      this.supportAccountName = `${params.get('supportFirstName') ?? ''} ${params.get('supportLastName') ?? ''}`.trim() || 'Customer';
+      this.supportQueryParams = {
+        supportUserId,
+        supportFirstName: params.get('supportFirstName') ?? '',
+        supportLastName: params.get('supportLastName') ?? '',
+      };
+    }
     this.holdingsService.getInstruments().subscribe({
       next: (instruments) => {
         this.instruments = instruments;
@@ -66,6 +85,7 @@ export class TradingPage implements OnInit {
       },
     });
     this.loadCustomer();
+    this.devCash.cashAdded$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadCustomer());
   }
 
   protected get ownedQuantity(): number {
@@ -184,24 +204,38 @@ export class TradingPage implements OnInit {
   }
 
   private loadCustomer(): void {
+    if (this.isSupportView && this.supportUserId !== null) {
+      this.holdingsService.getCustomerById(this.supportUserId).subscribe({
+        next: (customer) => this.loadCustomerData(customer),
+        error: () => {
+          this.customer = null;
+          this.cdr.markForCheck();
+        },
+      });
+      return;
+    }
     const email = this.auth.userEmail;
     if (!email) {
       return;
     }
     this.holdingsService.getCustomerByEmail(email).subscribe({
       next: (customer) => {
-        this.customer = customer;
+        this.loadCustomerData(customer);
+      },
+    });
+  }
+
+  private loadCustomerData(customer: CustomerIdentity): void {
+    this.customer = customer;
+    this.cdr.markForCheck();
+    this.holdingsService.getHoldings(customer.clientId).subscribe({
+      next: (holdings) => {
+        this.holdings = holdings;
         this.cdr.markForCheck();
-        this.holdingsService.getHoldings(customer.clientId).subscribe({
-          next: (holdings) => {
-            this.holdings = holdings;
-            this.cdr.markForCheck();
-          },
-          error: () => {
-            this.holdings = [];
-            this.cdr.markForCheck();
-          },
-        });
+      },
+      error: () => {
+        this.holdings = [];
+        this.cdr.markForCheck();
       },
     });
   }

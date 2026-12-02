@@ -1,0 +1,43 @@
+<main class="workspace-shell">
+	<header class="workspace-header">
+		<a class="brand" routerLink="/dashboard" aria-label="Northstar dashboard"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
+		<div class="header-right"><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
+	</header>
+
+	<section class="support-content">
+		<div class="page-heading">
+			<div><p class="eyebrow">CUSTOMER CARE</p><h1>Support workspace</h1><p class="page-subtitle">Find an account to review its activity and portfolio.</p></div>
+			<span class="support-pill"><i></i> SUPPORT</span>
+		</div>
+
+		<form class="support-search" (ngSubmit)="searchUsers()">
+			<label class="visually-hidden" for="user-search">Search users</label>
+			<input id="user-search" name="searchTerm" type="search" [(ngModel)]="searchTerm" placeholder="Search by first name, last name, or email" autocomplete="off" />
+			<button type="submit"><span aria-hidden="true">⌕</span> Search</button>
+		</form>
+
+		<section class="user-panel" aria-labelledby="user-panel-title">
+			<div class="panel-heading"><div><h2 id="user-panel-title">User accounts</h2><p>Search results for customer support</p></div>@if (hasSearched && !isLoading && !errorMessage) {<span class="result-count">{{ users.length }} USERS</span>}</div>
+			<div class="user-table-wrap">
+				@if (isLoading) {
+					<p class="empty-state" role="status">Searching accounts…</p>
+				} @else if (errorMessage) {
+					<p class="empty-state error-state" role="alert">{{ errorMessage }}</p>
+				} @else if (!hasSearched) {
+					<p class="empty-state">Enter a first name, last name, or email above, then select Search to find user accounts.</p>
+				} @else if (users.length === 0) {
+					<p class="empty-state">No results found.</p>
+				} @else {
+					<div class="user-table user-table-head"><span>USER DETAILS</span><span>ACCOUNT STATUS</span><span class="actions-heading">ACTIONS</span></div>
+					@for (user of users; track user.userId) {
+					<div class="user-table user-row">
+						<span class="user-name"><span class="user-avatar" aria-hidden="true">{{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}</span><span class="user-identity"><strong>{{ user.firstName }} {{ user.lastName }}</strong><small>{{ user.email }}</small></span></span>
+						<span><b class="status-pill" [class.status-active]="user.accountStatus === 'ACTIVE'" [class.status-pending]="user.accountStatus === 'PENDING'" [class.status-suspended]="user.accountStatus === 'SUSPENDED'" [class.status-closed]="user.accountStatus === 'CLOSED'">{{ user.accountStatus }}</b></span>
+						<div class="user-actions"><button type="button" [routerLink]="['/order-history']" [queryParams]="supportParams(user)">History</button><button type="button" [routerLink]="['/trade']" [queryParams]="supportParams(user)">Trade</button><button type="button" [routerLink]="['/dashboard']" [queryParams]="supportParams(user)">Portfolio</button></div>
+					</div>
+					}
+				}
+			</div>
+		</section>
+	</section>
+</main>

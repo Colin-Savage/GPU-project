@@ -122,4 +122,11 @@ public interface TradingMapper {
         RETURNING *
         """)
     Customer addCash(@Param("userId") int userId, @Param("quantity") int quantity, @Param("price") Double price);
+
+    @Select ("""
+        UPDATE users
+        SET cash = cash + 10000
+        WHERE user_id = #{userId}
+        """)
+    void addMoney(int userId);
 }

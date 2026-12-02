@@ -1,6 +1,7 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 import { AuthService } from '../services/auth.service';
@@ -51,6 +52,13 @@ export class Dashboard implements OnInit {
   isLoading = true;
   errorMessage = '';
 
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+  isSupportView = false;
+  supportAccountName = '';
+  private supportUserId: number | null = null;
+  supportQueryParams: Record<string, string | number> | null = null;
+
   constructor(
     private readonly auth: AuthService,
     private readonly holdingsService: HoldingsService,
@@ -59,13 +67,41 @@ export class Dashboard implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const supportUserId = Number(params.get('supportUserId'));
+    if (this.auth.userRole === 'SUPPORT' && Number.isInteger(supportUserId) && supportUserId > 0) {
+      this.isSupportView = true;
+      this.supportUserId = supportUserId;
+      this.supportAccountName = `${params.get('supportFirstName') ?? ''} ${params.get('supportLastName') ?? ''}`.trim() || 'Customer';
+      this.supportQueryParams = {
+        supportUserId,
+        supportFirstName: params.get('supportFirstName') ?? '',
+        supportLastName: params.get('supportLastName') ?? '',
+      };
+    }
+
     const email = this.auth.userEmail;
-    if (!email) {
+    if (!this.isSupportView && !email) {
       this.failToLoad();
       return;
     }
 
-    this.holdingsService.getCustomerByEmail(email).pipe(
+    // Only the balance changes, so skip reloading holdings and quotes.
+    const getCustomer = () => this.isSupportView && this.supportUserId !== null
+      ? this.holdingsService.getCustomerById(this.supportUserId)
+      : this.holdingsService.getCustomerByEmail(email!);
+
+    if (!this.isSupportView) {
+      this.devCash.cashAdded$.pipe(
+        switchMap(() => getCustomer()),
+        takeUntilDestroyed(this.destroyRef),
+      ).subscribe((customer) => {
+        this.cash = Number(customer.cash) || 0;
+        this.cdr.markForCheck();
+      });
+    }
+
+    getCustomer().pipe(
       tap((customer: CustomerIdentity) => {
         this.cash = Number(customer.cash) || 0;
         this.cdr.markForCheck();
