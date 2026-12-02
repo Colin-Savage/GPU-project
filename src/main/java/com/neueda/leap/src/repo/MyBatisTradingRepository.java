@@ -117,6 +117,11 @@ public class MyBatisTradingRepository implements TradingRepository {
         return tradingMapper.addCash(addRequest.userId(), addRequest.quantity(), addRequest.price());
     }
 
+    @Override 
+    public void addMoney(int userId){
+        tradingMapper.addMoney(userId);
+    }
+
     @Override
     public LogEntry enterLog(LogEntry log){
         return logMapper.enterLog(log);
