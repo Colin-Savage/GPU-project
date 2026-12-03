@@ -12,7 +12,8 @@ public enum OrderReasonEnum {
     CANCELLED_BY_CUSTOMER("Cancelled by customer"),
     TWO_CUSTOMER_NOT_ACTIVE("Customer not active"),
     NOT_A_CUSTOMER("Not a customer"),
-    EIGHT_ORDER_ID_NOT_UNIQUE("Order ID not unique");
+    EIGHT_ORDER_ID_NOT_UNIQUE("Order ID not unique"),
+    DUPLICATE_ORDER_SUSPECTED("Duplicate order suspected");
 
     private final String label;
 
