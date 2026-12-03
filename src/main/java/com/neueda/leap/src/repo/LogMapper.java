@@ -14,19 +14,6 @@ import com.neueda.leap.src.Enums.OrderSideEnum;
 @Mapper
 public interface LogMapper {
 
-    // @Results(id = "LogMap", value = {
-    //     @Result(property = "orderLogId", column = "order_log_id", id = true),
-    //     @Result(property = "userId", column = "user_id", id = true),
-    //     @Result(property = "instrumentId", column = "instrument_id", id = true),
-    //     @Result(property = "status", column = "status_id", id = true),
-    //     @Result(property = "reason", column = "reason", id = true),
-    //     @Result(property = "side", column = "side", id = true),
-    //     @Result(property = "quantity", column = "quantity", id = true),
-    //     @Result(property = "submittedAt", column = "submitted_at", id = true),
-    //     @Result(property = "executedAt", column = "executed_at"),
-    //     @Result(property = "price", column = "price"),
-    // })
-    // @ResultMap("LogMap")
     @Select("""
         INSERT INTO order_log (user_id, instrument_id, status_id, reason, side, quantity, submitted_at, executed_at, price)
         VALUES (#{userId}, #{instrumentId}, #{status}, #{reason}, #{side}, #{quantity}, #{submittedAt}, #{executedAt}, #{price})
