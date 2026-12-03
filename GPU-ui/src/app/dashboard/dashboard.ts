@@ -1,4 +1,4 @@
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe, PercentPipe } from '@angular/common';
 import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -14,18 +14,28 @@ interface HoldingSlice {
   instrumentId: number;
   ticker: string;
   name: string;
+  assetClass: string;
+  currency: string;
   quantity: number;
   price: number | null;
+  dailyChange: number | null;
+  dailyChangePercent: number | null;
   value: number | null;
   percentage: number;
   color: string;
+}
+
+interface QuoteDetails {
+  price: number;
+  change: number | null;
+  changePercent: number | null;
 }
 
 const MAX_SLICES = 7;
 const OTHER_COLOR = '#aab4ac';
 
 @Component({
-  imports: [FormsModule, RouterLink, AccountChip, WorkspaceNav, DecimalPipe, CurrencyPipe],
+  imports: [FormsModule, RouterLink, AccountChip, WorkspaceNav, DecimalPipe, CurrencyPipe, PercentPipe],
   selector: 'app-dashboard',
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
@@ -207,7 +217,7 @@ export class Dashboard implements OnInit {
     });
   }
 
-  private loadPrices(holdings: Holding[], instruments: Instrument[]): Observable<Record<number, number | null>> {
+  private loadPrices(holdings: Holding[], instruments: Instrument[]): Observable<Record<number, QuoteDetails | null>> {
     const symbolsById = new Map(instruments.map((instrument) => [instrument.instrumentId, instrument.symbol]));
     const heldIds = [...new Set(holdings.filter((holding) => holding.quantity > 0).map((holding) => holding.instrumentId))]
       .filter((id) => symbolsById.has(id));
@@ -219,15 +229,15 @@ export class Dashboard implements OnInit {
     const symbols = heldIds.map((id) => symbolsById.get(id)!);
     return this.holdingsService.getQuotes(symbols).pipe(
       map((body) => this.extractPrices(body)),
-      catchError(() => of(new Map<string, number>())),
+      catchError(() => of(new Map<string, QuoteDetails>())),
       map((pricesBySymbol) => Object.fromEntries(
         heldIds.map((id) => [id, pricesBySymbol.get(symbolsById.get(id)!.toUpperCase()) ?? null]),
-      ) as Record<number, number | null>),
+      ) as Record<number, QuoteDetails | null>),
     );
   }
 
-  private extractPrices(body: unknown): Map<string, number> {
-    const prices = new Map<string, number>();
+  private extractPrices(body: unknown): Map<string, QuoteDetails> {
+    const prices = new Map<string, QuoteDetails>();
     const root = body as Record<string, unknown> | null;
     const data = (root?.['data'] ?? root) as Record<string, unknown> | unknown[] | null;
     const list = Array.isArray(data) ? data : (data as Record<string, unknown> | null)?.['quotes'] ?? data;
@@ -235,20 +245,40 @@ export class Dashboard implements OnInit {
     if (Array.isArray(list)) {
       for (const item of list as Record<string, unknown>[]) {
         const symbol = item?.['symbol'] ?? item?.['ticker'] ?? item?.['s'];
-        const price = this.extractPrice(item);
-        if (typeof symbol === 'string' && price !== null) {
-          prices.set(symbol.toUpperCase(), price);
+        const quote = this.extractQuote(item);
+        if (typeof symbol === 'string' && quote !== null) {
+          prices.set(symbol.toUpperCase(), quote);
         }
       }
     } else if (list && typeof list === 'object') {
       for (const [symbol, value] of Object.entries(list as Record<string, unknown>)) {
-        const price = typeof value === 'number' ? value : this.extractPrice(value as Record<string, unknown>);
-        if (price !== null && price > 0) {
-          prices.set(symbol.toUpperCase(), price);
+        const quote = typeof value === 'number'
+          ? { price: value, change: null, changePercent: null }
+          : this.extractQuote(value as Record<string, unknown>);
+        if (quote !== null && quote.price > 0) {
+          prices.set(symbol.toUpperCase(), quote);
         }
       }
     }
     return prices;
+  }
+
+  private extractQuote(body: Record<string, unknown>): QuoteDetails | null {
+    const source = (body?.['quote'] ?? body?.['data'] ?? body) as Record<string, unknown>;
+    const price = this.extractPrice(body);
+    if (price === null) return null;
+    const readNumber = (keys: string[]): number | null => {
+      for (const key of keys) {
+        const value = Number(source?.[key]);
+        if (source?.[key] != null && Number.isFinite(value)) return value;
+      }
+      return null;
+    };
+    return {
+      price,
+      change: readNumber(['change', 'changeAmount', 'd']),
+      changePercent: readNumber(['changePercent', 'change_percentage', 'dp']),
+    };
   }
 
   private extractPrice(body: Record<string, unknown>): number | null {
@@ -262,7 +292,7 @@ export class Dashboard implements OnInit {
     return null;
   }
 
-  private setBreakdown(holdings: Holding[], instruments: Instrument[], prices: Record<number, number | null>): void {
+  private setBreakdown(holdings: Holding[], instruments: Instrument[], prices: Record<number, QuoteDetails | null>): void {
     const instrumentsById = new Map(instruments.map((instrument) => [instrument.instrumentId, instrument]));
     const quantitiesByInstrument = new Map<number, number>();
     for (const holding of holdings) {
@@ -278,7 +308,7 @@ export class Dashboard implements OnInit {
     const entries = [...quantitiesByInstrument.entries()].map(([instrumentId, quantity]) => ({
       instrumentId,
       quantity,
-      value: prices[instrumentId] != null ? quantity * (prices[instrumentId] as number) : null,
+      value: prices[instrumentId] != null ? quantity * prices[instrumentId]!.price : null,
     }));
     this.valueBased = entries.length > 0 && entries.every((entry) => entry.value !== null);
     const weight = (entry: { quantity: number; value: number | null }) => (this.valueBased ? entry.value! : entry.quantity);
@@ -292,8 +322,12 @@ export class Dashboard implements OnInit {
       instrumentId: entry.instrumentId,
       ticker: instrumentsById.get(entry.instrumentId)?.symbol || `Instrument ${entry.instrumentId}`,
       name: instrumentsById.get(entry.instrumentId)?.instrumentName ?? '',
+      assetClass: instrumentsById.get(entry.instrumentId)?.assetClass ?? '—',
+      currency: instrumentsById.get(entry.instrumentId)?.currency ?? '—',
       quantity: entry.quantity,
-      price: prices[entry.instrumentId],
+      price: prices[entry.instrumentId]?.price ?? null,
+      dailyChange: prices[entry.instrumentId]?.change ?? null,
+      dailyChangePercent: prices[entry.instrumentId]?.changePercent ?? null,
       value: entry.value,
       percentage: (weight(entry) / totalWeight) * 100,
       color: this.chartColors[index % this.chartColors.length],
@@ -310,8 +344,12 @@ export class Dashboard implements OnInit {
         instrumentId: -1,
         ticker: `Other (${folded.length})`,
         name: 'Smaller holdings',
+        assetClass: '—',
+        currency: '—',
         quantity: folded.reduce((total, entry) => total + entry.quantity, 0),
         price: null,
+        dailyChange: null,
+        dailyChangePercent: null,
         value: this.valueBased ? folded.reduce((total, entry) => total + entry.value!, 0) : null,
         percentage: (foldedWeight / totalWeight) * 100,
         color: OTHER_COLOR,

@@ -20,15 +20,18 @@ describe('Dashboard', () => {
           provide: HoldingsService,
           useValue: {
             getInstruments: () => of([
-              { instrumentId: 1, symbol: 'AAPL', instrumentName: 'Apple Inc.', assetClass: 'EQUITY_US' },
-              { instrumentId: 2, symbol: 'X:BTC-USD', instrumentName: 'Bitcoin', assetClass: 'CRYPTO' },
+              { instrumentId: 1, symbol: 'AAPL', instrumentName: 'Apple Inc.', assetClass: 'EQUITY_US', exchange: 'NASDAQGS', currency: 'USD' },
+              { instrumentId: 2, symbol: 'X:BTC-USD', instrumentName: 'Bitcoin', assetClass: 'CRYPTO', exchange: 'CRYPTO', currency: 'USD' },
             ]),
             getCustomerByEmail: () => of({ clientId: 7 }),
             getHoldings: () => of([
               { userId: 7, instrumentId: 1, quantity: 3 },
               { userId: 7, instrumentId: 2, quantity: 1 },
             ]),
-            getQuotes: () => of({ quotes: [{ symbol: 'AAPL', price: 100 }, { symbol: 'X:BTC-USD', price: 700 }] }),
+            getQuotes: () => of({ quotes: [
+              { symbol: 'AAPL', price: 100, change: 2.5, changePercent: 2.56 },
+              { symbol: 'X:BTC-USD', price: 700, change: -12, changePercent: -1.69 },
+            ] }),
             getQuote: (symbol: string) => of({ quote: { symbol, price: 123.45 } }),
           },
         },
@@ -52,10 +55,10 @@ describe('Dashboard', () => {
     expect(component.chartBackground).toContain('conic-gradient');
   });
 
-  it('should expose all holdings with their live price and market value', () => {
-    expect(component.holdings.map(({ ticker, quantity, price, value }) => ({ ticker, quantity, price, value }))).toEqual([
-      { ticker: 'X:BTC-USD', quantity: 1, price: 700, value: 700 },
-      { ticker: 'AAPL', quantity: 3, price: 100, value: 300 },
+  it('should expose holdings with live price, daily changes, and database metadata', () => {
+    expect(component.holdings.map(({ ticker, quantity, price, dailyChange, dailyChangePercent, value, assetClass, currency }) => ({ ticker, quantity, price, dailyChange, dailyChangePercent, value, assetClass, currency }))).toEqual([
+      { ticker: 'X:BTC-USD', quantity: 1, price: 700, dailyChange: -12, dailyChangePercent: -1.69, value: 700, assetClass: 'CRYPTO', currency: 'USD' },
+      { ticker: 'AAPL', quantity: 3, price: 100, dailyChange: 2.5, dailyChangePercent: 2.56, value: 300, assetClass: 'EQUITY_US', currency: 'USD' },
     ]);
   });
 
