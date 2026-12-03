@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.neueda.leap.src.Exception.ResourceNotFoundException;
 
 @Service
 public class PasswordResetService {
@@ -41,13 +42,17 @@ public class PasswordResetService {
 
     public void requestCode(String email) {
         String normalizedEmail = normalize(email);
-        if (normalizedEmail.isBlank()) return;
+        if (normalizedEmail.isBlank()) {
+            throw new ResourceNotFoundException("No user with that email");
+        }
 
         Integer accountCount = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM users WHERE LOWER(email) = ?",
                 Integer.class,
                 normalizedEmail);
-        if (accountCount == null || accountCount == 0) return;
+        if (accountCount == null || accountCount == 0) {
+            throw new ResourceNotFoundException("No user with that email");
+        }
 
         String code = String.format("%06d", secureRandom.nextInt(1_000_000));
         codes.put(normalizedEmail, new ResetCode(hash(normalizedEmail, code), Instant.now().plus(CODE_LIFETIME), 0));

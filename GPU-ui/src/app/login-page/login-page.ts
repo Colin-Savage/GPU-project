@@ -17,6 +17,7 @@ export class LoginPage {
   password = '';
   errorMessage = '';
   registrationMessage = '';
+  passwordResetMessage = '';
   isSubmitting = false;
   isRequestingReset = false;
   resetMessage = '';
@@ -33,6 +34,9 @@ export class LoginPage {
     this.email = route.snapshot.queryParamMap.get('email') ?? '';
     if (route.snapshot.queryParamMap.has('registered')) {
       this.registrationMessage = 'Registration successful. Log in with your new account.';
+    }
+    if (route.snapshot.queryParamMap.get('passwordReset') === 'success') {
+      this.passwordResetMessage = 'Your password was reset successfully. Log in with your new password.';
     }
   }
 
@@ -77,9 +81,11 @@ export class LoginPage {
         this.cdr.markForCheck();
         void this.router.navigate(['/reset-pass'], { queryParams: { email: this.email.trim() } });
       },
-      error: () => {
+      error: (error: { status?: number; error?: unknown }) => {
         this.isRequestingReset = false;
-        this.errorMessage = 'Password reset email is temporarily unavailable. Please try again later.';
+        this.errorMessage = error.status === 404
+          ? 'No user with that email was found.'
+          : 'Password reset email is temporarily unavailable. Please try again later.';
         this.cdr.markForCheck();
       },
     });
