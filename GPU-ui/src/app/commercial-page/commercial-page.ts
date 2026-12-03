@@ -117,6 +117,7 @@ export class CommercialPage implements OnInit {
   protected readonly formatChangePercent = (value: number): string => `${signedPercent.format(value)}%`;
   protected readonly formatCompactUsd = formatCompactUsd;
   protected readonly ranges = RANGES;
+  protected readonly dashboardRanges = RANGES.filter((range) => !['day', 'week', '3m'].includes(range.id));
   protected readonly fullDate = formatFullDate;
   protected readonly hourTick = (date: Date): string => hourLabel(date.getHours());
   protected readonly hourTooltip = (date: Date): string => `${formatDay(date)}, ${hourLabel(date.getHours())}`;
@@ -185,7 +186,20 @@ export class CommercialPage implements OnInit {
     })),
   );
 
-  readonly activeClients = computed(() => new Set(this.filled().map((o) => o.userId)).size);
+  readonly activeClients = computed(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return new Set(
+      this.allFilled()
+        .filter((o) => {
+          const submittedAt = new Date(o.submittedAt).getTime();
+          return submittedAt >= today.getTime() && submittedAt < tomorrow.getTime();
+        })
+        .map((o) => o.userId),
+    ).size;
+  });
 
   readonly topClient = computed(() => {
     const volumes = new Map<number, number>();
@@ -281,4 +295,3 @@ export class CommercialPage implements OnInit {
     void this.router.navigateByUrl('/login');
   }
 }
-
