@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService, UserRole } from '../services/auth.service';
+import { PasswordResetService } from '../services/password-reset.service';
 
 describe('LoginPage', () => {
   let component: LoginPage;
@@ -27,6 +28,7 @@ describe('LoginPage', () => {
             },
           },
         },
+        { provide: PasswordResetService, useValue: { requestCode: () => of({ message: 'If an account exists for that email, a reset code has been sent.' }) } },
       ],
     }).compileComponents();
 
