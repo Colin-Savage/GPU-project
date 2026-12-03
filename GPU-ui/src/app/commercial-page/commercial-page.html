@@ -1,0 +1,116 @@
+<div class="commercial-shell">
+	<aside class="sidebar">
+		<a class="brand" routerLink="/commercial"><span>GOLDEN</span><span>GOO<b>$</b>E</span></a>
+		<nav aria-label="Commercial navigation">
+			<button type="button" [class.active]="view() === 'dashboard'" (click)="view.set('dashboard')">Dashboard</button>
+			<button type="button" [class.active]="view() === 'analytics'" (click)="view.set('analytics')">Analytics</button>
+		</nav>
+		<button type="button" class="logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
+	</aside>
+
+	<main class="content">
+		@if (isLoading()) {
+			<p class="message" role="status">Loading analytics…</p>
+		} @else if (errorMessage()) {
+			<p class="message error" role="alert">{{ errorMessage() }}</p>
+		} @else if (view() === 'dashboard') {
+			<p class="eyebrow">COMMERCIAL</p>
+			<h1>Analyst dashboard</h1>
+			<p class="subtitle">Platform activity based on filled orders.</p>
+			<ng-container *ngTemplateOutlet="rangeBar" />
+
+			<section class="stat-grid">
+				<article class="card">
+					<small>TOP PERFORMING CLIENT</small>
+					@if (topClient(); as client) {
+						<strong>{{ client.name }}</strong>
+						<p>{{ client.volume | currency:'USD':'symbol':'1.0-0' }} traded</p>
+					} @else { <strong>—</strong><p>No trades yet</p> }
+				</article>
+				<article class="card">
+					<small>TOTAL DOLLAR VOLUME</small>
+					<strong>{{ totalVolume() | currency:'USD':'symbol':'1.0-0' }}</strong>
+					<p>Total USD traded, {{ rangeLabel() }}</p>
+				</article>
+				<article class="card">
+					<small>TOTAL TRADES</small>
+					<strong>{{ totalTrades() }}</strong>
+					<p>{{ totalShares() }} shares traded</p>
+				</article>
+			</section>
+
+			<div class="split">
+			<section class="card">
+				<h2>Top 10 performing stocks</h2>
+				<p class="card-sub">Ranked by traded volume (USD)</p>
+				@for (stock of topStocks(); track stock.instrumentId; let i = $index) {
+					<div class="stock-row">
+						<span class="rank">{{ i + 1 }}</span>
+						<div class="stock-name"><b [title]="stock.name">{{ stock.name }}</b>@if (stock.name !== stock.symbol) {<small>{{ stock.symbol }}</small>}</div>
+						@if (quotes().get(stock.symbol.toUpperCase()); as quote) {
+							<span class="stock-price">{{ quote.price | currency:'USD':'symbol':'1.2-2' }}</span>
+							<span class="stock-change" [class.up]="quote.change > 0" [class.down]="quote.change < 0">{{ formatChange(quote.change) }}</span>
+							<span class="stock-change" [class.up]="quote.change > 0" [class.down]="quote.change < 0">{{ formatChangePercent(quote.changePercent) }}</span>
+						} @else {
+							<span class="stock-price">—</span>
+							<span class="stock-change">—</span>
+							<span class="stock-change">—</span>
+						}
+					</div>
+				} @empty {
+					<p class="card-sub">No trades yet.</p>
+				}
+			</section>
+			<div class="side-stack">
+			<aside class="card side-widget">
+				<small>BUSIEST TRADING HOUR</small>
+				@if (peakHour(); as peak) {
+					<strong>{{ peak.range }}</strong>
+					<p>{{ peak.trades }} trades</p>
+				} @else { <strong>—</strong><p>No trades yet</p> }
+			</aside>
+			<aside class="card side-widget">
+				<small>ACTIVE CLIENTS</small>
+				<strong>{{ activeClients() }}</strong>
+				<p>Traded in the selected period</p>
+			</aside>
+			</div>
+			</div>
+		} @else {
+			<p class="eyebrow">COMMERCIAL</p>
+			<h1>Analytics</h1>
+			<p class="subtitle">Showing the past {{ rangeLabel() }}.</p>
+			<ng-container *ngTemplateOutlet="rangeBar" />
+
+			<section class="card">
+				<h2>Platform performance</h2>
+				<p class="card-sub">{{ hourly() ? 'Traded volume (USD) per hour, market hours only (9:30 AM – 4 PM ET, Mon–Fri)' : 'Traded volume (USD) per day' }}</p>
+				@if (chartDays().length) {
+					<app-line-chart [dates]="chartDays()" [series]="volumeSeries()" [area]="true" [baseline]="0" [valueFormat]="formatUsd" [axisFormat]="formatCompactUsd" [dateFormat]="hourly() ? hourTick : null" [tooltipDateFormat]="hourly() ? hourTooltip : fullDate" label="Line chart of traded volume in USD over the selected period" />
+				} @else {
+					<p class="card-sub">The market was closed during this period.</p>
+				}
+			</section>
+
+			<section class="card">
+				<h2>New clients</h2>
+				<p class="card-sub">{{ hourly() ? 'Sign-ups per hour' : 'Sign-ups per day' }}</p>
+				<app-bar-chart [bars]="signupBars()" color="#d2a84a" seriesName="Sign-ups" label="Bar chart of client sign-ups per day for the past 7 days" />
+			</section>
+
+			<section class="card">
+				<h2>Peak trading hours</h2>
+				<p class="card-sub">Trades executed by hour, market hours only (9:30 AM – 4 PM ET, Mon–Fri)</p>
+				<app-bar-chart [bars]="hourBars()" seriesName="Trades" label="Bar chart of trades executed by hour during market hours" />
+			</section>
+		}
+	</main>
+</div>
+
+<ng-template #rangeBar>
+	<div class="range-bar" role="group" aria-label="Time period">
+		@for (r of ranges; track r.id) {
+			<button type="button" [class.active]="range() === r.id" [attr.aria-pressed]="range() === r.id" (click)="range.set(r.id)">{{ r.label }}</button>
+		}
+	</div>
+</ng-template>

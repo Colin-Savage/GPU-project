@@ -17,7 +17,31 @@
 	--lime: #d7f36a;
 	--line: #e4e9e3;
 	--surface: #ffffff;
+	--series-1: #005226;
 }
+
+app-line-chart, app-bar-chart { display: block; }
+.chart { position: relative; width: 100%; outline: none; }
+.chart:focus-visible { outline: 2px solid #a6cc4f; outline-offset: 4px; border-radius: 6px; }
+.chart svg { display: block; }
+.chart .grid-line { stroke: #e9e7d8; stroke-width: 1; }
+.chart .axis-line { stroke: #b9b7a6; stroke-width: 1; }
+.chart .axis-text { fill: #725e56; font-size: 11px; }
+.chart .line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart .line.dimmed, .chart .dot.dimmed { opacity: .3; }
+.chart .area { opacity: .1; }
+.chart .dot { stroke: #fff; stroke-width: 2; }
+.chart .crosshair { stroke: #725e56; stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .bar { transition: opacity .12s; }
+.chart .bar.faded { opacity: .35; }
+.chart-tooltip { position: absolute; z-index: 2; min-width: 130px; padding: 9px 11px; transform: translateX(12px); border: 1px solid #e3e1d0; border-radius: 8px; background: #fff; box-shadow: 0 6px 18px #0000001a; font-size: 12px; pointer-events: none; }
+.chart-tooltip.flip { transform: translateX(calc(-100% - 12px)); }
+.tooltip-title { margin-bottom: 6px; color: #725e56; font-size: 11px; }
+.tooltip-row { display: flex; align-items: center; gap: 7px; }
+.tooltip-name { color: #725e56; }
+.line-key { width: 10px; height: 3px; flex: 0 0 10px; border-radius: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 0; padding: 0; list-style: none; color: #725e56; font-size: 12px; }
+.legend li { display: flex; align-items: center; gap: 6px; }
 
 * { box-sizing: border-box; }
 body { min-width: 320px; min-height: 100vh; margin: 0; }
