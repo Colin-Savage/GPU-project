@@ -129,6 +129,21 @@
 	cursor: wait;
 }
 
+.forgot-password-button {
+	align-self: flex-end;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #004d21;
+	cursor: pointer;
+	font-size: 12px;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.forgot-password-button:disabled { opacity: .65; cursor: wait; }
+
 .auth-switch {
 	margin: 20px 0 0;
 	color: #32160f;

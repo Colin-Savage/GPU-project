@@ -13,8 +13,10 @@
 					<label for="login-password">Password</label>
 					<input id="login-password" name="password" type="password" autocomplete="current-password" [(ngModel)]="password" required />
 				</div>
+				<button class="forgot-password-button" type="button" (click)="requestPasswordReset()" [disabled]="isRequestingReset">{{ isRequestingReset ? 'Sending code…' : 'Forgot password' }}</button>
 				<button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Signing in…' : 'Log in' }}</button>
 			</form>
+			@if (resetMessage) { <p class="form-message success" role="status">{{ resetMessage }}</p> }
 			@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
 			<p class="auth-switch">Don't have an account? <a routerLink="/register">Sign up</a></p>
 		</section>

@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ChangeDetectorRef } from '@angular/core';
 import { WelcomePanel } from '../welcome-panel/welcome-panel';
+import { PasswordResetService } from '../services/password-reset.service';
 
 @Component({
   imports: [FormsModule, RouterLink, WelcomePanel],
@@ -17,10 +18,13 @@ export class LoginPage {
   errorMessage = '';
   registrationMessage = '';
   isSubmitting = false;
+  isRequestingReset = false;
+  resetMessage = '';
 
   constructor(
     private readonly router: Router,
     private readonly auth: AuthService,
+    private readonly passwordReset: PasswordResetService,
     private readonly cdr: ChangeDetectorRef,
     route: ActivatedRoute,
   ) {
@@ -54,6 +58,30 @@ export class LoginPage {
         this.cdr.markForCheck();
       },
       complete: () => this.isSubmitting = false,
+    });
+  }
+
+  requestPasswordReset(): void {
+    this.errorMessage = '';
+    this.resetMessage = '';
+    if (!this.email.trim()) {
+      this.errorMessage = 'Enter your email address first.';
+      return;
+    }
+
+    this.isRequestingReset = true;
+    this.passwordReset.requestCode(this.email.trim()).subscribe({
+      next: (response) => {
+        this.isRequestingReset = false;
+        this.resetMessage = response.message;
+        this.cdr.markForCheck();
+        void this.router.navigate(['/reset-pass'], { queryParams: { email: this.email.trim() } });
+      },
+      error: () => {
+        this.isRequestingReset = false;
+        this.errorMessage = 'Password reset email is temporarily unavailable. Please try again later.';
+        this.cdr.markForCheck();
+      },
     });
   }
 }
