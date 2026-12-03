@@ -28,15 +28,21 @@ export class OrderHistoryPage implements OnInit {
   readonly errorMessage = signal('');
   readonly supportAccountName = signal('');
   readonly isSupportView = signal(false);
+  readonly accountViewRole = signal<'Support' | 'Compliance'>('Support');
   supportQueryParams: Record<string, string | number> | null = null;
+
+  get brandHomePath(): string {
+    return this.auth.userRole === 'SUPPORT' ? '/support' : this.auth.userRole === 'COMPLIANCE' ? '/compliance' : '/dashboard';
+  }
 
   ngOnInit(): void {
     const query = this.route.snapshot.queryParamMap;
     const supportUserId = Number(query.get('supportUserId'));
     const supportFirstName = query.get('supportFirstName')?.trim() ?? '';
     const supportLastName = query.get('supportLastName')?.trim() ?? '';
-    if (this.auth.userRole === 'SUPPORT' && Number.isInteger(supportUserId) && supportUserId > 0) {
+    if ((this.auth.userRole === 'SUPPORT' || this.auth.userRole === 'COMPLIANCE') && Number.isInteger(supportUserId) && supportUserId > 0) {
       this.isSupportView.set(true);
+      this.accountViewRole.set(this.auth.userRole === 'COMPLIANCE' ? 'Compliance' : 'Support');
       this.supportAccountName.set(`${supportFirstName} ${supportLastName}`.trim() || 'Customer');
       this.supportQueryParams = { supportUserId, supportFirstName, supportLastName };
       this.loadHistory(supportUserId);

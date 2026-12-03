@@ -61,6 +61,10 @@ export class TradingPage implements OnInit {
   protected supportUserId: number | null = null;
   protected supportQueryParams: Record<string, string | number> | null = null;
 
+  protected get brandHomePath(): string {
+    return this.auth.userRole === 'SUPPORT' ? '/support' : this.auth.userRole === 'COMPLIANCE' ? '/compliance' : '/dashboard';
+  }
+
   ngOnInit(): void {
     const params = this.route.snapshot.queryParamMap;
     const supportUserId = Number(params.get('supportUserId'));

@@ -59,6 +59,10 @@ export class Dashboard implements OnInit {
   private supportUserId: number | null = null;
   supportQueryParams: Record<string, string | number> | null = null;
 
+  get brandHomePath(): string {
+    return this.auth.userRole === 'SUPPORT' ? '/support' : this.auth.userRole === 'COMPLIANCE' ? '/compliance' : '/dashboard';
+  }
+
   constructor(
     private readonly auth: AuthService,
     private readonly holdingsService: HoldingsService,

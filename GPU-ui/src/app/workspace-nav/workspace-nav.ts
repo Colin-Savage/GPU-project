@@ -13,6 +13,9 @@ import { DevCashService } from '../services/dev-cash.service';
 export class WorkspaceNav {
   readonly supportMode: boolean;
   readonly supportParams: Record<string, string> | null;
+  readonly accountSearchPath: string;
+  readonly accountSearchLabel: string;
+  readonly isComplianceUser: boolean;
 
   constructor(
     protected readonly timeout: SessionTimeoutService,
@@ -20,9 +23,12 @@ export class WorkspaceNav {
     route: ActivatedRoute,
     auth: AuthService,
   ) {
+    this.isComplianceUser = auth.userRole === 'COMPLIANCE';
     const params = route.snapshot.queryParamMap;
     const userId = params.get('supportUserId');
-    this.supportMode = auth.userRole === 'SUPPORT' && !!userId && Number(userId) > 0;
+    this.supportMode = (auth.userRole === 'SUPPORT' || auth.userRole === 'COMPLIANCE') && !!userId && Number(userId) > 0;
+    this.accountSearchPath = this.isComplianceUser ? '/compliance' : '/support';
+    this.accountSearchLabel = this.isComplianceUser ? 'Compliance Search' : 'Support Search';
     this.supportParams = this.supportMode ? {
       supportUserId: userId!,
       supportFirstName: params.get('supportFirstName') ?? '',
