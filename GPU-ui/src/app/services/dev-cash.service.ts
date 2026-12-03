@@ -1,13 +1,35 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { Subject, switchMap } from 'rxjs';
+import { AuthService } from './auth.service';
+import { HoldingsService } from './holdings.service';
 
-export const DEV_CASH_AMOUNT = 10000;
-
-/** Front-end-only cash bonus for the dev tools; it is never sent to the backend and resets on reload. */
+/** Dev-only: asks the backend to credit the signed-in user, then tells pages to reload their balance. */
 @Injectable({ providedIn: 'root' })
 export class DevCashService {
-  readonly bonus = signal(0);
+  private readonly auth = inject(AuthService);
+  private readonly holdingsService = inject(HoldingsService);
+  private readonly added = new Subject<void>();
+  private isAdding = false;
+
+  readonly cashAdded$ = this.added.asObservable();
 
   addMoney(): void {
-    this.bonus.update((current) => current + DEV_CASH_AMOUNT);
+    const email = this.auth.userEmail;
+    if (!email || this.isAdding) {
+      return;
+    }
+    this.isAdding = true;
+    this.holdingsService.getCustomerByEmail(email).pipe(
+      switchMap((customer) => this.holdingsService.addCash(customer.clientId)),
+    ).subscribe({
+      next: () => {
+        this.isAdding = false;
+        this.added.next();
+      },
+      error: () => {
+        this.isAdding = false;
+        console.error('Could not add cash to the account.');
+      },
+    });
   }
 }

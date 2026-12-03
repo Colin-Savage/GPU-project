@@ -60,6 +60,12 @@ export class HoldingsService {
     );
   }
 
+  getCustomerById(userId: number): Observable<CustomerIdentity> {
+    return this.http.get<CustomerIdentity>(`${this.apiUrl}/customer/${userId}`, {
+      headers: this.authorizationHeaders,
+    });
+  }
+
   getHoldings(userId: number): Observable<Holding[]> {
     return this.http.get<Holding[]>(`${this.apiUrl}/holdings/${userId}`, {
       headers: this.authorizationHeaders,
@@ -88,6 +94,12 @@ export class HoldingsService {
 
   getInstruments(): Observable<Instrument[]> {
     return this.http.get<Instrument[]>(`${this.apiUrl}/instruments`, {
+      headers: this.authorizationHeaders,
+    });
+  }
+
+  addCash(userId: number): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/holdings/add-cash/${userId}`, null, {
       headers: this.authorizationHeaders,
     });
   }

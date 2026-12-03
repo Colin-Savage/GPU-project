@@ -1,0 +1,8 @@
+@import '../support-page/support-page.css';
+
+.user-table { grid-template-columns: minmax(180px, 1.3fr) minmax(150px, 1fr) minmax(100px, .5fr); }
+.user-actions { justify-content: flex-end; }
+@media (max-width: 760px) {
+	.user-table { grid-template-columns: minmax(130px, 1fr) minmax(100px, .7fr); }
+	.user-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}

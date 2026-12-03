@@ -1,6 +1,6 @@
 <main class="workspace-shell">
 	<header class="workspace-header">
-		<a class="brand" routerLink="/" aria-label="Northstar home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
+		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
 		<div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
 	</header>
 
@@ -8,7 +8,7 @@
 		<a class="back-link" routerLink="/dashboard">← <span>Back to dashboard</span></a>
 		<div class="page-heading">
 			<div><p class="eyebrow">TRADE WITH CONFIDENCE</p><h1>Trade stocks</h1><p class="page-subtitle">Place buy and sell orders for instruments available on the platform.</p></div>
-			<span class="demo-pill"><i></i> SIMULATION ONLY</span>
+			@if (isSupportView) {<span class="support-view-pill">Viewing {{ supportAccountName }}'s account • Support Mode</span>} @else {<span class="demo-pill"><i></i> SIMULATION ONLY</span>}
 		</div>
 
 		<div class="trading-layout">
@@ -68,7 +68,7 @@
 					} @else {
 						<button type="button" class="place-order-button" [disabled]="!selectedStock || !customer || isSubmitting" (click)="confirming = true">{{ 'Place ' + orderSide.toLowerCase() + ' order' }} <span aria-hidden="true">→</span></button>
 					}
-					@if (customer) { <p class="search-hint">Available cash: ${{ (customer.cash + devCash.bonus()).toFixed(2) }}</p> }
+					@if (customer) { <p class="search-hint">Available cash: ${{ customer.cash.toFixed(2) }}</p> }
 					@if (orderMessage) { <p class="order-message" [class.negative]="orderError" aria-live="polite">{{ orderMessage }}</p> }
 				</article>
 			</section>
@@ -80,7 +80,7 @@
 					<p class="summary-intro">Review the details before placing your order.</p>
 					  <dl><div><dt>Stock</dt><dd>{{ selectedStock?.symbol ?? 'Not selected' }}</dd></div><div><dt>Quantity</dt><dd>{{ quantity || 0 }} share{{ quantity === 1 ? '' : 's' }}</dd></div><div><dt>Price per share</dt><dd>${{ (orderPrice || 0).toFixed(2) }}</dd></div></dl>
 					<div class="summary-total"><span>Estimated total</span><strong>${{ estimatedTotal.toFixed(2) }}</strong></div>
-					<a class="history-button" routerLink="/order-history">Go to order history <span aria-hidden="true">→</span></a>
+					<a class="history-button" routerLink="/order-history" [queryParams]="supportQueryParams">Go to order history <span aria-hidden="true">→</span></a>
 				</article>
 				<div class="simulation-note"><span>i</span><p><b></b><br />Orders are executed against your account's cash and holdings at the most recent live market quote.</p></div>
 			</aside>

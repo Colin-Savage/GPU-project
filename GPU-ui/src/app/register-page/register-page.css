@@ -1,11 +1,14 @@
 .auth-page {
-	min-height: 100vh;
+	min-height: 100svh;
+	height: 100svh;
 	display: flex;
 	flex-direction: column;
+	overflow: hidden;
 	background: #005226;
 }
 
 .auth-shell {
+	min-height: 0;
 	flex: 1;
 	display: grid;
 	grid-template-columns: minmax(0, 1.5fr) minmax(370px, .85fr);
@@ -274,10 +277,30 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: 18px;
 		padding: 18px;
+		grid-template-rows: minmax(0, 1fr) auto;
 	}
+
+	app-welcome-panel { min-height: 0; }
 
 	.auth-card {
 		width: min(100%, 560px);
 		grid-row: 2;
 	}
+}
+
+@media (max-width: 1050px) and (max-height: 820px) {
+	.auth-shell { gap: 8px; padding: 8px; }
+	.auth-card { padding: 14px 22px; }
+	.auth-heading { margin: 8px 0 10px; }
+	.auth-card form { gap: 7px; }
+	.auth-card input:not([type='radio']) { height: 37px; }
+	.form-field { gap: 4px; }
+	.auth-card label, .role-fieldset legend { font-size: 11px; }
+	.role-fieldset legend { margin-bottom: 5px; }
+	.role-options { gap: 5px; }
+	.role-option { min-height: 32px; padding: 5px 8px; }
+	.role-option span { font-size: 11px; }
+	.submit-button { height: 38px; }
+	.auth-switch { margin-top: 9px; font-size: 11px; }
+	.page-footer { padding-bottom: 6px; }
 }

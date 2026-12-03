@@ -5,10 +5,17 @@
 INSERT INTO users (
     first_name, last_name, email, user_password, user_role, cash
 ) VALUES
-    ('Jamie', 'Lee', 'jamie.lee@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 25450.75000000);
+    ('Jamie', 'Lee', 'jamie.lee@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 25450.75000000),
+    ('Hugo', 'Stigletz', 'hugo@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
+    ('Bobbart', 'Goggert', 'bob@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
+    ('Stacy', 'Sheep', 'stacy@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
+    ('Hunter', 'Brickers', 'hunt.brick@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
+    ('Support', 'Employee', 'support@support.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'SUPPORT', 0),
+    ('Compliance', 'Employee', 'compliance@compliance.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'SUPPORT', 0);;
+
 
 -- ==========================================
--- 2. INSTRUMENTS (generated from scripts/symbols.json; IDs 1-20 are the symbols used by the holdings/orders seeds)
+-- 2. INSTRUMENTS (generated from scripts/symbols.json; IDs the symbols used by the holdings/orders seeds)
 -- ==========================================
 INSERT INTO instruments (symbol, instrument_name, asset_class, exchange, currency, tradable) VALUES
     ('AAPL', 'Apple Inc.', 'EQUITY_US', 'NASDAQGS', 'USD', TRUE),

@@ -39,6 +39,18 @@
   color: #176b4a;
 }
 
+.workspace-nav a.support-search {
+  border: 1px solid #68756c;
+  background: #fff;
+  color: #435047;
+}
+
+.workspace-nav a.support-search:hover {
+  border-color: #39463d;
+  background: #f0f3ef;
+  color: #26342b;
+}
+
 @media (max-width: 600px) {
   .workspace-nav {
     gap: 1px;
