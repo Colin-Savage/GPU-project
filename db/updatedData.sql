@@ -11,7 +11,7 @@ INSERT INTO users (
     ('Stacy', 'Sheep', 'stacy@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
     ('Hunter', 'Brickers', 'hunt.brick@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
     ('Support', 'Employee', 'support@support.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'SUPPORT', 0),
-    ('Compliance', 'Employee', 'compliance@compliance.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'SUPPORT', 0);;
+    ('Compliance', 'Employee', 'compliance@compliance.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'COMPLIANCE', 0);
 
 
 -- ==========================================

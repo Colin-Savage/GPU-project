@@ -34,4 +34,12 @@ describe('RegisterPage', () => {
       'COMPLIANCE',
     ]);
   });
+
+  it('rejects passwords shorter than eight characters', () => {
+    component.password = 'short7';
+
+    component.submit();
+
+    expect(component.errorMessage).toBe('Password must be at least 8 characters.');
+  });
 });

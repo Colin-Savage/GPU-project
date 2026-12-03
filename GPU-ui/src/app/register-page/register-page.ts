@@ -34,6 +34,10 @@ export class RegisterPage {
 
   submit(): void {
     this.errorMessage = '';
+    if (this.password.length < 8) {
+      this.errorMessage = 'Password must be at least 8 characters.';
+      return;
+    }
     if (!this.selectedRole) {
       this.errorMessage = 'Select one role to continue.';
       return;

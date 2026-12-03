@@ -80,7 +80,8 @@ class UsersServiceTest {
                 request("ada@@example.com", "password", RoleEnum.CUSTOMER),
                 request("ada@", "password", RoleEnum.CUSTOMER),
                 request("ada @example.com", "password", RoleEnum.CUSTOMER),
-                request("ada@example.com", "pass word", RoleEnum.CUSTOMER));
+                request("ada@example.com", "pass word", RoleEnum.CUSTOMER),
+                request("ada@example.com", "short7", RoleEnum.CUSTOMER));
 
         for (CustomerRequest request : invalidRequests) {
             assertThrows(RegistrationException.class, () -> usersService.createCustomer(request));

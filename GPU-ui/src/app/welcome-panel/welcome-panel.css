@@ -51,7 +51,7 @@
 	flex-direction: column;
 	align-items: flex-start;
 	color: #004d21;
-	font: 800 clamp(56px, 6vw, 88px)/.79 'Plus Jakarta Sans', sans-serif;
+	font: 800 clamp(84px, 8.5vw, 128px)/.79 'Plus Jakarta Sans', sans-serif;
 	letter-spacing: .015em;
 	text-align: left;
 	text-decoration: none;
@@ -69,21 +69,24 @@
 	flex: 1;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(180px, .85fr);
-	align-items: center;
+	align-items: stretch;
 	gap: clamp(24px, 4vw, 56px);
 	padding: clamp(30px, 5vh, 58px) 0 8px;
 }
 
 .hero-copy {
 	max-width: 470px;
-	align-self: start;
+	display: flex;
+	flex-direction: column;
+	align-self: stretch;
 }
 
 .eyebrow {
 	margin: 0;
 	color: #104b2b;
-	font: 600 clamp(31px, 3.2vw, 48px) 'Plus Jakarta Sans', sans-serif;
+	font: 600 clamp(28px, 3.5vw, 52px)/1.1 'Plus Jakarta Sans', sans-serif;
 	letter-spacing: -.04em;
+	white-space: nowrap;
 }
 
 .hero-description {
@@ -98,7 +101,8 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 14px;
-	margin-top: 28px;
+	margin-top: auto;
+	padding-top: 28px;
 }
 
 .button {
@@ -155,14 +159,14 @@
 	}
 
 	.brand {
-		font-size: clamp(58px, 6vw, 86px);
+		font-size: clamp(76px, 8vw, 116px);
 	}
 }
 
 @media (max-height: 800px) and (min-width: 701px) {
 	.hero { padding-top: 20px; }
 	.goose-art { height: min(34vh, 300px); min-height: 170px; }
-	.hero-actions { margin-top: 18px; }
+	.hero-actions { padding-top: 18px; }
 }
 
 @media (max-width: 700px) {
@@ -178,9 +182,13 @@
 		padding: 42px 0 0;
 	}
 
+	.brand { font-size: clamp(58px, 13vw, 88px); }
+
 	.eyebrow {
-		font-size: clamp(32px, 8vw, 43px);
+		font-size: clamp(21px, 6.4vw, 36px);
 	}
+
+	.hero-actions { margin-top: 12px; padding-top: 0; }
 
 	.hero-description {
 		font-size: 14px;
