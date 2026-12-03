@@ -11,8 +11,30 @@ INSERT INTO users (
     ('Stacy', 'Sheep', 'stacy@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
     ('Hunter', 'Brickers', 'hunt.brick@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
     ('Support', 'Employee', 'support@support.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'SUPPORT', 0),
-    ('Compliance', 'Employee', 'compliance@compliance.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'SUPPORT', 0);;
+    ('Compliance', 'Employee', 'compliance@compliance.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'SUPPORT', 0),
+    ('Morgan', 'Reyes', 'morgan.reyes@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'COMMERCIAL', NULL),
+    ('Priya', 'Nair', 'priya.nair@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 82000.00000000),
+    ('Marcus', 'Johnson', 'marcus.johnson@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 140500.00000000),
+    ('Elena', 'Petrova', 'elena.petrova@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 31250.50000000),
+    ('Daniel', 'Okafor', 'daniel.okafor@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 18900.00000000),
+    ('Sofia', 'Alvarez', 'sofia.alvarez@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 47300.25000000),
+    ('Kenji', 'Tanaka', 'kenji.tanaka@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 9800.00000000),
+    ('Alex', 'Chen', 'alex.chen@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'SUPPORT', NULL),
+    ('Riley', 'Brooks', 'riley.brooks@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'COMPLIANCE', NULL);
 
+
+-- Stagger sign-up dates so the "New clients" chart varies by range (ids 2, 9 and 10 are not customers).
+-- Jamie is backdated to match her orders, which start 90 days ago.
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '20 days'  WHERE user_id = 1;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '6 days 23 hours' WHERE user_id = 2;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '6 days 22 hours' WHERE user_id = 3;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '6 days 12 hours' WHERE user_id = 4;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '6 days 20 hours' WHERE user_id = 5;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '6 days 12 hours' WHERE user_id = 6;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '6 days 22 hours' WHERE user_id = 7;
+UPDATE users SET created_at = date_trunc('day', CURRENT_TIMESTAMP) + (CURRENT_TIMESTAMP - date_trunc('day', CURRENT_TIMESTAMP)) * 0.10 WHERE user_id = 8;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '2 days'          WHERE user_id = 9;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '20 hours'        WHERE user_id = 10;
 
 -- ==========================================
 -- 2. INSTRUMENTS (generated from scripts/symbols.json; IDs the symbols used by the holdings/orders seeds)
@@ -1225,7 +1247,29 @@ INSERT INTO holdings (user_id, instrument_id, quantity) VALUES
     (1, 14, 50),   -- HDFCBANK.NS
     (1, 16, 2),    -- X:BTC-USD
     (1, 17, 14),   -- X:ETH-USD
-    (1, 18, 85);   -- X:SOL-USD
+    (1, 18, 85),   -- X:SOL-USD
+
+    -- Users 3-8: net quantity of their FILLED orders in section 4
+    (3, 6, 35),    -- Priya: NVDA
+    (3, 1, 40),    -- Priya: AAPL
+    (3, 7, 37),    -- Priya: TSLA
+    (3, 3, 30),    -- Priya: MSFT
+    (4, 16, 2),    -- Marcus: X:BTC-USD
+    (4, 17, 5),    -- Marcus: X:ETH-USD
+    (4, 18, 40),   -- Marcus: X:SOL-USD
+    (5, 4, 15),    -- Elena: GOOGL
+    (5, 5, 40),    -- Elena: AMZN
+    (5, 2, 15),    -- Elena: RELIANCE.NS
+    (5, 3, 5),     -- Elena: MSFT
+    (6, 8, 30),    -- Daniel: TM
+    (6, 9, 60),    -- Daniel: BP
+    (6, 10, 25),   -- Daniel: AZN
+    (6, 11, 60),   -- Daniel: UL
+    (7, 12, 10),   -- Sofia: TCS.NS
+    (7, 13, 30),   -- Sofia: INFY.NS
+    (7, 14, 25),   -- Sofia: HDFCBANK.NS
+    (8, 1, 5),     -- Kenji: AAPL
+    (8, 20, 200);  -- Kenji: X:DOT-USD
 
 -- ==========================================
 -- 4. ORDER LOG (Original for User 1 + Comprehensive History for User 2)
@@ -1270,3 +1314,70 @@ INSERT INTO order_log (
     (1, 6, 'SUBMITTED', NULL, 'SELL', 5, CURRENT_TIMESTAMP - INTERVAL '30 minutes', NULL, 141.25000000),
     (1, 20, 'SUBMITTED', NULL, 'BUY', 100, CURRENT_TIMESTAMP - INTERVAL '10 minutes', NULL, 7.15000000),
     (1, 1, 'SUBMITTED', NULL, 'BUY', 3, CURRENT_TIMESTAMP - INTERVAL '2 minutes', NULL, 195.80000000);
+
+-- Users 3-8: FILLED orders from earlier in the last 7 days (older than today).
+-- Executed 2 seconds after submission.
+INSERT INTO order_log (
+    user_id, instrument_id, status_id, reason, side, quantity, submitted_at, executed_at, price
+)
+SELECT t.user_id, t.instrument_id, 'FILLED', NULL, t.side, t.quantity,
+       CURRENT_TIMESTAMP - t.age, CURRENT_TIMESTAMP - t.age + INTERVAL '2 seconds', t.price
+FROM (VALUES
+    -- Priya Nair (3)
+    (3, 6,  'BUY',  40, 120.50000000,  INTERVAL '6 days 20 hours'),
+    (3, 1,  'BUY',  60, 178.00000000,  INTERVAL '6 days 2 hours'),
+    (3, 6,  'SELL', 15, 131.25000000,  INTERVAL '5 days 8 hours'),
+    (3, 7,  'BUY',  25, 215.00000000,  INTERVAL '4 days 3 hours'),
+    (3, 6,  'BUY',  10, 134.10000000,  INTERVAL '3 days 4 hours'),
+    (3, 1,  'SELL', 20, 191.40000000,  INTERVAL '26 hours'),
+    -- Marcus Johnson (4)
+    (4, 16, 'BUY',  1,  63800.00000000, INTERVAL '6 days 6 hours'),
+    (4, 17, 'BUY',  8,  3050.00000000,  INTERVAL '5 days 14 hours'),
+    (4, 17, 'SELL', 3,  3310.00000000,  INTERVAL '4 days 9 hours'),
+    (4, 18, 'BUY',  40, 150.20000000,   INTERVAL '2 days 6 hours'),
+    -- Elena Petrova (5)
+    (5, 4,  'BUY',  20, 163.40000000,  INTERVAL '6 days 15 hours'),
+    (5, 5,  'BUY',  30, 181.25000000,  INTERVAL '5 days 20 hours'),
+    (5, 4,  'SELL', 5,  170.00000000,  INTERVAL '3 days 12 hours'),
+    (5, 5,  'BUY',  10, 188.60000000,  INTERVAL '2 days'),
+    (5, 2,  'BUY',  15, 1425.00000000, INTERVAL '27 hours'),
+    -- Daniel Okafor (6)
+    (6, 8,  'BUY',  50, 196.00000000,  INTERVAL '6 days 10 hours'),
+    (6, 9,  'BUY',  100, 34.80000000,  INTERVAL '6 days 1 hour'),
+    (6, 8,  'SELL', 20, 205.50000000,  INTERVAL '5 days 3 hours'),
+    (6, 10, 'BUY',  25, 74.90000000,   INTERVAL '4 days 18 hours'),
+    (6, 9,  'SELL', 40, 36.10000000,   INTERVAL '3 days 2 hours'),
+    -- Sofia Alvarez (7)
+    (7, 12, 'BUY',  10, 3880.00000000, INTERVAL '6 days 18 hours'),
+    (7, 13, 'BUY',  40, 1590.00000000, INTERVAL '5 days 12 hours'),
+    (7, 14, 'BUY',  25, 1635.00000000, INTERVAL '2 days')
+) AS t(user_id, instrument_id, side, quantity, price, age);
+
+-- Users 3-8: FILLED orders timestamped TODAY. frac places each order that fraction of the way between
+-- midnight and now, so it is always today and never in the future, whenever the data is loaded.
+INSERT INTO order_log (
+    user_id, instrument_id, status_id, reason, side, quantity, submitted_at, executed_at, price
+)
+SELECT t.user_id, t.instrument_id, 'FILLED', NULL, t.side, t.quantity,
+       date_trunc('day', CURRENT_TIMESTAMP) + (CURRENT_TIMESTAMP - date_trunc('day', CURRENT_TIMESTAMP)) * t.frac,
+       date_trunc('day', CURRENT_TIMESTAMP) + (CURRENT_TIMESTAMP - date_trunc('day', CURRENT_TIMESTAMP)) * t.frac + INTERVAL '2 seconds',
+       t.price
+FROM (VALUES
+    (3, 7,  'BUY',  12, 240.80000000,  0.35),   -- Priya: TSLA
+    (3, 3,  'BUY',  30, 421.50000000,  0.80),   -- Priya: MSFT
+    (4, 16, 'BUY',  1,  65100.00000000, 0.55),  -- Marcus: X:BTC-USD
+    (5, 3,  'BUY',  5,  423.10000000,  0.90),   -- Elena: MSFT
+    (6, 11, 'BUY',  60, 59.70000000,   0.25),   -- Daniel: UL
+    (7, 13, 'SELL', 10, 1612.00000000, 0.70),   -- Sofia: INFY.NS
+    (8, 1,  'BUY',  5,  192.10000000,  0.60),   -- Kenji: AAPL
+    (8, 20, 'BUY',  200, 7.20000000,   0.85)    -- Kenji: X:DOT-USD
+) AS t(user_id, instrument_id, side, quantity, price, frac);
+
+-- Non-FILLED orders for the same users; the dashboard should ignore these.
+INSERT INTO order_log (
+    user_id, instrument_id, status_id, reason, side, quantity, submitted_at, executed_at, price
+) VALUES
+    (3, 6, 'ACCEPTED',  NULL,                        'BUY',  10, CURRENT_TIMESTAMP - INTERVAL '5 minutes',  NULL, 136.00000000),
+    (4, 16, 'REJECTED', 'SIX_INSUFFICIENT_FUNDS',    'BUY',  5,  CURRENT_TIMESTAMP - INTERVAL '1 hour',     NULL, 65500.00000000),
+    (6, 11, 'SUBMITTED', NULL,                       'SELL', 20, CURRENT_TIMESTAMP - INTERVAL '15 minutes', NULL, 60.10000000),
+    (7, 13, 'REJECTED', 'FOUR_INSUFFICIENT_QUANTITY', 'SELL', 500, CURRENT_TIMESTAMP - INTERVAL '8 hours',  NULL, 1620.00000000);
