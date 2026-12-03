@@ -5,12 +5,12 @@
 
 .welcome-panel {
 	position: relative;
-	min-height: 100%;
+	min-height: 0;
 	height: 100%;
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
-	padding: clamp(24px, 3vw, 42px) clamp(24px, 4vw, 62px);
+	padding: clamp(20px, 2.4vw, 34px) clamp(24px, 3.2vw, 48px);
 	border-radius: 22px;
 	background: #f2f1e5;
 	color: #004d21;
@@ -51,7 +51,7 @@
 	flex-direction: column;
 	align-items: flex-start;
 	color: #004d21;
-	font: 800 clamp(66px, 7.5vw, 112px)/.79 'Plus Jakarta Sans', sans-serif;
+	font: 800 clamp(84px, 8.5vw, 128px)/.79 'Plus Jakarta Sans', sans-serif;
 	letter-spacing: .015em;
 	text-align: left;
 	text-decoration: none;
@@ -69,21 +69,24 @@
 	flex: 1;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(180px, .85fr);
-	align-items: center;
+	align-items: stretch;
 	gap: clamp(24px, 4vw, 56px);
-	padding: 26px 0 8px;
+	padding: clamp(30px, 5vh, 58px) 0 8px;
 }
 
 .hero-copy {
 	max-width: 470px;
-	align-self: start;
+	display: flex;
+	flex-direction: column;
+	align-self: stretch;
 }
 
 .eyebrow {
 	margin: 0;
 	color: #104b2b;
-	font: 600 clamp(31px, 3.2vw, 48px) 'Plus Jakarta Sans', sans-serif;
+	font: 600 clamp(28px, 3.5vw, 52px)/1.1 'Plus Jakarta Sans', sans-serif;
 	letter-spacing: -.04em;
+	white-space: nowrap;
 }
 
 .hero-description {
@@ -98,7 +101,8 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 14px;
-	margin-top: 28px;
+	margin-top: auto;
+	padding-top: 28px;
 }
 
 .button {
@@ -131,8 +135,8 @@
 
 .goose-art {
 	width: 100%;
-	height: min(58vh, 590px);
-	min-height: 300px;
+	height: min(42vh, 430px);
+	min-height: 190px;
 	align-self: center;
 	justify-self: center;
 	object-fit: cover;
@@ -150,13 +154,19 @@
 	}
 
 	.goose-art {
-		height: min(48vh, 480px);
-		min-height: 240px;
+		height: min(38vh, 350px);
+		min-height: 180px;
 	}
 
 	.brand {
-		font-size: clamp(58px, 6vw, 86px);
+		font-size: clamp(76px, 8vw, 116px);
 	}
+}
+
+@media (max-height: 800px) and (min-width: 701px) {
+	.hero { padding-top: 20px; }
+	.goose-art { height: min(34vh, 300px); min-height: 170px; }
+	.hero-actions { padding-top: 18px; }
 }
 
 @media (max-width: 700px) {
@@ -169,12 +179,16 @@
 	.hero {
 		grid-template-columns: 1fr;
 		gap: 25px;
-		padding: 30px 0 0;
+		padding: 42px 0 0;
 	}
 
+	.brand { font-size: clamp(58px, 13vw, 88px); }
+
 	.eyebrow {
-		font-size: clamp(32px, 8vw, 43px);
+		font-size: clamp(21px, 6.4vw, 36px);
 	}
+
+	.hero-actions { margin-top: 12px; padding-top: 0; }
 
 	.hero-description {
 		font-size: 14px;
@@ -182,8 +196,8 @@
 
 	.goose-art {
 		width: min(100%, 360px);
-		height: 320px;
+		height: min(28vh, 220px);
 		min-height: 0;
-		max-height: 42vh;
+		max-height: 220px;
 	}
 }

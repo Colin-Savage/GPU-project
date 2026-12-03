@@ -2,10 +2,10 @@ package com.neueda.leap.src.DTOs;
 
 public class HoldingResponse {
     Long userId;
-    Long instrumentId;
+    int instrumentId;
     Integer quantity;
 
-    public HoldingResponse(Long userId, Long instrumentId, Integer quantity) {
+    public HoldingResponse(Long userId, int instrumentId, Integer quantity) {
         this.userId = userId;
         this.instrumentId = instrumentId;
         this.quantity = quantity;
@@ -19,11 +19,11 @@ public class HoldingResponse {
         this.userId = userId;
     }
 
-    public Long getInstrumentId() {
+    public int getInstrumentId() {
         return instrumentId;
     }
 
-    public void setInstrumentId(Long instrumentId) {
+    public void setInstrumentId(int instrumentId) {
         this.instrumentId = instrumentId;
     }
 

@@ -1,0 +1,3 @@
+THIS IS AN EXAMPLE command of what I ran in order to gather information on multiple symbols but with one api call. The json is found in this file.
+
+Command used: Invoke-RestMethod -Uri "https://api.fauxnance.neueda.com/v1/quotes?symbols=AAPL,RELIANCE.NS,MSFT,GOOGL,NVDA,TM,AZN,TCS.NS,HDFCBANK.NS,X:BTC-USD,X:ETH-USD,X:SOL-USD" -Method Get -Headers @{ "X-Api-Key" = <value from first .env line> }

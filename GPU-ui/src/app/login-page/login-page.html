@@ -4,6 +4,7 @@
 		<section class="auth-card">
 			<div class="auth-heading"><h1>Welcome Back</h1><p>Log in to your trading account.</p></div>
 			@if (registrationMessage) { <p class="form-message success" role="status">{{ registrationMessage }}</p> }
+			@if (passwordResetMessage) { <p class="form-message success" role="status">{{ passwordResetMessage }}</p> }
 			<form (ngSubmit)="submit()">
 				<div class="form-field">
 					<label for="login-email">Email address</label>
@@ -13,8 +14,10 @@
 					<label for="login-password">Password</label>
 					<input id="login-password" name="password" type="password" autocomplete="current-password" [(ngModel)]="password" required />
 				</div>
+				<button class="forgot-password-button" type="button" (click)="requestPasswordReset()" [disabled]="isRequestingReset">{{ isRequestingReset ? 'Sending code…' : 'Forgot password' }}</button>
 				<button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Signing in…' : 'Log in' }}</button>
 			</form>
+			@if (resetMessage) { <p class="form-message success" role="status">{{ resetMessage }}</p> }
 			@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
 			<p class="auth-switch">Don't have an account? <a routerLink="/register">Sign up</a></p>
 		</section>

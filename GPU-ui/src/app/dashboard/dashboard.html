@@ -1,27 +1,109 @@
 <main class="workspace-shell">
 	<header class="workspace-header">
-		<a class="brand" routerLink="/" aria-label="Northstar home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
-		<div class="header-right"><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
+		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
+		<div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
 	</header>
 	<section class="dashboard-content">
-		<div class="page-heading"><div><p class="eyebrow">{{ currentDate }}</p><h1>Your dashboard</h1><p class="page-subtitle">A snapshot of your demo portfolio and the market.</p></div><span class="demo-pill"><i></i> DEMO ACCOUNT</span></div>
-		<a class="dashboard-trade-cta" routerLink="/trade"><span class="trade-cta-icon">↗</span><span class="trade-cta-copy"><strong>Ready to make a move?</strong><small>Search stocks and preview a simulated buy or sell order.</small></span><span class="trade-cta-button">Trade <b aria-hidden="true">→</b></span></a>
-		<section class="summary-grid" aria-label="Portfolio summary">
-			<article class="summary-card balance-card"><div class="card-heading"><span>Portfolio value</span><span class="mini-icon">◈</span></div><strong>$24,680.50</strong><p><span class="positive">↗ 2.48%</span> <span>past month</span></p><div class="balance-sparkline" aria-hidden="true"><svg viewBox="0 0 240 48" preserveAspectRatio="none"><path d="M0 38 C24 32 31 39 52 27 S85 31 105 18 S138 24 158 15 S193 24 213 6 S229 10 240 2" fill="none" stroke="#87bd8e" stroke-width="2"/></svg></div></article>
-			<article class="summary-card"><div class="card-heading"><span>Today's change</span><span class="mini-icon pale">↗</span></div><strong class="positive large">+$318.42</strong><p><span class="positive">+1.31%</span> <span>since market open</span></p><div class="card-footnote">Compared with previous close</div></article>
-			<article class="summary-card"><div class="card-heading"><span>Buying power</span><span class="mini-icon pale">$</span></div><strong>$8,250.00</strong><p><span>Available to invest</span></p><div class="card-footnote">Demo funds for preview</div></article>
-		</section>
-		<section class="dashboard-grid">
-			<article class="panel holdings-panel"><div class="panel-title"><div><h2>Your holdings</h2><p>A quick look at your portfolio</p></div><span class="holdings-count">3 ASSETS</span></div>
-				<div class="holding-row holding-head"><span>ASSET</span><span>SHARES</span><span>VALUE</span><span>DAY</span></div>
-				<div class="holding-row"><span class="asset-cell"><i class="asset-logo apple">A</i><span><b>Apple Inc.</b><small>AAPL</small></span></span><span>12</span><span>$2,146.80</span><em>+1.42%</em></div>
-				<div class="holding-row"><span class="asset-cell"><i class="asset-logo nvidia">N</i><span><b>NVIDIA Corp.</b><small>NVDA</small></span></span><span>8</span><span>$1,128.64</span><em>+2.81%</em></div>
-				<div class="holding-row"><span class="asset-cell"><i class="asset-logo microsoft">M</i><span><b>Microsoft</b><small>MSFT</small></span></span><span>5</span><span>$2,105.25</span><em>+0.64%</em></div>
-				<a class="history-link" routerLink="/order-history">View order history <span>→</span></a>
-			</article>
-			<article class="panel trade-panel"><div class="panel-title"><div><h2>Order history</h2><p>Review your recent demo activity</p></div><span class="trade-mark">↗</span></div>
-				<div class="history-preview"><span class="history-preview-icon">▤</span><span><b>No demo orders yet</b><small>Your simulated orders will be listed here.</small></span></div>
-				<a class="history-link" routerLink="/order-history">View order history <span>→</span></a>
+		<div class="page-heading"><div><p class="eyebrow">{{ currentDate }}</p></div>@if (isSupportView) {<span class="support-view-pill">Viewing {{ supportAccountName }}'s account • Support Mode</span>} @else {<div class="dashboard-badges"><span class="demo-pill"><i></i>@if (isCustomer) {<span class="market-hours">Market Hours: Closes 4:00 PM EST</span>}</span></div>}</div>
+		<section class="dashboard-layout" aria-label="Dashboard overview">
+			<aside class="dashboard-left-column">
+				<article class="dashboard-search-card">
+					<div class="dashboard-search-heading"><h2>Find an instrument</h2><p>Search by ticker symbol, company name or asset class</p></div>
+					<form class="dashboard-stock-search" (ngSubmit)="searchStocks()">
+						<label class="visually-hidden" for="dashboard-stock-search">Search instruments</label>
+						<input id="dashboard-stock-search" name="instrumentSearchTerm" type="search" [(ngModel)]="instrumentSearchTerm" (ngModelChange)="searchPerformed = false" placeholder="Search by ticker or company name" autocomplete="off" />
+						<label class="visually-hidden" for="dashboard-market-filter">Market</label>
+						<select id="dashboard-market-filter" name="marketFilter" [(ngModel)]="marketFilter" (ngModelChange)="searchStocks()">
+							@for (market of markets; track market.value) { <option [value]="market.value">{{ market.label }}</option> }
+						</select>
+						<label class="visually-hidden" for="dashboard-results-limit">Results to show</label>
+						<select id="dashboard-results-limit" name="resultsLimit" [(ngModel)]="resultsLimit" (ngModelChange)="searchStocks()">
+							@for (option of limits; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+						</select>
+						<button type="submit"><span aria-hidden="true">⌕</span> Search</button>
+					</form>
+					@if (searchPerformed && searchResults.length) {
+						<div class="dashboard-search-results" aria-label="Instrument search results">
+							@for (instrument of searchResults; track instrument.instrumentId) {
+								<div class="dashboard-instrument-result" [class.selected]="selectedInstrument?.instrumentId === instrument.instrumentId">
+									<button type="button" class="dashboard-instrument-select" (click)="selectInstrument(instrument)" [attr.aria-pressed]="selectedInstrument?.instrumentId === instrument.instrumentId">
+										<i>{{ instrument.symbol.charAt(0) }}</i><span><b>{{ instrument.symbol }}</b><small>{{ instrument.instrumentName }}</small><small>{{ instrument.assetClass }} · {{ instrument.exchange }} · {{ instrument.currency }}</small></span>
+									</button>
+									@if (selectedInstrument?.instrumentId === instrument.instrumentId) {
+										<div class="dashboard-instrument-action">
+											<span class="instrument-quote">@if (isLoadingInstrumentQuote) { Loading live price… } @else if (selectedInstrumentQuote !== null) { {{ selectedInstrumentQuote | currency:'USD' }} live price } @else { {{ instrumentQuoteError }} }</span>
+											<button type="button" class="instrument-trade-button" [disabled]="isLoadingInstrumentQuote || selectedInstrumentQuote === null" (click)="openInstrument(instrument)" aria-label="Open {{ instrument.symbol }} on trade page">→</button>
+										</div>
+									}
+								</div>
+							}
+						</div>
+					} @else if (searchPerformed && !instrumentsError) {
+						<p class="dashboard-search-message">No matching instruments found.</p>
+					}
+					@if (instrumentsError) { <p class="dashboard-search-message error-message">{{ instrumentsError }}</p> }
+				</article>
+				<img class="dashboard-goose" src="standing-goose.png" alt="A standing goose dressed in a green suit and top hat" />
+			</aside>
+			<section class="dashboard-middle-column" aria-label="Account activity">
+				<section class="summary-grid" aria-label="Portfolio summary">
+					<article class="summary-card summary-combined">
+						<div class="summary-metric"><div class="card-heading"><span>Today's change</span><span class="mini-icon pale">↗</span></div><strong class="positive large">+$318.42</strong><p><span class="positive">+1.31%</span> <span>since market open</span></p><div class="card-footnote">Compared with previous close</div></div>
+						<div class="summary-metric"><div class="card-heading"><span>Cash balance</span><span class="mini-icon pale">$</span></div><strong>{{ cash | currency:'USD' }}</strong><p><span>Available to invest</span></p><div class="card-footnote">Cash balance on your account</div></div>
+					</article>
+				</section>
+				<article class="panel holdings-panel">
+					<div class="panel-title"><div><h2>My Holdings</h2><p>Your positions with current market prices</p></div><span class="holdings-count">{{ holdings.length }} {{ holdings.length === 1 ? 'POSITION' : 'POSITIONS' }}</span></div>
+					@if (isLoading) {
+						<p class="portfolio-message" role="status">Loading your holdings…</p>
+					} @else if (errorMessage) {
+						<p class="portfolio-message error-message" role="alert">Your holdings could not be loaded.</p>
+					} @else if (holdings.length) {
+						<div class="holdings-table-wrap">
+							<div class="holdings-table holdings-table-head"><span>ASSET</span><span>CLASS</span><span>CURRENCY</span><span>SHARES</span><span>PRICE</span><span>DAY CHANGE</span><span>DAY CHANGE %</span><span>MARKET VALUE</span></div>
+							@for (holding of holdings; track holding.instrumentId) {
+								<div class="holdings-table holdings-row">
+									<span class="holding-asset"><strong>{{ holding.ticker }}</strong>@if (holding.name) {<small>{{ holding.name }}</small>}</span>
+									<span>{{ holding.assetClass }}</span>
+									<span>{{ holding.currency }}</span>
+									<span>{{ holding.quantity | number:'1.0-4' }}</span>
+									<span>{{ holding.price !== null ? (holding.price | currency:holding.currency) : 'Unavailable' }}</span>
+									<span [class.daily-change-negative]="holding.dailyChange !== null && holding.dailyChange < 0" [class.daily-change-positive]="holding.dailyChange !== null && holding.dailyChange >= 0">{{ holding.dailyChange !== null ? (holding.dailyChange | currency:holding.currency) : 'Unavailable' }}</span>
+									<span [class.daily-change-negative]="holding.dailyChangePercent !== null && holding.dailyChangePercent < 0" [class.daily-change-positive]="holding.dailyChangePercent !== null && holding.dailyChangePercent >= 0">{{ holding.dailyChangePercent !== null ? ((holding.dailyChangePercent / 100) | percent:'1.2-2') : 'Unavailable' }}</span>
+									<strong>{{ holding.value !== null ? (holding.value | currency:holding.currency) : 'Unavailable' }}</strong>
+								</div>
+							}
+						</div>
+					} @else {
+						<p class="portfolio-message">No holdings yet. Your positions will appear here after you trade.</p>
+					}
+				</article>
+			</section>
+			<article class="panel portfolio-panel">
+				<div class="panel-title"><div><h2>Portfolio breakdown</h2><p>{{ valueBased ? 'Holdings by market value' : 'Holdings by quantity (prices unavailable)' }}</p></div><span class="holdings-count">{{ holdingBreakdown.length }} {{ holdingBreakdown.length === 1 ? 'SLICE' : 'SLICES' }}</span></div>
+				@if (isLoading) {
+					<p class="portfolio-message" role="status">Loading your holdings…</p>
+				} @else if (errorMessage) {
+					<p class="portfolio-message error-message" role="alert">{{ errorMessage }}</p>
+				} @else if (holdingBreakdown.length) {
+					<div class="chart-wrap">
+						<div class="pie-chart" [style.background]="chartBackground" role="img" aria-label="Portfolio allocation by instrument quantity">
+							<div class="chart-center">@if (valueBased) {<small>TOTAL VALUE</small><strong>{{ totalValue | currency:'USD':'symbol':'1.0-0' }}</strong>} @else {<small>TOTAL UNITS</small><strong>{{ totalQuantity | number:'1.0-2' }}</strong>}</div>
+						</div>
+					</div>
+					<ul class="pie-legend" aria-label="Holdings ticker and color legend">
+						@for (slice of holdingBreakdown; track slice.instrumentId) {
+							<li class="legend-item">
+								<span class="legend-ticker"><i class="legend-swatch" [style.background-color]="slice.color" aria-hidden="true"></i><span class="legend-text"><b>{{ slice.ticker }}</b>@if (slice.name) {<small class="legend-name">{{ slice.name }}</small>}</span></span>
+								<span class="legend-quantity">@if (slice.value !== null) { {{ slice.value | currency:'USD':'symbol':'1.0-0' }} } @else { {{ slice.quantity | number:'1.0-2' }} units }</span>
+								<strong>{{ slice.percentage | number:'1.0-1' }}%</strong>
+							</li>
+						}
+					</ul>
+				} @else {
+					<p class="portfolio-message">No holdings yet. Your instrument allocation will appear here after you add a position.</p>
+				}
+				<p class="chart-note">{{ valueBased ? 'Allocation is share quantity multiplied by the latest quote.' : 'Live quotes were unavailable, so allocation falls back to share quantity.' }}</p>
 			</article>
 		</section>
 		<p class="dashboard-disclaimer">Demo portfolio and market data are illustrative only and do not represent real investments.</p>

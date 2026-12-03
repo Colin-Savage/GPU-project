@@ -1,14 +1,18 @@
 package com.neueda.leap.src.repo;
 
+import com.neueda.leap.src.DTOs.ChangeAccountStatusRequest;
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.CustomerRequest;
-import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.InstrumentResponse;
 import com.neueda.leap.src.DTOs.LogEntry;
 import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.DTOs.OrderRequest;
+import com.neueda.leap.src.Enums.AccountStatusEnum;
 
+import com.neueda.leap.src.Enums.OrderSideEnum;
+
+import java.sql.Timestamp;
 import java.util.List;
 
 public interface TradingRepository {
@@ -19,11 +23,15 @@ public interface TradingRepository {
 
     public List<Customer> customers();
 
-    CustomerResponse createCustomer(CustomerRequest request);
+    Customer createCustomer(CustomerRequest request);
 
     Customer getCustomerById(int id);
 
     Customer getCustomerByEmail(String email);
+
+    Customer resetCustomerPassword(String email, String password);
+
+    Customer changeAccountStatus(ChangeAccountStatusRequest change);
 
     // Instrument controller/service methods:
 
@@ -31,25 +39,38 @@ public interface TradingRepository {
 
     InstrumentResponse getInstrumentById(int instrumentId);
 
+    InstrumentResponse getInstrumentBySymbol(String symbol);
+
     // Holdings controller/service methods:
+
+    List<HoldingResponse> getAllHoldings();
 
     List<HoldingResponse> getHoldingsByUserId(int userId);
 
     HoldingResponse getHoldingByUserIdAndInstId(int userId, int instrumentId);
 
-    HoldingResponse buyInstrument(OrderRequest buyRequest, LogEntry log);
+    LogResponse buyInstrument(OrderRequest buyRequest, LogEntry log);
 
-    HoldingResponse sellInstrument(OrderRequest sellRequest, LogEntry log);
+    LogResponse sellInstrument(OrderRequest sellRequest, LogEntry log);
 
     // OrderLog controller/service methods:
 
     LogEntry enterLog(LogEntry log);
 
+    List<LogResponse> getInstrumentHistory(int instId);
+
     List<LogResponse> getUserHistory(int userId);
+
+    List<LogResponse> getAllLogs();
+
+    List<LogResponse> filterLogs(Integer customerId, OrderSideEnum side, Timestamp start, Timestamp end,
+            List<Integer> instrumentIds, boolean ascending);
 
     // Supporting/other methods:
 
-     CustomerResponse deductCash(OrderRequest buyRequest);
+     Customer deductCash(OrderRequest buyRequest);
 
-     CustomerResponse addCash(OrderRequest sellRequest);
+     Customer addCash(OrderRequest sellRequest);
+     
+     void addMoney(int userId);
 }

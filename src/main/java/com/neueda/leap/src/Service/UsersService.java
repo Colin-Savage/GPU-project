@@ -2,7 +2,6 @@ package com.neueda.leap.src.Service;
 
 import com.neueda.leap.src.DTOs.Customer;
 import com.neueda.leap.src.DTOs.CustomerRequest;
-import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.Enums.RoleEnum;
 import com.neueda.leap.src.Exception.EmailConflictException;
 import com.neueda.leap.src.Exception.RegistrationException;
@@ -14,6 +13,7 @@ import org.springframework.context.support.BeanDefinitionDsl.Role;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,13 +23,14 @@ public class UsersService {
     private TradingRepository repository;
     private final Double PROMOTIONAL_CASH = 10000.00;
 
-    public UsersService(TradingRepository repository) {
+    private final PasswordEncoder passwordEncoder;
+
+    public UsersService(TradingRepository repository, PasswordEncoder passwordEncoder) {
         this.repository = repository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public List<Customer> getAllCustomers() {return repository.customers();}
-
-    public ResponseEntity<CustomerResponse> createCustomer(CustomerRequest request) {
+    public ResponseEntity<Customer> createCustomer(CustomerRequest request) {
         if (repository.getCustomerByEmail(request.getEmail()) != null) {
             throw new EmailConflictException("Registration failed");
         }
@@ -41,6 +42,7 @@ public class UsersService {
         } else {
             request.setCash(null);
         }
+        request.setPassword(passwordEncoder.encode(request.getPassword()));
         return new ResponseEntity<>(repository.createCustomer(request), HttpStatus.CREATED);
     }
 
@@ -48,7 +50,7 @@ public class UsersService {
     private boolean isValidRegistration(String email, String password) {
         int at = email.indexOf('@');
         boolean singleAt = at >= 1 && at == email.lastIndexOf('@') && at < email.length() - 1;
-        return singleAt && !email.contains(" ") && !password.contains(" ");
+        return singleAt && !email.contains(" ") && password.length() >= 8 && !password.contains(" ");
     }
 
     public ResponseEntity<Customer> getCustomerById(int id){
@@ -66,5 +68,12 @@ public class UsersService {
             throw new ResourceNotFoundException("No user with that email");
         }
          return new ResponseEntity<>(customer, HttpStatus.OK);
+    }
+
+    public ResponseEntity<Customer> resetCustomerPassword(String email, String password){
+        if (password.length() <= 2){
+            throw new IllegalArgumentException("Bad password");
+        }
+        return new ResponseEntity<>(repository.resetCustomerPassword(email, passwordEncoder.encode(password)), HttpStatus.CREATED);
     }
 }

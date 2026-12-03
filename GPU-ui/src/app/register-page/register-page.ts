@@ -15,7 +15,6 @@ export class RegisterPage {
   readonly roles = [
     { label: 'Customer', value: 'CUSTOMER' },
     { label: 'Support', value: 'SUPPORT' },
-    { label: 'Operations', value: 'OPERATIONS' },
     { label: 'Commercial', value: 'COMMERCIAL' },
     { label: 'Compliance', value: 'COMPLIANCE' },
   ] as const;
@@ -35,6 +34,10 @@ export class RegisterPage {
 
   submit(): void {
     this.errorMessage = '';
+    if (this.password.length < 8) {
+      this.errorMessage = 'Password must be at least 8 characters.';
+      return;
+    }
     if (!this.selectedRole) {
       this.errorMessage = 'Select one role to continue.';
       return;

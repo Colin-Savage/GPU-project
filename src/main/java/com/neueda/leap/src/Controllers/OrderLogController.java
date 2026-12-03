@@ -3,7 +3,6 @@ package com.neueda.leap.src.Controllers;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.neueda.leap.src.DTOs.CustomerRequest;
-import com.neueda.leap.src.DTOs.CustomerResponse;
 import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.Service.LogService;
 import com.neueda.leap.src.Service.TradingService;
@@ -32,4 +31,10 @@ public class OrderLogController {
         ResponseEntity<List<LogResponse>> response = logService.getUserHistory(id);
         return response;
     }
+
+    @GetMapping("/instrument/{id}")
+    public ResponseEntity<List<LogResponse>> getInstrumentHistory(@PathVariable int id){
+        return logService.getInstrumentHistory(id);
+    }
+
 }

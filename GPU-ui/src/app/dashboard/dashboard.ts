@@ -1,18 +1,375 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { CurrencyPipe, DecimalPipe, PercentPipe } from '@angular/common';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
+import { WorkspaceNav } from '../workspace-nav/workspace-nav';
+import { AuthService } from '../services/auth.service';
+import { DevCashService } from '../services/dev-cash.service';
+import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../services/holdings.service';
+import { catchError, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
+
+interface HoldingSlice {
+  instrumentId: number;
+  ticker: string;
+  name: string;
+  assetClass: string;
+  currency: string;
+  quantity: number;
+  price: number | null;
+  dailyChange: number | null;
+  dailyChangePercent: number | null;
+  value: number | null;
+  percentage: number;
+  color: string;
+}
+
+interface QuoteDetails {
+  price: number;
+  change: number | null;
+  changePercent: number | null;
+}
+
+const MAX_SLICES = 7;
+const OTHER_COLOR = '#aab4ac';
 
 @Component({
-  imports: [RouterLink, AccountChip],
+  imports: [FormsModule, RouterLink, AccountChip, WorkspaceNav, DecimalPipe, CurrencyPipe, PercentPipe],
   selector: 'app-dashboard',
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
 })
-export class Dashboard {
+export class Dashboard implements OnInit {
+  private readonly chartColors = ['#287a52', '#d2a84a', '#547fb8', '#b96b55', '#8a70b5', '#55a4a0', '#ce7896', '#81934a'];
+
   readonly currentDate = new Intl.DateTimeFormat('en-US', {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
     year: 'numeric',
   }).format(new Date()).toUpperCase();
+
+  holdingBreakdown: HoldingSlice[] = [];
+  chartBackground = 'conic-gradient(#edf1ec 0% 100%)';
+  totalQuantity = 0;
+  totalValue = 0;
+  valueBased = false;
+  cash = 0;
+  holdings: HoldingSlice[] = [];
+  instruments: Instrument[] = [];
+  instrumentSearchTerm = '';
+  marketFilter = 'ALL';
+  resultsLimit = '10';
+  searchPerformed = false;
+  instrumentsError = '';
+  selectedInstrument: Instrument | null = null;
+  selectedInstrumentQuote: number | null = null;
+  isLoadingInstrumentQuote = false;
+  instrumentQuoteError = '';
+  isLoading = true;
+  errorMessage = '';
+  readonly markets = [
+    { value: 'ALL', label: 'All markets' },
+    { value: 'EQUITY_US', label: 'United States' },
+    { value: 'EQUITY_IN', label: 'Indian' },
+    { value: 'FX', label: 'Foreign Exchange' },
+    { value: 'CRYPTO', label: 'Crypto' },
+  ];
+  readonly limits = [
+    { value: '5', label: 'Show 5' },
+    { value: '10', label: 'Show 10' },
+    { value: '15', label: 'Show 15' },
+    { value: '20', label: 'Show 20' },
+    { value: 'ALL', label: 'Show all' },
+  ];
+
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+  isSupportView = false;
+  readonly isCustomer: boolean;
+  supportAccountName = '';
+  private supportUserId: number | null = null;
+  supportQueryParams: Record<string, string | number> | null = null;
+
+  get brandHomePath(): string {
+    return this.auth.userRole === 'SUPPORT' ? '/support' : this.auth.userRole === 'COMPLIANCE' ? '/compliance' : '/dashboard';
+  }
+
+  constructor(
+    private readonly auth: AuthService,
+    private readonly holdingsService: HoldingsService,
+    private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef,
+    protected readonly devCash: DevCashService,
+  ) {
+    this.isCustomer = auth.userRole === 'CUSTOMER';
+  }
+
+  ngOnInit(): void {
+    this.holdingsService.getInstruments().subscribe({
+      next: (instruments) => {
+        this.instruments = instruments;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.instrumentsError = 'Instruments could not be loaded. Please try again later.';
+        this.cdr.markForCheck();
+      },
+    });
+    const params = this.route.snapshot.queryParamMap;
+    const supportUserId = Number(params.get('supportUserId'));
+    if (this.auth.userRole === 'SUPPORT' && Number.isInteger(supportUserId) && supportUserId > 0) {
+      this.isSupportView = true;
+      this.supportUserId = supportUserId;
+      this.supportAccountName = `${params.get('supportFirstName') ?? ''} ${params.get('supportLastName') ?? ''}`.trim() || 'Customer';
+      this.supportQueryParams = {
+        supportUserId,
+        supportFirstName: params.get('supportFirstName') ?? '',
+        supportLastName: params.get('supportLastName') ?? '',
+      };
+    }
+
+    const email = this.auth.userEmail;
+    if (!this.isSupportView && !email) {
+      this.failToLoad();
+      return;
+    }
+
+    // Only the balance changes, so skip reloading holdings and quotes.
+    const getCustomer = () => this.isSupportView && this.supportUserId !== null
+      ? this.holdingsService.getCustomerById(this.supportUserId)
+      : this.holdingsService.getCustomerByEmail(email!);
+
+    if (!this.isSupportView) {
+      this.devCash.cashAdded$.pipe(
+        switchMap(() => getCustomer()),
+        takeUntilDestroyed(this.destroyRef),
+      ).subscribe((customer) => {
+        this.cash = Number(customer.cash) || 0;
+        this.cdr.markForCheck();
+      });
+    }
+
+    getCustomer().pipe(
+      tap((customer: CustomerIdentity) => {
+        this.cash = Number(customer.cash) || 0;
+        this.cdr.markForCheck();
+      }),
+      switchMap((customer: CustomerIdentity) => forkJoin({
+        holdings: this.holdingsService.getHoldings(customer.clientId),
+        instruments: this.holdingsService.getInstruments(),
+      })),
+      switchMap((data) => this.loadPrices(data.holdings, data.instruments).pipe(
+        map((prices) => ({ ...data, prices })),
+      )),
+    ).subscribe({
+      next: ({ holdings, instruments, prices }) => {
+        this.setBreakdown(holdings, instruments, prices);
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => this.failToLoad(),
+    });
+  }
+
+  get searchResults(): Instrument[] {
+    const query = this.instrumentSearchTerm.trim().toLowerCase();
+    const matches = this.instruments
+      .filter((instrument) => this.marketFilter === 'ALL' || instrument.assetClass === this.marketFilter)
+      .filter((instrument) => !query || instrument.symbol.toLowerCase().includes(query) ||
+        (instrument.instrumentName ?? '').toLowerCase().includes(query) ||
+        instrument.assetClass.toLowerCase().includes(query));
+    return this.resultsLimit === 'ALL' ? matches : matches.slice(0, Number(this.resultsLimit));
+  }
+
+  searchStocks(): void {
+    this.searchPerformed = true;
+  }
+
+  selectInstrument(instrument: Instrument): void {
+    this.selectedInstrument = instrument;
+    this.selectedInstrumentQuote = null;
+    this.instrumentQuoteError = '';
+    this.isLoadingInstrumentQuote = true;
+    this.holdingsService.getQuote(instrument.symbol).subscribe({
+      next: (body) => {
+        if (this.selectedInstrument?.instrumentId !== instrument.instrumentId) return;
+        const price = this.extractPrice(body);
+        this.selectedInstrumentQuote = price;
+        this.instrumentQuoteError = price === null ? 'Live price is unavailable.' : '';
+        this.isLoadingInstrumentQuote = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        if (this.selectedInstrument?.instrumentId !== instrument.instrumentId) return;
+        this.instrumentQuoteError = 'Could not load a live price.';
+        this.isLoadingInstrumentQuote = false;
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  openInstrument(instrument: Instrument): void {
+    if (this.selectedInstrument?.instrumentId !== instrument.instrumentId || this.selectedInstrumentQuote === null) return;
+    void this.router.navigate(['/trade'], {
+      queryParams: { ...this.supportQueryParams, symbol: instrument.symbol, quote: this.selectedInstrumentQuote },
+    });
+  }
+
+  private loadPrices(holdings: Holding[], instruments: Instrument[]): Observable<Record<number, QuoteDetails | null>> {
+    const symbolsById = new Map(instruments.map((instrument) => [instrument.instrumentId, instrument.symbol]));
+    const heldIds = [...new Set(holdings.filter((holding) => holding.quantity > 0).map((holding) => holding.instrumentId))]
+      .filter((id) => symbolsById.has(id));
+    if (!heldIds.length) {
+      return of({});
+    }
+
+    // One batch request covers every held symbol instead of one call per symbol.
+    const symbols = heldIds.map((id) => symbolsById.get(id)!);
+    return this.holdingsService.getQuotes(symbols).pipe(
+      map((body) => this.extractPrices(body)),
+      catchError(() => of(new Map<string, QuoteDetails>())),
+      map((pricesBySymbol) => Object.fromEntries(
+        heldIds.map((id) => [id, pricesBySymbol.get(symbolsById.get(id)!.toUpperCase()) ?? null]),
+      ) as Record<number, QuoteDetails | null>),
+    );
+  }
+
+  private extractPrices(body: unknown): Map<string, QuoteDetails> {
+    const prices = new Map<string, QuoteDetails>();
+    const root = body as Record<string, unknown> | null;
+    const data = (root?.['data'] ?? root) as Record<string, unknown> | unknown[] | null;
+    const list = Array.isArray(data) ? data : (data as Record<string, unknown> | null)?.['quotes'] ?? data;
+
+    if (Array.isArray(list)) {
+      for (const item of list as Record<string, unknown>[]) {
+        const symbol = item?.['symbol'] ?? item?.['ticker'] ?? item?.['s'];
+        const quote = this.extractQuote(item);
+        if (typeof symbol === 'string' && quote !== null) {
+          prices.set(symbol.toUpperCase(), quote);
+        }
+      }
+    } else if (list && typeof list === 'object') {
+      for (const [symbol, value] of Object.entries(list as Record<string, unknown>)) {
+        const quote = typeof value === 'number'
+          ? { price: value, change: null, changePercent: null }
+          : this.extractQuote(value as Record<string, unknown>);
+        if (quote !== null && quote.price > 0) {
+          prices.set(symbol.toUpperCase(), quote);
+        }
+      }
+    }
+    return prices;
+  }
+
+  private extractQuote(body: Record<string, unknown>): QuoteDetails | null {
+    const source = (body?.['quote'] ?? body?.['data'] ?? body) as Record<string, unknown>;
+    const price = this.extractPrice(body);
+    if (price === null) return null;
+    const readNumber = (keys: string[]): number | null => {
+      for (const key of keys) {
+        const value = Number(source?.[key]);
+        if (source?.[key] != null && Number.isFinite(value)) return value;
+      }
+      return null;
+    };
+    return {
+      price,
+      change: readNumber(['change', 'changeAmount', 'd']),
+      changePercent: readNumber(['changePercent', 'change_percentage', 'dp']),
+    };
+  }
+
+  private extractPrice(body: Record<string, unknown>): number | null {
+    const source = (body?.['quote'] ?? body?.['data'] ?? body) as Record<string, unknown>;
+    for (const key of ['price', 'lastPrice', 'last', 'currentPrice', 'regularMarketPrice', 'c']) {
+      const value = Number(source?.[key]);
+      if (source?.[key] != null && Number.isFinite(value) && value > 0) {
+        return value;
+      }
+    }
+    return null;
+  }
+
+  private setBreakdown(holdings: Holding[], instruments: Instrument[], prices: Record<number, QuoteDetails | null>): void {
+    const instrumentsById = new Map(instruments.map((instrument) => [instrument.instrumentId, instrument]));
+    const quantitiesByInstrument = new Map<number, number>();
+    for (const holding of holdings) {
+      if (Number.isFinite(holding.quantity) && holding.quantity > 0) {
+        quantitiesByInstrument.set(
+          holding.instrumentId,
+          (quantitiesByInstrument.get(holding.instrumentId) ?? 0) + holding.quantity,
+        );
+      }
+    }
+
+    // Share counts across asset classes are not comparable, so weight by market value when every price is known.
+    const entries = [...quantitiesByInstrument.entries()].map(([instrumentId, quantity]) => ({
+      instrumentId,
+      quantity,
+      value: prices[instrumentId] != null ? quantity * prices[instrumentId]!.price : null,
+    }));
+    this.valueBased = entries.length > 0 && entries.every((entry) => entry.value !== null);
+    const weight = (entry: { quantity: number; value: number | null }) => (this.valueBased ? entry.value! : entry.quantity);
+    entries.sort((a, b) => weight(b) - weight(a));
+
+    this.totalQuantity = entries.reduce((total, entry) => total + entry.quantity, 0);
+    this.totalValue = this.valueBased ? entries.reduce((total, entry) => total + entry.value!, 0) : 0;
+    const totalWeight = entries.reduce((total, entry) => total + weight(entry), 0);
+
+    const toSlice = (entry: (typeof entries)[number], index: number): HoldingSlice => ({
+      instrumentId: entry.instrumentId,
+      ticker: instrumentsById.get(entry.instrumentId)?.symbol || `Instrument ${entry.instrumentId}`,
+      name: instrumentsById.get(entry.instrumentId)?.instrumentName ?? '',
+      assetClass: instrumentsById.get(entry.instrumentId)?.assetClass ?? '—',
+      currency: instrumentsById.get(entry.instrumentId)?.currency ?? '—',
+      quantity: entry.quantity,
+      price: prices[entry.instrumentId]?.price ?? null,
+      dailyChange: prices[entry.instrumentId]?.change ?? null,
+      dailyChangePercent: prices[entry.instrumentId]?.changePercent ?? null,
+      value: entry.value,
+      percentage: (weight(entry) / totalWeight) * 100,
+      color: this.chartColors[index % this.chartColors.length],
+    });
+
+    // Only a few distinct colors exist, so fold the smallest holdings into one slice.
+    const visible = entries.length > MAX_SLICES + 1 ? entries.slice(0, MAX_SLICES) : entries;
+    const folded = entries.slice(visible.length);
+    this.holdingBreakdown = visible.map(toSlice);
+    this.holdings = entries.map(toSlice);
+    if (folded.length) {
+      const foldedWeight = folded.reduce((total, entry) => total + weight(entry), 0);
+      this.holdingBreakdown.push({
+        instrumentId: -1,
+        ticker: `Other (${folded.length})`,
+        name: 'Smaller holdings',
+        assetClass: '—',
+        currency: '—',
+        quantity: folded.reduce((total, entry) => total + entry.quantity, 0),
+        price: null,
+        dailyChange: null,
+        dailyChangePercent: null,
+        value: this.valueBased ? folded.reduce((total, entry) => total + entry.value!, 0) : null,
+        percentage: (foldedWeight / totalWeight) * 100,
+        color: OTHER_COLOR,
+      });
+    }
+
+    let position = 0;
+    const segments = this.holdingBreakdown.map((slice) => {
+      const start = position;
+      position += slice.percentage;
+      return `${slice.color} ${start.toFixed(2)}% ${position.toFixed(2)}%`;
+    });
+    this.chartBackground = segments.length
+      ? `conic-gradient(${segments.join(', ')})`
+      : 'conic-gradient(#edf1ec 0% 100%)';
+  }
+
+  private failToLoad(): void {
+    this.errorMessage = 'Your holdings could not be loaded. Please try again later.';
+    this.isLoading = false;
+    this.cdr.markForCheck();
+  }
 }
