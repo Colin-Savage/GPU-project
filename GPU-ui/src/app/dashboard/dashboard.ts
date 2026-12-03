@@ -1,23 +1,21 @@
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 import { AuthService } from '../services/auth.service';
 import { DevCashService } from '../services/dev-cash.service';
-import { CustomerIdentity, Holding, HoldingsService, Instrument, OrderLogEntry } from '../services/holdings.service';
+import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../services/holdings.service';
 import { catchError, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
-
-interface RecentOrder extends OrderLogEntry {
-  symbol: string;
-}
 
 interface HoldingSlice {
   instrumentId: number;
   ticker: string;
   name: string;
   quantity: number;
+  price: number | null;
   value: number | null;
   percentage: number;
   color: string;
@@ -27,7 +25,7 @@ const MAX_SLICES = 7;
 const OTHER_COLOR = '#aab4ac';
 
 @Component({
-  imports: [RouterLink, AccountChip, WorkspaceNav, DecimalPipe, CurrencyPipe, DatePipe],
+  imports: [FormsModule, RouterLink, AccountChip, WorkspaceNav, DecimalPipe, CurrencyPipe],
   selector: 'app-dashboard',
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
@@ -48,13 +46,38 @@ export class Dashboard implements OnInit {
   totalValue = 0;
   valueBased = false;
   cash = 0;
-  recentOrders: RecentOrder[] = [];
+  holdings: HoldingSlice[] = [];
+  instruments: Instrument[] = [];
+  instrumentSearchTerm = '';
+  marketFilter = 'ALL';
+  resultsLimit = '10';
+  searchPerformed = false;
+  instrumentsError = '';
+  selectedInstrument: Instrument | null = null;
+  selectedInstrumentQuote: number | null = null;
+  isLoadingInstrumentQuote = false;
+  instrumentQuoteError = '';
   isLoading = true;
   errorMessage = '';
+  readonly markets = [
+    { value: 'ALL', label: 'All markets' },
+    { value: 'EQUITY_US', label: 'United States' },
+    { value: 'EQUITY_IN', label: 'Indian' },
+    { value: 'FX', label: 'Foreign Exchange' },
+    { value: 'CRYPTO', label: 'Crypto' },
+  ];
+  readonly limits = [
+    { value: '5', label: 'Show 5' },
+    { value: '10', label: 'Show 10' },
+    { value: '15', label: 'Show 15' },
+    { value: '20', label: 'Show 20' },
+    { value: 'ALL', label: 'Show all' },
+  ];
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   isSupportView = false;
+  readonly isCustomer: boolean;
   supportAccountName = '';
   private supportUserId: number | null = null;
   supportQueryParams: Record<string, string | number> | null = null;
@@ -66,11 +89,24 @@ export class Dashboard implements OnInit {
   constructor(
     private readonly auth: AuthService,
     private readonly holdingsService: HoldingsService,
+    private readonly router: Router,
     private readonly cdr: ChangeDetectorRef,
     protected readonly devCash: DevCashService,
-  ) {}
+  ) {
+    this.isCustomer = auth.userRole === 'CUSTOMER';
+  }
 
   ngOnInit(): void {
+    this.holdingsService.getInstruments().subscribe({
+      next: (instruments) => {
+        this.instruments = instruments;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.instrumentsError = 'Instruments could not be loaded. Please try again later.';
+        this.cdr.markForCheck();
+      },
+    });
     const params = this.route.snapshot.queryParamMap;
     const supportUserId = Number(params.get('supportUserId'));
     if (this.auth.userRole === 'SUPPORT' && Number.isInteger(supportUserId) && supportUserId > 0) {
@@ -113,15 +149,13 @@ export class Dashboard implements OnInit {
       switchMap((customer: CustomerIdentity) => forkJoin({
         holdings: this.holdingsService.getHoldings(customer.clientId),
         instruments: this.holdingsService.getInstruments(),
-        orders: this.holdingsService.getOrderHistory(customer.clientId),
       })),
       switchMap((data) => this.loadPrices(data.holdings, data.instruments).pipe(
         map((prices) => ({ ...data, prices })),
       )),
     ).subscribe({
-      next: ({ holdings, instruments, orders, prices }) => {
+      next: ({ holdings, instruments, prices }) => {
         this.setBreakdown(holdings, instruments, prices);
-        this.setRecentOrders(orders, instruments);
         this.isLoading = false;
         this.cdr.markForCheck();
       },
@@ -129,12 +163,48 @@ export class Dashboard implements OnInit {
     });
   }
 
-  private setRecentOrders(orders: OrderLogEntry[], instruments: Instrument[]): void {
-    const symbols = new Map(instruments.map((instrument) => [instrument.instrumentId, instrument.symbol]));
-    this.recentOrders = [...orders]
-      .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime())
-      .slice(0, 7)
-      .map((order) => ({ ...order, symbol: symbols.get(order.instrumentId) ?? `Instrument ${order.instrumentId}` }));
+  get searchResults(): Instrument[] {
+    const query = this.instrumentSearchTerm.trim().toLowerCase();
+    const matches = this.instruments
+      .filter((instrument) => this.marketFilter === 'ALL' || instrument.assetClass === this.marketFilter)
+      .filter((instrument) => !query || instrument.symbol.toLowerCase().includes(query) ||
+        (instrument.instrumentName ?? '').toLowerCase().includes(query) ||
+        instrument.assetClass.toLowerCase().includes(query));
+    return this.resultsLimit === 'ALL' ? matches : matches.slice(0, Number(this.resultsLimit));
+  }
+
+  searchStocks(): void {
+    this.searchPerformed = true;
+  }
+
+  selectInstrument(instrument: Instrument): void {
+    this.selectedInstrument = instrument;
+    this.selectedInstrumentQuote = null;
+    this.instrumentQuoteError = '';
+    this.isLoadingInstrumentQuote = true;
+    this.holdingsService.getQuote(instrument.symbol).subscribe({
+      next: (body) => {
+        if (this.selectedInstrument?.instrumentId !== instrument.instrumentId) return;
+        const price = this.extractPrice(body);
+        this.selectedInstrumentQuote = price;
+        this.instrumentQuoteError = price === null ? 'Live price is unavailable.' : '';
+        this.isLoadingInstrumentQuote = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        if (this.selectedInstrument?.instrumentId !== instrument.instrumentId) return;
+        this.instrumentQuoteError = 'Could not load a live price.';
+        this.isLoadingInstrumentQuote = false;
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  openInstrument(instrument: Instrument): void {
+    if (this.selectedInstrument?.instrumentId !== instrument.instrumentId || this.selectedInstrumentQuote === null) return;
+    void this.router.navigate(['/trade'], {
+      queryParams: { ...this.supportQueryParams, symbol: instrument.symbol, quote: this.selectedInstrumentQuote },
+    });
   }
 
   private loadPrices(holdings: Holding[], instruments: Instrument[]): Observable<Record<number, number | null>> {
@@ -223,6 +293,7 @@ export class Dashboard implements OnInit {
       ticker: instrumentsById.get(entry.instrumentId)?.symbol || `Instrument ${entry.instrumentId}`,
       name: instrumentsById.get(entry.instrumentId)?.instrumentName ?? '',
       quantity: entry.quantity,
+      price: prices[entry.instrumentId],
       value: entry.value,
       percentage: (weight(entry) / totalWeight) * 100,
       color: this.chartColors[index % this.chartColors.length],
@@ -232,6 +303,7 @@ export class Dashboard implements OnInit {
     const visible = entries.length > MAX_SLICES + 1 ? entries.slice(0, MAX_SLICES) : entries;
     const folded = entries.slice(visible.length);
     this.holdingBreakdown = visible.map(toSlice);
+    this.holdings = entries.map(toSlice);
     if (folded.length) {
       const foldedWeight = folded.reduce((total, entry) => total + weight(entry), 0);
       this.holdingBreakdown.push({
@@ -239,6 +311,7 @@ export class Dashboard implements OnInit {
         ticker: `Other (${folded.length})`,
         name: 'Smaller holdings',
         quantity: folded.reduce((total, entry) => total + entry.quantity, 0),
+        price: null,
         value: this.valueBased ? folded.reduce((total, entry) => total + entry.value!, 0) : null,
         percentage: (foldedWeight / totalWeight) * 100,
         color: OTHER_COLOR,
