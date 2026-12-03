@@ -41,8 +41,15 @@
 
 			<div class="split">
 			<section class="card">
-				<h2>Top 10 performing stocks</h2>
-				<p class="card-sub">Ranked by traded volume (USD)</p>
+				<div class="stock-table-heading">
+					<div>
+						<h2>Top 10 performing stocks</h2>
+						<p class="card-sub">Ranked by traded volume (USD)</p>
+					</div>
+					<div class="stock-column-headings" aria-hidden="true">
+						<span>PRICE</span><span>CHANGE</span><span>CHANGE %</span>
+					</div>
+				</div>
 				@for (stock of topStocks(); track stock.instrumentId; let i = $index) {
 					<div class="stock-row">
 						<span class="rank">{{ i + 1 }}</span>
@@ -72,7 +79,7 @@
 			<aside class="card side-widget">
 				<small>ACTIVE CLIENTS</small>
 				<strong>{{ activeClients() }}</strong>
-				<p>Traded in the selected period</p>
+				<p>Traded today</p>
 			</aside>
 			</div>
 			</div>
@@ -109,7 +116,7 @@
 
 <ng-template #rangeBar>
 	<div class="range-bar" role="group" aria-label="Time period">
-		@for (r of ranges; track r.id) {
+		@for (r of (view() === 'dashboard' ? dashboardRanges : ranges); track r.id) {
 			<button type="button" [class.active]="range() === r.id" [attr.aria-pressed]="range() === r.id" (click)="range.set(r.id)">{{ r.label }}</button>
 		}
 	</div>

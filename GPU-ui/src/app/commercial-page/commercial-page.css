@@ -22,6 +22,8 @@ h1 { margin: 0; color: #004d21; font: 800 30px 'Manrope', sans-serif; letter-spa
 h2 { margin: 0; color: #004d21; font: 700 15px 'Manrope', sans-serif; }
 .stock-row { display: grid; grid-template-columns: 24px minmax(110px, 1fr) 90px 80px 80px; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #efeee3; font-size: 13px; }
 .stock-row:first-of-type { margin-top: 14px; }
+.stock-table-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+.stock-column-headings { display: grid; grid-template-columns: 90px 80px 80px; gap: 12px; color: #7b9180; font-size: 10px; font-weight: 700; letter-spacing: .5px; text-align: center; }
 .stock-price, .stock-change { text-align: right; font-variant-numeric: tabular-nums; }
 .stock-price { font-weight: 700; }
 .stock-change.up { color: #368759; }
