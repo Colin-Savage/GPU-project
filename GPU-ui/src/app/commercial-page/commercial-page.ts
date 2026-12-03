@@ -1,5 +1,5 @@
 import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { BarChart } from '../charts/bar-chart';
@@ -28,6 +28,68 @@ const hourLabel = (hour: number): string => {
   return `${hour % 12 || 12} ${suffix}`;
 };
 
+// US equity market: Monday-Friday, 9:30 AM to 4:00 PM Eastern. Exchange holidays are not modelled.
+const MARKET_TIME_ZONE = 'America/New_York';
+const MARKET_OPEN_MINUTES = 9 * 60 + 30;
+const MARKET_CLOSE_MINUTES = 16 * 60;
+const MARKET_HOURS = [9, 10, 11, 12, 13, 14, 15];
+const marketClockFormat = new Intl.DateTimeFormat('en-US', {
+  timeZone: MARKET_TIME_ZONE,
+  weekday: 'short',
+  hour: 'numeric',
+  minute: 'numeric',
+  hourCycle: 'h23',
+});
+
+const marketClock = (date: Date): { weekday: string; hour: number; minute: number } => {
+  const parts = marketClockFormat.formatToParts(date);
+  const read = (type: string): string => parts.find((p) => p.type === type)?.value ?? '';
+  return { weekday: read('weekday'), hour: Number(read('hour')), minute: Number(read('minute')) };
+};
+
+const isMarketOpen = (date: Date): boolean => {
+  const { weekday, hour, minute } = marketClock(date);
+  if (weekday === 'Sat' || weekday === 'Sun') {
+    return false;
+  }
+  const minutes = hour * 60 + minute;
+  return minutes >= MARKET_OPEN_MINUTES && minutes < MARKET_CLOSE_MINUTES;
+};
+
+/** True when any part of the hour starting at `start` falls inside market hours. */
+const touchesMarketHours = (start: Date): boolean =>
+  isMarketOpen(start) || isMarketOpen(new Date(start.getTime() + 59 * 60_000));
+
+const marketHourStart = (hour: number): string => (hour === 9 ? '9:30 AM' : hourLabel(hour));
+
+interface StockQuote {
+  price: number;
+  change: number;
+  changePercent: number;
+}
+
+const finite = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+
+const parseQuotes = (body: unknown): Map<string, StockQuote> => {
+  const quotes = new Map<string, StockQuote>();
+  const root = body as { data?: { quotes?: unknown } } | null;
+  const list = root?.data?.quotes;
+  for (const item of Array.isArray(list) ? list : []) {
+    const quote = (item as { quote?: Record<string, unknown> } | null)?.quote;
+    const symbol = (item as { symbol?: unknown } | null)?.symbol;
+    const price = finite(quote?.['price']);
+    const change = finite(quote?.['change']);
+    const changePercent = finite(quote?.['changePercent']);
+    if (typeof symbol === 'string' && price !== null && change !== null && changePercent !== null) {
+      quotes.set(symbol.toUpperCase(), { price, change, changePercent });
+    }
+  }
+  return quotes;
+};
+
+const signedUsd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', signDisplay: 'exceptZero' });
+const signedPercent = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+
 @Component({
   imports: [CurrencyPipe, NgTemplateOutlet, RouterLink, LineChart, BarChart],
   selector: 'app-commercial-page',
@@ -47,7 +109,12 @@ export class CommercialPage implements OnInit {
   private readonly instruments = signal<Instrument[]>([]);
   private readonly allFilled = signal<OrderLogEntry[]>([]);
 
+  protected readonly quotes = signal<ReadonlyMap<string, StockQuote>>(new Map());
+  private readonly requestedQuotes = new Set<string>();
+
   protected readonly formatUsd = formatUsd;
+  protected readonly formatChange = (value: number): string => signedUsd.format(value);
+  protected readonly formatChangePercent = (value: number): string => `${signedPercent.format(value)}%`;
   protected readonly formatCompactUsd = formatCompactUsd;
   protected readonly ranges = RANGES;
   protected readonly fullDate = formatFullDate;
@@ -86,29 +153,35 @@ export class CommercialPage implements OnInit {
   readonly totalTrades = computed(() => this.filled().length);
   readonly totalShares = computed(() => this.filled().reduce((sum, o) => sum + o.quantity, 0));
 
-  private readonly tradesByHour = computed(() => {
-    const counts = Array.from({ length: 24 }, () => 0);
+  private readonly tradesByMarketHour = computed(() => {
+    const counts = new Map<number, number>(MARKET_HOURS.map((hour) => [hour, 0]));
     for (const o of this.filled()) {
-      counts[new Date(o.submittedAt).getHours()]++;
+      const submitted = new Date(o.submittedAt);
+      if (isMarketOpen(submitted)) {
+        const { hour } = marketClock(submitted);
+        counts.set(hour, (counts.get(hour) ?? 0) + 1);
+      }
     }
     return counts;
   });
 
   readonly peakHour = computed(() => {
-    const counts = this.tradesByHour();
-    const max = Math.max(...counts);
-    if (max === 0) {
-      return null;
+    const counts = this.tradesByMarketHour();
+    let best: { hour: number; trades: number } | null = null;
+    for (const hour of MARKET_HOURS) {
+      const trades = counts.get(hour) ?? 0;
+      if (trades > 0 && (!best || trades > best.trades)) {
+        best = { hour, trades };
+      }
     }
-    const hour = counts.indexOf(max);
-    return { range: `${hourLabel(hour)} – ${hourLabel((hour + 1) % 24)}`, trades: max };
+    return best && { range: `${marketHourStart(best.hour)} – ${hourLabel(best.hour + 1)} ET`, trades: best.trades };
   });
 
   readonly hourBars = computed<ChartBar[]>(() =>
-    this.tradesByHour().map((value, hour) => ({
-      label: hourLabel(hour),
-      detail: `${hourLabel(hour)} – ${hourLabel((hour + 1) % 24)}`,
-      value,
+    MARKET_HOURS.map((hour) => ({
+      label: marketHourStart(hour),
+      detail: `${marketHourStart(hour)} – ${hourLabel(hour + 1)} ET`,
+      value: this.tradesByMarketHour().get(hour) ?? 0,
     })),
   );
 
@@ -128,16 +201,22 @@ export class CommercialPage implements OnInit {
   });
 
   readonly topStocks = computed(() => {
-    const symbols = new Map(this.instruments().map((i) => [i.instrumentId, i.symbol]));
-    const volumes = new Map<string, number>();
+    const instruments = new Map(this.instruments().map((i) => [i.instrumentId, i]));
+    const volumes = new Map<number, number>();
     for (const o of this.filled()) {
-      const symbol = symbols.get(o.instrumentId) ?? `#${o.instrumentId}`;
-      volumes.set(symbol, (volumes.get(symbol) ?? 0) + o.price * o.quantity);
+      volumes.set(o.instrumentId, (volumes.get(o.instrumentId) ?? 0) + o.price * o.quantity);
     }
     const top = [...volumes.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
     const max = top[0]?.[1] ?? 1;
-    return top.map(([symbol, volume]) => ({ symbol, volume, share: (volume / max) * 100 }));
+    return top.map(([instrumentId, volume]) => {
+      const instrument = instruments.get(instrumentId);
+      const symbol = instrument?.symbol ?? `#${instrumentId}`;
+      return { instrumentId, symbol, name: instrument?.instrumentName || symbol, volume, share: (volume / max) * 100 };
+    });
   });
+
+  /** Chart buckets to plot: in the hourly (Day) view only hours that overlap market hours. */
+  readonly chartDays = computed(() => (this.hourly() ? this.days().filter(touchesMarketHours) : this.days()));
 
   readonly volumeSeries = computed<ChartSeries[]>(() => {
     const totals = new Map<string, number>();
@@ -145,7 +224,7 @@ export class CommercialPage implements OnInit {
       const key = this.bucketKey(new Date(o.submittedAt));
       totals.set(key, (totals.get(key) ?? 0) + o.price * o.quantity);
     }
-    return [{ name: 'Traded volume', color: 'var(--series-1)', values: this.days().map((d) => totals.get(this.bucketKey(d)) ?? 0) }];
+    return [{ name: 'Traded volume', color: 'var(--series-1)', values: this.chartDays().map((d) => totals.get(this.bucketKey(d)) ?? 0) }];
   });
 
   readonly signupBars = computed<ChartBar[]>(() => {
@@ -160,6 +239,23 @@ export class CommercialPage implements OnInit {
       value: counts.get(this.bucketKey(d)) ?? 0,
     }));
   });
+
+  constructor() {
+    // Fetch quotes only for top-10 symbols that have not been requested yet, in one batch call.
+    effect(() => {
+      const symbols = this.topStocks().map((s) => s.symbol.toUpperCase()).filter((s) => !this.requestedQuotes.has(s));
+      if (!symbols.length) {
+        return;
+      }
+      symbols.forEach((s) => this.requestedQuotes.add(s));
+      untracked(() =>
+        this.api.getQuotes(symbols).subscribe({
+          next: (body) => this.quotes.update((current) => new Map([...current, ...parseQuotes(body)])),
+          error: () => symbols.forEach((s) => this.requestedQuotes.delete(s)),
+        }),
+      );
+    });
+  }
 
   ngOnInit(): void {
     forkJoin({

@@ -14,7 +14,7 @@ export interface AdminCustomer {
 
 @Injectable({ providedIn: 'root' })
 export class CommercialService {
-  private readonly apiUrl = 'http://localhost:8081';
+  private readonly apiUrl = '/api';
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
 
@@ -28,6 +28,13 @@ export class CommercialService {
 
   getInstruments(): Observable<Instrument[]> {
     return this.http.get<Instrument[]>(`${this.apiUrl}/instruments`, { headers: this.headers });
+  }
+
+  getQuotes(symbols: string[]): Observable<unknown> {
+    return this.http.get<unknown>(
+      `${this.apiUrl}/fauxnance/quotes/${symbols.map(encodeURIComponent).join(',')}`,
+      { headers: this.headers },
+    );
   }
 
   private get headers(): HttpHeaders {

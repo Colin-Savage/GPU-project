@@ -43,12 +43,19 @@
 			<section class="card">
 				<h2>Top 10 performing stocks</h2>
 				<p class="card-sub">Ranked by traded volume (USD)</p>
-				@for (stock of topStocks(); track stock.symbol; let i = $index) {
+				@for (stock of topStocks(); track stock.instrumentId; let i = $index) {
 					<div class="stock-row">
 						<span class="rank">{{ i + 1 }}</span>
-						<b>{{ stock.symbol }}</b>
-						<span class="stock-bar"><i [style.width.%]="stock.share"></i></span>
-						<span>{{ stock.volume | currency:'USD':'symbol':'1.0-0' }}</span>
+						<div class="stock-name"><b [title]="stock.name">{{ stock.name }}</b>@if (stock.name !== stock.symbol) {<small>{{ stock.symbol }}</small>}</div>
+						@if (quotes().get(stock.symbol.toUpperCase()); as quote) {
+							<span class="stock-price">{{ quote.price | currency:'USD':'symbol':'1.2-2' }}</span>
+							<span class="stock-change" [class.up]="quote.change > 0" [class.down]="quote.change < 0">{{ formatChange(quote.change) }}</span>
+							<span class="stock-change" [class.up]="quote.change > 0" [class.down]="quote.change < 0">{{ formatChangePercent(quote.changePercent) }}</span>
+						} @else {
+							<span class="stock-price">—</span>
+							<span class="stock-change">—</span>
+							<span class="stock-change">—</span>
+						}
 					</div>
 				} @empty {
 					<p class="card-sub">No trades yet.</p>
@@ -77,8 +84,12 @@
 
 			<section class="card">
 				<h2>Platform performance</h2>
-				<p class="card-sub">Traded volume (USD) per day</p>
-				<app-line-chart [dates]="days()" [series]="volumeSeries()" [area]="true" [baseline]="0" [valueFormat]="formatUsd" [axisFormat]="formatCompactUsd" [dateFormat]="hourly() ? hourTick : null" [tooltipDateFormat]="hourly() ? hourTooltip : fullDate" label="Line chart of traded volume in USD over the selected period" />
+				<p class="card-sub">{{ hourly() ? 'Traded volume (USD) per hour, market hours only (9:30 AM – 4 PM ET, Mon–Fri)' : 'Traded volume (USD) per day' }}</p>
+				@if (chartDays().length) {
+					<app-line-chart [dates]="chartDays()" [series]="volumeSeries()" [area]="true" [baseline]="0" [valueFormat]="formatUsd" [axisFormat]="formatCompactUsd" [dateFormat]="hourly() ? hourTick : null" [tooltipDateFormat]="hourly() ? hourTooltip : fullDate" label="Line chart of traded volume in USD over the selected period" />
+				} @else {
+					<p class="card-sub">The market was closed during this period.</p>
+				}
 			</section>
 
 			<section class="card">
@@ -89,8 +100,8 @@
 
 			<section class="card">
 				<h2>Peak trading hours</h2>
-				<p class="card-sub">Trades executed by hour of day</p>
-				<app-bar-chart [bars]="hourBars()" seriesName="Trades" label="Bar chart of trades executed by hour of day" />
+				<p class="card-sub">Trades executed by hour, market hours only (9:30 AM – 4 PM ET, Mon–Fri)</p>
+				<app-bar-chart [bars]="hourBars()" seriesName="Trades" label="Bar chart of trades executed by hour during market hours" />
 			</section>
 		}
 	</main>
