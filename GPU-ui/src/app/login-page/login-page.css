@@ -161,12 +161,23 @@
 }
 
 .form-message {
-	margin: 14px 0 0;
+	margin: 0;
 	padding: 11px 12px;
 	border-radius: 7px;
 	font-size: 12px;
 	line-height: 1.5;
 }
+
+.message-slot {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 4px;
+	overflow-y: auto;
+}
+
+.top-message-slot { height: 48px; }
+.bottom-message-slot { height: 56px; }
 
 .form-message.error {
 	background: #fff3f1;

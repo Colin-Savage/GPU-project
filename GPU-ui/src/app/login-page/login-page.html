@@ -3,8 +3,10 @@
 		<app-welcome-panel mode="login"></app-welcome-panel>
 		<section class="auth-card">
 			<div class="auth-heading"><h1>Welcome Back</h1><p>Log in to your trading account.</p></div>
-			@if (registrationMessage) { <p class="form-message success" role="status">{{ registrationMessage }}</p> }
-			@if (passwordResetMessage) { <p class="form-message success" role="status">{{ passwordResetMessage }}</p> }
+			<div class="message-slot top-message-slot">
+				@if (registrationMessage) { <p class="form-message success" role="status">{{ registrationMessage }}</p> }
+				@if (passwordResetMessage) { <p class="form-message success" role="status">{{ passwordResetMessage }}</p> }
+			</div>
 			<form (ngSubmit)="submit()">
 				<div class="form-field">
 					<label for="login-email">Email address</label>
@@ -17,8 +19,10 @@
 				<button class="forgot-password-button" type="button" (click)="requestPasswordReset()" [disabled]="isRequestingReset">{{ isRequestingReset ? 'Sending code…' : 'Forgot password' }}</button>
 				<button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Signing in…' : 'Log in' }}</button>
 			</form>
-			@if (resetMessage) { <p class="form-message success" role="status">{{ resetMessage }}</p> }
-			@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
+			<div class="message-slot bottom-message-slot">
+				@if (resetMessage) { <p class="form-message success" role="status">{{ resetMessage }}</p> }
+				@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
+			</div>
 			<p class="auth-switch">Don't have an account? <a routerLink="/register">Sign up</a></p>
 		</section>
 	</main>
