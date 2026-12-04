@@ -1,9 +1,10 @@
 .auth-page {
 	min-height: 100svh;
-	height: 100svh;
+	height: auto;
+	min-height: 100vh;
 	display: flex;
 	flex-direction: column;
-	overflow: hidden;
+	overflow-x: hidden;
 	background: #005226;
 }
 
@@ -192,7 +193,7 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: 18px;
 		padding: 18px;
-		grid-template-rows: minmax(0, 1fr) auto;
+		grid-template-rows: auto auto;
 	}
 
 	app-welcome-panel { min-height: 0; }

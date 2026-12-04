@@ -1,4 +1,4 @@
-.reset-page { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #005226; }
+.reset-page { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #f8f5ed; }
 .reset-card { width: min(100%, 480px); padding: 34px 38px; border-radius: 14px; background: #f2f1e5; color: #32160f; box-shadow: 0 18px 50px #002d1740; }
 .back-link { color: #725e56; font-size: 12px; text-decoration: none; }
 .back-link:hover { color: #004d21; }

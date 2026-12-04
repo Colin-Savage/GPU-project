@@ -31,6 +31,10 @@ export class OrderHistoryPage implements OnInit {
   readonly accountViewRole = signal<'Support' | 'Compliance'>('Support');
   supportQueryParams: Record<string, string | number> | null = null;
 
+  get isCustomer(): boolean {
+    return this.auth.userRole === 'CUSTOMER';
+  }
+
   get brandHomePath(): string {
     return this.auth.userRole === 'SUPPORT' ? '/support' : this.auth.userRole === 'COMPLIANCE' ? '/compliance' : '/dashboard';
   }
