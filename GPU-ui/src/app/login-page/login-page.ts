@@ -15,6 +15,7 @@ import { PasswordResetService } from '../services/password-reset.service';
 export class LoginPage {
   email = '';
   password = '';
+  passwordVisible = false;
   errorMessage = '';
   registrationMessage = '';
   passwordResetMessage = '';
@@ -37,6 +38,16 @@ export class LoginPage {
     }
     if (route.snapshot.queryParamMap.get('passwordReset') === 'success') {
       this.passwordResetMessage = 'Your password was reset successfully. Log in with your new password.';
+    }
+  }
+
+  togglePasswordVisibility(input: HTMLInputElement): void {
+    const selectionStart = input.selectionStart;
+    const selectionEnd = input.selectionEnd;
+    this.passwordVisible = !this.passwordVisible;
+    input.focus();
+    if (selectionStart !== null && selectionEnd !== null) {
+      input.setSelectionRange(selectionStart, selectionEnd);
     }
   }
 

@@ -1,16 +1,19 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
+import { AccountChip } from '../account-chip/account-chip';
 import { AuthService } from '../services/auth.service';
 import { SessionTimeoutService } from '../services/session-timeout.service';
 import { DevCashService } from '../services/dev-cash.service';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, AccountChip],
   selector: 'app-workspace-nav',
   styleUrl: './workspace-nav.css',
   templateUrl: './workspace-nav.html',
 })
 export class WorkspaceNav {
+  @Input() hideHistory = false;
+  menuOpen = false;
   readonly supportMode: boolean;
   readonly supportParams: Record<string, string> | null;
   readonly accountSearchPath: string;
