@@ -22,6 +22,7 @@ export class RegisterPage {
   lastName = '';
   email = '';
   password = '';
+  passwordVisible = false;
   selectedRole: (typeof this.roles)[number]['value'] | '' = '';
   errorMessage = '';
   isSubmitting = false;
@@ -31,6 +32,16 @@ export class RegisterPage {
     private readonly router: Router,
     private readonly cdr: ChangeDetectorRef,
   ) {}
+
+  togglePasswordVisibility(input: HTMLInputElement): void {
+    const selectionStart = input.selectionStart;
+    const selectionEnd = input.selectionEnd;
+    this.passwordVisible = !this.passwordVisible;
+    input.focus();
+    if (selectionStart !== null && selectionEnd !== null) {
+      input.setSelectionRange(selectionStart, selectionEnd);
+    }
+  }
 
   submit(): void {
     this.errorMessage = '';

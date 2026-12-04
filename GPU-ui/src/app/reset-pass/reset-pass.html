@@ -16,11 +16,21 @@
       </div>
       <div class="form-field">
         <label for="reset-password">New password</label>
-        <input id="reset-password" name="password" type="password" autocomplete="new-password" [(ngModel)]="password" required />
+        <div class="password-input-wrap">
+          <input #passwordInput id="reset-password" name="password" [type]="passwordVisible ? 'text' : 'password'" autocomplete="new-password" [(ngModel)]="password" required />
+          <button class="password-toggle" type="button" [attr.aria-label]="passwordVisible ? 'Hide password' : 'Show password'" [attr.aria-pressed]="passwordVisible" (mousedown)="$event.preventDefault()" (click)="togglePasswordVisibility(passwordInput)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>@if (passwordVisible) { <path d="m3 3 18 18"/> }</svg>
+          </button>
+        </div>
       </div>
       <div class="form-field">
         <label for="reset-confirm-password">Confirm new password</label>
-        <input id="reset-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" [(ngModel)]="confirmPassword" required />
+        <div class="password-input-wrap">
+          <input #confirmPasswordInput id="reset-confirm-password" name="confirmPassword" [type]="confirmPasswordVisible ? 'text' : 'password'" autocomplete="new-password" [(ngModel)]="confirmPassword" required />
+          <button class="password-toggle" type="button" [attr.aria-label]="confirmPasswordVisible ? 'Hide password' : 'Show password'" [attr.aria-pressed]="confirmPasswordVisible" (mousedown)="$event.preventDefault()" (click)="togglePasswordVisibility(confirmPasswordInput, true)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>@if (confirmPasswordVisible) { <path d="m3 3 18 18"/> }</svg>
+          </button>
+        </div>
       </div>
       <button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Updating…' : 'Reset password' }}</button>
     </form>

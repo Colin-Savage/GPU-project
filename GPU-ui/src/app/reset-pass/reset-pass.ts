@@ -15,6 +15,8 @@ export class ResetPass {
   code = '';
   password = '';
   confirmPassword = '';
+  passwordVisible = false;
+  confirmPasswordVisible = false;
   errorMessage = '';
   isSubmitting = false;
 
@@ -24,6 +26,20 @@ export class ResetPass {
     private readonly resetService: PasswordResetService,
   ) {
     this.email = route.snapshot.queryParamMap.get('email') ?? '';
+  }
+
+  togglePasswordVisibility(input: HTMLInputElement, confirm = false): void {
+    const selectionStart = input.selectionStart;
+    const selectionEnd = input.selectionEnd;
+    if (confirm) {
+      this.confirmPasswordVisible = !this.confirmPasswordVisible;
+    } else {
+      this.passwordVisible = !this.passwordVisible;
+    }
+    input.focus();
+    if (selectionStart !== null && selectionEnd !== null) {
+      input.setSelectionRange(selectionStart, selectionEnd);
+    }
   }
 
   submit(): void {
