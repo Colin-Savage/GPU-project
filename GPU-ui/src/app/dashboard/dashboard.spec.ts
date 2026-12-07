@@ -176,4 +176,31 @@ describe('Dashboard', () => {
       queryParams: { symbol: 'TCS.BO', quote: 30 },
     });
   });
+
+  it('shows selected Indian search quote daily change in USD and preserves quote percent', () => {
+    const holdingsService = TestBed.inject(HoldingsService);
+    vi.spyOn(holdingsService, 'getQuote').mockImplementation((symbol) => of({
+      response: { data: { quote: symbol === 'FX:USDINR'
+        ? { c: 80 }
+        : { c: 2400, d: -40, dp: -1.67 } } },
+    }));
+    const instrument: Instrument = {
+      instrumentId: 10,
+      symbol: 'INFY.NS',
+      instrumentName: 'Infosys',
+      assetClass: 'EQUITY_IN',
+      exchange: 'NSE',
+      currency: 'INR',
+    };
+
+    component.instruments = [...component.instruments, instrument];
+    component.searchPerformed = true;
+    component.selectInstrument(instrument);
+    fixture.detectChanges();
+
+    expect(component.selectedInstrumentQuote).toBe(30);
+    expect(component.selectedInstrumentDailyChange).toEqual({ change: -0.5, changePercent: -1.67 });
+    expect(component.formatSelectedInstrumentChange()).toBe('$-0.50 (-1.67%)');
+    expect(fixture.nativeElement.textContent).toContain('$-0.50 (-1.67%)');
+  });
 });

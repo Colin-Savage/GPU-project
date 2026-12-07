@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 import { LoginPage } from './login-page/login-page';
-import { authGuard, roleGuard } from './auth/auth.guard';
+import { roleGuard, workspaceLandingGuard } from './auth/auth.guard';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -30,7 +30,13 @@ describe('App', () => {
     }
 
     for (const path of ['dashboard', 'trade', 'order-history']) {
-      expect(routes.find((route) => route.path === path)?.canActivate).toContain(authGuard);
+      expect(routes.find((route) => route.path === path)?.canActivate).toContain(workspaceLandingGuard);
+    }
+  });
+
+  it('uses the workspace landing guard for bare customer workspace routes while retaining contextual support navigation', () => {
+    for (const path of ['dashboard', 'trade', 'order-history']) {
+      expect(routes.find((route) => route.path === path)?.canActivate).toEqual([workspaceLandingGuard]);
     }
   });
 

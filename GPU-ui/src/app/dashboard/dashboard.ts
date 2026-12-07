@@ -79,6 +79,7 @@ export class Dashboard implements OnInit {
   instrumentsError = '';
   selectedInstrument: Instrument | null = null;
   selectedInstrumentQuote: number | null = null;
+  selectedInstrumentDailyChange: { change: number | null; changePercent: number | null } | null = null;
   isLoadingInstrumentQuote = false;
   instrumentQuoteError = '';
   private instrumentQuoteRequestId = 0;
@@ -202,6 +203,7 @@ export class Dashboard implements OnInit {
     this.instrumentQuoteRequestId++;
     this.selectedInstrument = null;
     this.selectedInstrumentQuote = null;
+    this.selectedInstrumentDailyChange = null;
     this.isLoadingInstrumentQuote = false;
     this.instrumentQuoteError = '';
     this.searchPerformed = true;
@@ -211,18 +213,20 @@ export class Dashboard implements OnInit {
     const requestId = ++this.instrumentQuoteRequestId;
     this.selectedInstrument = instrument;
     this.selectedInstrumentQuote = null;
+    this.selectedInstrumentDailyChange = null;
     this.instrumentQuoteError = '';
     this.isLoadingInstrumentQuote = true;
     this.holdingsService.getQuote(instrument.symbol).pipe(timeout({ first: 15000 })).subscribe({
       next: (body) => {
         if (requestId !== this.instrumentQuoteRequestId || this.selectedInstrument?.instrumentId !== instrument.instrumentId) return;
-        const price = this.extractPrice(body);
+        const quote = this.extractQuote(body);
+        const price = quote?.price ?? null;
         if (price === null) {
           this.finishInstrumentQuote(requestId, instrument, null, 'Live price is unavailable.');
           return;
         }
         if (!isIndianMarketSymbol(instrument.symbol)) {
-          this.finishInstrumentQuote(requestId, instrument, price);
+          this.finishInstrumentQuote(requestId, instrument, price, '', quote);
           return;
         }
 
@@ -235,6 +239,10 @@ export class Dashboard implements OnInit {
               instrument,
               usdPrice,
               usdPrice === null ? 'Could not convert the Indian-market quote to USD.' : '',
+              quote ? {
+                ...quote,
+                change: quote.change !== null && usdInrRate !== null && usdInrRate > 0 ? quote.change / usdInrRate : null,
+              } : null,
             );
           },
           error: () => this.finishInstrumentQuote(requestId, instrument, null, 'Could not load the USD/INR conversion rate.'),
@@ -246,12 +254,32 @@ export class Dashboard implements OnInit {
     });
   }
 
-  private finishInstrumentQuote(requestId: number, instrument: Instrument, price: number | null, error = ''): void {
+  private finishInstrumentQuote(
+    requestId: number,
+    instrument: Instrument,
+    price: number | null,
+    error = '',
+    quote: QuoteDetails | null = null,
+  ): void {
     if (requestId !== this.instrumentQuoteRequestId || this.selectedInstrument?.instrumentId !== instrument.instrumentId) return;
     this.selectedInstrumentQuote = price;
+    this.selectedInstrumentDailyChange = quote ? { change: quote.change, changePercent: quote.changePercent } : null;
     this.instrumentQuoteError = error;
     this.isLoadingInstrumentQuote = false;
     this.cdr.markForCheck();
+  }
+
+  formatSelectedInstrumentChange(): string | null {
+    const change = this.selectedInstrumentDailyChange;
+    if (!change) return null;
+    const dollar = change.change === null
+      ? null
+      : `$${change.change >= 0 ? '+' : '-'}${Math.abs(change.change).toFixed(2)}`;
+    const percent = change.changePercent === null
+      ? null
+      : `(${change.changePercent >= 0 ? '+' : '-'}${Math.abs(change.changePercent).toFixed(2)}%)`;
+    const display = [dollar, percent].filter((value): value is string => value !== null).join(' ');
+    return display || null;
   }
 
   openInstrument(instrument: Instrument): void {
@@ -313,21 +341,36 @@ export class Dashboard implements OnInit {
   }
 
   private extractQuote(body: Record<string, unknown>): QuoteDetails | null {
-    const source = (body?.['quote'] ?? body?.['data'] ?? body) as Record<string, unknown>;
     const price = this.extractPrice(body);
     if (price === null) return null;
-    const readNumber = (keys: string[]): number | null => {
-      for (const key of keys) {
-        const value = Number(source?.[key]);
-        if (source?.[key] != null && Number.isFinite(value)) return value;
-      }
-      return null;
-    };
     return {
       price,
-      change: readNumber(['change', 'changeAmount', 'd']),
-      changePercent: readNumber(['changePercent', 'change_percentage', 'dp']),
+      change: this.findQuoteNumber(body, ['change', 'changeAmount', 'd']),
+      changePercent: this.findQuoteNumber(body, ['changePercent', 'change_percentage', 'dp']),
     };
+  }
+
+  private findQuoteNumber(body: unknown, keys: string[], depth = 0): number | null {
+    if (!body || typeof body !== 'object' || depth > 6) return null;
+    if (Array.isArray(body)) {
+      for (const item of body) {
+        const found = this.findQuoteNumber(item, keys, depth + 1);
+        if (found !== null) return found;
+      }
+      return null;
+    }
+    const source = body as Record<string, unknown>;
+    for (const key of keys) {
+      const value = Number(source[key]);
+      if (source[key] != null && Number.isFinite(value)) return value;
+    }
+    for (const value of Object.values(source)) {
+      if (value && typeof value === 'object') {
+        const found = this.findQuoteNumber(value, keys, depth + 1);
+        if (found !== null) return found;
+      }
+    }
+    return null;
   }
 
   private extractPrice(body: Record<string, unknown>): number | null {

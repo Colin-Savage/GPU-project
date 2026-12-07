@@ -19,6 +19,7 @@ export class WorkspaceNav {
   readonly accountSearchPath: string;
   readonly accountSearchLabel: string;
   readonly isComplianceUser: boolean;
+  readonly showDevTools: boolean;
 
   constructor(
     protected readonly timeout: SessionTimeoutService,
@@ -27,6 +28,7 @@ export class WorkspaceNav {
     auth: AuthService,
   ) {
     this.isComplianceUser = auth.userRole === 'COMPLIANCE';
+    this.showDevTools = auth.userRole !== 'SUPPORT' && auth.userRole !== 'COMPLIANCE';
     const params = route.snapshot.queryParamMap;
     const userId = params.get('supportUserId');
     this.supportMode = (auth.userRole === 'SUPPORT' || auth.userRole === 'COMPLIANCE') && !!userId && Number(userId) > 0;

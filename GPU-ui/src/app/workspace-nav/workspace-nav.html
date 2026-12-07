@@ -15,7 +15,7 @@
       @if (!isComplianceUser) { <a routerLink="/trade" [queryParams]="supportParams" routerLinkActive="active" (click)="menuOpen = false">Trade</a> }
       @if (supportMode) { <a [routerLink]="accountSearchPath" (click)="menuOpen = false">{{ accountSearchLabel }}</a> }
     </nav>
-    @if (!isComplianceUser) {
+    @if (showDevTools) {
       <div class="mobile-dev-tools" role="group" aria-label="Developer tools">
         <button type="button" (click)="timeout.startCountdown()">[Timeout]</button>
         <button type="button" (click)="devCash.addMoney()">[+Money]</button>
@@ -25,7 +25,7 @@
     <a class="mobile-logout" routerLink="/" (click)="menuOpen = false">Log out <span aria-hidden="true">↗</span></a>
   </div>
 }
-@if (!isComplianceUser) { <div class="dev-tools" role="group" aria-label="Developer tools">
+@if (showDevTools) { <div class="dev-tools" role="group" aria-label="Developer tools">
   <button type="button" class="dev-button" (click)="timeout.startCountdown()">[Timeout]</button>
   <button type="button" class="dev-button" (click)="devCash.addMoney()">[+Money]</button>
 </div> }
