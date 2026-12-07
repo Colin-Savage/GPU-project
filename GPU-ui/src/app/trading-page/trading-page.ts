@@ -53,6 +53,7 @@ export class TradingPage implements OnInit {
   protected quantity = 1;
   protected orderPrice = 0;
   protected quotes: Record<string, number | 'error' | undefined> = {};
+  protected quoteChanges: Record<string, { change: number | null; changePercent: number | null }> = {};
   protected orderSide: 'Buy' | 'Sell' = 'Buy';
   protected orderMessage = '';
   protected orderError = false;
@@ -133,19 +134,21 @@ export class TradingPage implements OnInit {
     this.confirming = false;
     this.selectedStock = stock;
     this.searchTerm = stock.symbol;
-    this.searchResults = [];
     this.searchPerformed = false;
     this.orderMessage = '';
     const isIndianStock = isIndianMarketSymbol(stock.symbol);
     const cached = this.quotes[stock.symbol];
     this.orderPrice = isIndianStock ? 0 : initialQuote ?? (typeof cached === 'number' ? cached : 0);
-    if (isIndianStock) {
-      this.loadQuote(stock.symbol, true);
-    } else if (initialQuote !== undefined) {
-      this.quotes[stock.symbol] = initialQuote;
-    } else {
-      this.loadQuote(stock.symbol, true);
-    }
+    if (initialQuote !== undefined && !isIndianStock) this.quotes[stock.symbol] = initialQuote;
+    this.loadQuote(stock.symbol, true);
+  }
+
+  protected formatQuoteChange(symbol: string): string | null {
+    const change = this.quoteChanges[symbol];
+    if (!change || change.change === null || change.changePercent === null) return null;
+    const dollarSign = change.change >= 0 ? '+' : '-';
+    const percentSign = change.changePercent >= 0 ? '+' : '-';
+    return `$${dollarSign}${Math.abs(change.change).toFixed(2)} (${percentSign}${Math.abs(change.changePercent).toFixed(2)}%)`;
   }
 
   private loadQuote(symbol: string, force = false): void {
@@ -155,6 +158,7 @@ export class TradingPage implements OnInit {
     this.holdingsService.getQuote(symbol).subscribe({
       next: (body) => {
         const price = this.extractPrice(body);
+        const change = this.extractQuoteChange(body);
         if (price === null) {
           this.quotes[symbol] = 'error';
           this.cdr.markForCheck();
@@ -166,6 +170,10 @@ export class TradingPage implements OnInit {
               const usdInrRate = this.extractPrice(fxBody);
               const usdPrice = usdInrRate !== null && usdInrRate > 0 ? price / usdInrRate : null;
               this.quotes[symbol] = usdPrice !== null ? usdPrice : 'error';
+              this.quoteChanges[symbol] = {
+                change: change.change !== null && usdInrRate !== null && usdInrRate > 0 ? change.change / usdInrRate : null,
+                changePercent: change.changePercent,
+              };
               if (usdPrice !== null && this.selectedStock?.symbol === symbol) {
                 this.orderPrice = usdPrice;
               }
@@ -179,6 +187,7 @@ export class TradingPage implements OnInit {
           return;
         }
         this.quotes[symbol] = price;
+        this.quoteChanges[symbol] = change;
         if (this.selectedStock?.symbol === symbol) {
           this.orderPrice = price;
         }
@@ -191,12 +200,36 @@ export class TradingPage implements OnInit {
     });
   }
 
+  private extractQuoteChange(body: Record<string, unknown>): { change: number | null; changePercent: number | null } {
+    return {
+      change: this.findQuoteNumber(body, ['change', 'changeAmount', 'd']),
+      changePercent: this.findQuoteNumber(body, ['changePercent', 'change_percentage', 'dp']),
+    };
+  }
+
   private extractPrice(body: Record<string, unknown>): number | null {
-    const source = (body?.['quote'] ?? body?.['data'] ?? body) as Record<string, unknown>;
-    for (const key of ['price', 'lastPrice', 'last', 'currentPrice', 'regularMarketPrice', 'c']) {
-      const value = Number(source?.[key]);
-      if (source?.[key] != null && Number.isFinite(value) && value > 0) {
-        return value;
+    return this.findQuoteNumber(body, ['price', 'lastPrice', 'last', 'currentPrice', 'regularMarketPrice', 'c'], true);
+  }
+
+  private findQuoteNumber(body: unknown, keys: string[], positiveOnly = false, depth = 0): number | null {
+    if (!body || typeof body !== 'object' || depth > 6) return null;
+    if (Array.isArray(body)) {
+      for (const entry of body) {
+        const found = this.findQuoteNumber(entry, keys, positiveOnly, depth + 1);
+        if (found !== null) return found;
+      }
+      return null;
+    }
+
+    const source = body as Record<string, unknown>;
+    for (const key of keys) {
+      const value = Number(source[key]);
+      if (source[key] != null && Number.isFinite(value) && (!positiveOnly || value > 0)) return value;
+    }
+    for (const value of Object.values(source)) {
+      if (value && typeof value === 'object') {
+        const found = this.findQuoteNumber(value, keys, positiveOnly, depth + 1);
+        if (found !== null) return found;
       }
     }
     return null;
