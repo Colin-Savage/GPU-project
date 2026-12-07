@@ -23,3 +23,31 @@
 .confirm-actions .cancel-button { background: #d64545; }
 .confirm-actions .cancel-button:hover:not(:disabled) { background: #b53030; }
 .market-filter { flex: 0 0 auto; height: 44px; padding: 0 10px; border: 1px solid #dfe6de; border-radius: 8px; background: #fff; color: #354139; font: inherit; font-size: 12px; }.market-filter:focus-visible { outline: 2px solid #176b4a; outline-offset: 1px; }@media (max-width: 600px) { .stock-search { flex-wrap: wrap; }.market-filter { width: 100%; } }
+
+/* Prevent workspace cards and search controls from forcing page overflow. */
+.trading-content, .trading-layout, .trade-workspace, .trade-sidebar, .trade-card, .side-card { min-width: 0; }
+.stock-search input { flex: 1 1 220px; }
+.search-results { max-width: 100%; }
+
+@media (max-width: 900px) {
+	.trading-layout { grid-template-columns: minmax(0, 1.35fr) minmax(250px, .8fr); gap: 12px; }
+	.trade-card, .side-card { padding: 18px; }
+}
+
+@media (max-width: 760px) {
+	.trading-content { width: calc(100% - 36px); }
+	.trading-layout { grid-template-columns: minmax(0, 1fr); }
+	.trade-sidebar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+	.order-summary { grid-row: auto; }
+	.page-heading { flex-wrap: wrap; }
+}
+
+@media (max-width: 560px) {
+	.trading-content { width: calc(100% - 28px); padding-top: 22px; }
+	.trade-sidebar { grid-template-columns: minmax(0, 1fr); }
+	.stock-search input, .stock-search .search-button, .stock-search .market-filter { flex: 1 1 100%; width: 100%; }
+	.selected-stock { align-items: flex-start; flex-direction: column; }
+	.selected-price { text-align: left; }
+	.confirm-actions { flex-direction: column; }
+	.page-heading .support-view-pill, .page-heading .demo-pill { max-width: 100%; white-space: normal; }
+}

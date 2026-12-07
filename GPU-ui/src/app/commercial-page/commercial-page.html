@@ -1,11 +1,22 @@
 <div class="commercial-shell">
 	<aside class="sidebar">
 		<a class="brand" routerLink="/commercial"><span>GOLDEN</span><span>GOO<b>$</b>E</span></a>
+		<button type="button" class="commercial-menu-toggle" aria-label="Toggle navigation menu" [attr.aria-expanded]="mobileMenuOpen" (click)="mobileMenuOpen = !mobileMenuOpen"><span></span><span></span><span></span></button>
 		<nav aria-label="Commercial navigation">
 			<button type="button" [class.active]="view() === 'dashboard'" (click)="view.set('dashboard')">Dashboard</button>
 			<button type="button" [class.active]="view() === 'analytics'" (click)="view.set('analytics')">Analytics</button>
 		</nav>
 		<button type="button" class="logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
+		@if (mobileMenuOpen) {
+			<div class="commercial-mobile-menu">
+				<nav aria-label="Mobile commercial navigation">
+					<button type="button" [class.active]="view() === 'dashboard'" (click)="view.set('dashboard'); mobileMenuOpen = false">Dashboard</button>
+					<button type="button" [class.active]="view() === 'analytics'" (click)="view.set('analytics'); mobileMenuOpen = false">Analytics</button>
+				</nav>
+				<span class="commercial-user">{{ userDisplayName }}</span>
+				<button type="button" class="mobile-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
+			</div>
+		}
 	</aside>
 
 	<main class="content">
