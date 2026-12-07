@@ -48,7 +48,7 @@
 			<section class="dashboard-middle-column" aria-label="Account activity">
 				<section class="summary-grid" aria-label="Portfolio summary">
 					<article class="summary-card summary-combined">
-						<div class="summary-metric"><div class="card-heading"><span>Today's change</span><span class="mini-icon pale">↗</span></div><strong class="positive large">+$318.42</strong><p><span class="positive">+1.31%</span> <span>since market open</span></p><div class="card-footnote">Compared with previous close</div></div>
+						<div class="summary-metric"><div class="card-heading"><span>Today's change</span><span class="mini-icon pale">↗</span></div>@if (portfolioDailyChange !== null && portfolioChangeCurrency) {<strong class="large" [class.positive]="portfolioDailyChange >= 0" [class.daily-change-negative]="portfolioDailyChange < 0">{{ portfolioDailyChange | currency:portfolioChangeCurrency:'symbol':'1.2-2' }}</strong><p>@if (portfolioDailyChangePercent !== null) {<span [class.positive]="portfolioDailyChangePercent >= 0" [class.daily-change-negative]="portfolioDailyChangePercent < 0">{{ (portfolioDailyChangePercent / 100) | percent:'1.2-2' }}</span>} @else {<span>Unavailable</span>} <span>vs. previous close</span></p>} @else {<strong class="large">Unavailable</strong><p><span>Complete quotes in one currency required</span></p>}<div class="card-footnote">Based on your portfolio holdings</div></div>
 						<div class="summary-metric"><div class="card-heading"><span>Cash balance</span><span class="mini-icon pale">$</span></div><strong>{{ cash | currency:'USD' }}</strong><p><span>Available to invest</span></p><div class="card-footnote">Cash balance on your account</div></div>
 					</article>
 				</section>

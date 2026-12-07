@@ -60,6 +60,9 @@ describe('Dashboard', () => {
       { ticker: 'X:BTC-USD', quantity: 1, price: 700, dailyChange: -12, dailyChangePercent: -1.69, value: 700, assetClass: 'CRYPTO', currency: 'USD' },
       { ticker: 'AAPL', quantity: 3, price: 100, dailyChange: 2.5, dailyChangePercent: 2.56, value: 300, assetClass: 'EQUITY_US', currency: 'USD' },
     ]);
+    expect(component.portfolioDailyChange).toBe(-9.5);
+    expect(component.portfolioDailyChangePercent).toBeCloseTo(0.87);
+    expect(component.portfolioChangeCurrency).toBe('USD');
   });
 
   it('filters instruments using ticker, name, and selected market', () => {

@@ -54,6 +54,9 @@ export class Dashboard implements OnInit {
   chartBackground = 'conic-gradient(#edf1ec 0% 100%)';
   totalQuantity = 0;
   totalValue = 0;
+  portfolioDailyChange: number | null = null;
+  portfolioDailyChangePercent: number | null = null;
+  portfolioChangeCurrency: string | null = null;
   valueBased = false;
   cash = 0;
   holdings: HoldingSlice[] = [];
@@ -317,6 +320,21 @@ export class Dashboard implements OnInit {
     this.totalQuantity = entries.reduce((total, entry) => total + entry.quantity, 0);
     this.totalValue = this.valueBased ? entries.reduce((total, entry) => total + entry.value!, 0) : 0;
     const totalWeight = entries.reduce((total, entry) => total + weight(entry), 0);
+
+    const dailyChanges = entries
+      .map((entry) => prices[entry.instrumentId]?.change)
+      .filter((change): change is number => change !== null && change !== undefined && Number.isFinite(change));
+    const dailyChangePercents = entries
+      .map((entry) => prices[entry.instrumentId]?.changePercent)
+      .filter((change): change is number => change !== null && change !== undefined && Number.isFinite(change));
+    const currencies = new Set(entries.map((entry) => instrumentsById.get(entry.instrumentId)?.currency).filter(Boolean));
+    this.portfolioChangeCurrency = currencies.size === 1 ? [...currencies][0]! : 'USD';
+    this.portfolioDailyChange = dailyChanges.length
+      ? dailyChanges.reduce((total, change) => total + change, 0)
+      : null;
+    this.portfolioDailyChangePercent = dailyChangePercents.length
+      ? dailyChangePercents.reduce((total, change) => total + change, 0)
+      : null;
 
     const toSlice = (entry: (typeof entries)[number], index: number): HoldingSlice => ({
       instrumentId: entry.instrumentId,
