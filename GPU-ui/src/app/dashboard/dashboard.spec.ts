@@ -3,7 +3,7 @@ import { Dashboard } from './dashboard';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { AuthService } from '../services/auth.service';
-import { HoldingsService } from '../services/holdings.service';
+import { Holding, HoldingsService, Instrument } from '../services/holdings.service';
 import { Router } from '@angular/router';
 
 describe('Dashboard', () => {
@@ -63,6 +63,31 @@ describe('Dashboard', () => {
     expect(component.portfolioDailyChange).toBe(-9.5);
     expect(component.portfolioDailyChangePercent).toBeCloseTo(0.87);
     expect(component.portfolioChangeCurrency).toBe('USD');
+  });
+
+  it('converts .NS holding display values from INR to USD using the FX:USDINR rate', () => {
+    const indianInstrument: Instrument = {
+      instrumentId: 3,
+      symbol: 'INFY.NS',
+      instrumentName: 'Infosys',
+      assetClass: 'EQUITY_IN',
+      exchange: 'NSE',
+      currency: 'INR',
+    };
+    const indianHolding: Holding = { userId: 7, instrumentId: 3, quantity: 2 };
+    const internals = component as unknown as {
+      setBreakdown: (holdings: Holding[], instruments: Instrument[], prices: Record<number, { price: number; change: number; changePercent: number }>, usdInrRate: number) => void;
+    };
+
+    internals.setBreakdown([indianHolding], [indianInstrument], {
+      3: { price: 1500, change: 30, changePercent: 2 },
+    }, 75);
+
+    expect(component.holdings[0].currency).toBe('INR');
+    expect(component.holdings[0].displayCurrency).toBe('USD');
+    expect(component.holdings[0].displayPrice).toBe(20);
+    expect(component.holdings[0].displayDailyChange).toBeCloseTo(0.4);
+    expect(component.holdings[0].displayValue).toBe(40);
   });
 
   it('filters instruments using ticker, name, and selected market', () => {
