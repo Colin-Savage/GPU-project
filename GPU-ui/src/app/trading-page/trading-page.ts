@@ -8,6 +8,8 @@ import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../servi
 import { DevCashService } from '../services/dev-cash.service';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 
+const isIndianMarketSymbol = (symbol: string): boolean => /\.(NS|BO)$/i.test(symbol);
+
 @Component({
   imports: [FormsModule, RouterLink, AccountChip, WorkspaceNav],
   selector: 'app-trading-page',
@@ -134,9 +136,12 @@ export class TradingPage implements OnInit {
     this.searchResults = [];
     this.searchPerformed = false;
     this.orderMessage = '';
+    const isIndianStock = isIndianMarketSymbol(stock.symbol);
     const cached = this.quotes[stock.symbol];
-    this.orderPrice = initialQuote ?? (typeof cached === 'number' ? cached : 0);
-    if (initialQuote !== undefined) {
+    this.orderPrice = isIndianStock ? 0 : initialQuote ?? (typeof cached === 'number' ? cached : 0);
+    if (isIndianStock) {
+      this.loadQuote(stock.symbol, true);
+    } else if (initialQuote !== undefined) {
       this.quotes[stock.symbol] = initialQuote;
     } else {
       this.loadQuote(stock.symbol, true);
@@ -150,8 +155,31 @@ export class TradingPage implements OnInit {
     this.holdingsService.getQuote(symbol).subscribe({
       next: (body) => {
         const price = this.extractPrice(body);
-        this.quotes[symbol] = price ?? 'error';
-        if (price !== null && this.selectedStock?.symbol === symbol) {
+        if (price === null) {
+          this.quotes[symbol] = 'error';
+          this.cdr.markForCheck();
+          return;
+        }
+        if (isIndianMarketSymbol(symbol)) {
+          this.holdingsService.getQuote('FX:USDINR').subscribe({
+            next: (fxBody) => {
+              const usdInrRate = this.extractPrice(fxBody);
+              const usdPrice = usdInrRate !== null && usdInrRate > 0 ? price / usdInrRate : null;
+              this.quotes[symbol] = usdPrice !== null ? usdPrice : 'error';
+              if (usdPrice !== null && this.selectedStock?.symbol === symbol) {
+                this.orderPrice = usdPrice;
+              }
+              this.cdr.markForCheck();
+            },
+            error: () => {
+              this.quotes[symbol] = 'error';
+              this.cdr.markForCheck();
+            },
+          });
+          return;
+        }
+        this.quotes[symbol] = price;
+        if (this.selectedStock?.symbol === symbol) {
           this.orderPrice = price;
         }
         this.cdr.markForCheck();
