@@ -28,7 +28,7 @@ public class LogService {
 
     public ResponseEntity<List<LogResponse>> getInstrumentHistory(int instId){
         if (repository.getInstrumentById(instId) == null){
-            throw new ResourceNotFoundException("No user with that id");
+            throw new ResourceNotFoundException("No instrument with that id");
         }
         return new ResponseEntity<>(repository.getInstrumentHistory(instId), HttpStatus.OK);
     }

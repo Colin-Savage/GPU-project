@@ -65,6 +65,10 @@ export class TradingPage implements OnInit {
     return this.auth.userRole === 'SUPPORT' ? '/support' : this.auth.userRole === 'COMPLIANCE' ? '/compliance' : '/dashboard';
   }
 
+  protected get isCustomer(): boolean {
+    return this.auth.userRole === 'CUSTOMER';
+  }
+
   ngOnInit(): void {
     const params = this.route.snapshot.queryParamMap;
     const supportUserId = Number(params.get('supportUserId'));
@@ -81,6 +85,14 @@ export class TradingPage implements OnInit {
     this.holdingsService.getInstruments().subscribe({
       next: (instruments) => {
         this.instruments = instruments;
+        const requestedSymbol = this.route.snapshot.queryParamMap.get('symbol');
+        const requestedInstrument = requestedSymbol
+          ? instruments.find((instrument) => instrument.symbol.toLowerCase() === requestedSymbol.toLowerCase())
+          : undefined;
+        if (requestedInstrument) {
+          const requestedQuote = Number(this.route.snapshot.queryParamMap.get('quote'));
+          this.selectStock(requestedInstrument, Number.isFinite(requestedQuote) && requestedQuote > 0 ? requestedQuote : undefined);
+        }
         this.cdr.markForCheck();
       },
       error: () => {
@@ -115,7 +127,7 @@ export class TradingPage implements OnInit {
     }
   }
 
-  protected selectStock(stock: Instrument): void {
+  protected selectStock(stock: Instrument, initialQuote?: number): void {
     this.confirming = false;
     this.selectedStock = stock;
     this.searchTerm = stock.symbol;
@@ -123,8 +135,12 @@ export class TradingPage implements OnInit {
     this.searchPerformed = false;
     this.orderMessage = '';
     const cached = this.quotes[stock.symbol];
-    this.orderPrice = typeof cached === 'number' ? cached : 0;
-    this.loadQuote(stock.symbol, true);
+    this.orderPrice = initialQuote ?? (typeof cached === 'number' ? cached : 0);
+    if (initialQuote !== undefined) {
+      this.quotes[stock.symbol] = initialQuote;
+    } else {
+      this.loadQuote(stock.symbol, true);
+    }
   }
 
   private loadQuote(symbol: string, force = false): void {

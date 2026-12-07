@@ -50,7 +50,7 @@ public class UsersService {
     private boolean isValidRegistration(String email, String password) {
         int at = email.indexOf('@');
         boolean singleAt = at >= 1 && at == email.lastIndexOf('@') && at < email.length() - 1;
-        return singleAt && !email.contains(" ") && !password.contains(" ");
+        return singleAt && !email.contains(" ") && password.length() >= 8 && !password.contains(" ");
     }
 
     public ResponseEntity<Customer> getCustomerById(int id){

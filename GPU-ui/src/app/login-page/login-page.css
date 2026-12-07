@@ -1,9 +1,10 @@
 .auth-page {
 	min-height: 100svh;
-	height: 100svh;
+	height: auto;
+	min-height: 100vh;
 	display: flex;
 	flex-direction: column;
-	overflow: hidden;
+	overflow-x: hidden;
 	background: #005226;
 }
 
@@ -99,6 +100,29 @@
 	font-size: 14px;
 }
 
+.password-input-wrap { position: relative; }
+.password-input-wrap input { padding-right: 46px; }
+.password-input-wrap input::-ms-reveal { display: none; }
+.password-toggle {
+	position: absolute;
+	top: 50%;
+	right: 10px;
+	width: 28px;
+	height: 28px;
+	display: grid;
+	place-items: center;
+	padding: 4px;
+	transform: translateY(-50%);
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: #536057;
+	cursor: pointer;
+}
+.password-toggle:hover { background: #e9e9dc; color: #004d21; }
+.password-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.password-toggle:focus-visible { outline: 2px solid #004d21; outline-offset: 1px; }
+
 .auth-card input:focus {
 	border-color: #004d21;
 	outline: 3px solid #004d2124;
@@ -129,6 +153,21 @@
 	cursor: wait;
 }
 
+.forgot-password-button {
+	align-self: flex-end;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #004d21;
+	cursor: pointer;
+	font-size: 12px;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.forgot-password-button:disabled { opacity: .65; cursor: wait; }
+
 .auth-switch {
 	margin: 20px 0 0;
 	color: #32160f;
@@ -145,12 +184,23 @@
 }
 
 .form-message {
-	margin: 14px 0 0;
+	margin: 0;
 	padding: 11px 12px;
 	border-radius: 7px;
 	font-size: 12px;
 	line-height: 1.5;
 }
+
+.message-slot {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 4px;
+	overflow-y: auto;
+}
+
+.top-message-slot { height: 48px; }
+.bottom-message-slot { height: 56px; }
 
 .form-message.error {
 	background: #fff3f1;
@@ -177,7 +227,7 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: 18px;
 		padding: 18px;
-		grid-template-rows: minmax(0, 1fr) auto;
+		grid-template-rows: auto auto;
 	}
 
 	app-welcome-panel { min-height: 0; }

@@ -81,7 +81,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                     .requestMatchers("/public", "/public/**").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/auth/login", "/customer").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/password-reset/**", "/customer").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer((OAuth2ResourceServerConfigurer<HttpSecurity> oauth2) ->
                         oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(authenticationConverter)));

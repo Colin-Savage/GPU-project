@@ -1,0 +1,41 @@
+<main class="reset-page">
+  <section class="reset-card" aria-labelledby="reset-heading">
+    <a class="back-link" routerLink="/login">← Back to log in</a>
+    <p class="eyebrow">ACCOUNT RECOVERY</p>
+    <h1 id="reset-heading">Reset your password</h1>
+    <p class="intro">Enter the code sent to your email and choose a new password.</p>
+
+    <form (ngSubmit)="submit()">
+      <div class="form-field">
+        <label for="reset-email">Email address</label>
+        <input id="reset-email" name="email" type="email" [(ngModel)]="email" autocomplete="email" required />
+      </div>
+      <div class="form-field">
+        <label for="reset-code">Email verification code</label>
+        <input id="reset-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" [(ngModel)]="code" required />
+      </div>
+      <div class="form-field">
+        <label for="reset-password">New password</label>
+        <div class="password-input-wrap">
+          <input #passwordInput id="reset-password" name="password" [type]="passwordVisible ? 'text' : 'password'" autocomplete="new-password" [(ngModel)]="password" required />
+          <button class="password-toggle" type="button" [attr.aria-label]="passwordVisible ? 'Hide password' : 'Show password'" [attr.aria-pressed]="passwordVisible" (mousedown)="$event.preventDefault()" (click)="togglePasswordVisibility(passwordInput)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>@if (passwordVisible) { <path d="m3 3 18 18"/> }</svg>
+          </button>
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="reset-confirm-password">Confirm new password</label>
+        <div class="password-input-wrap">
+          <input #confirmPasswordInput id="reset-confirm-password" name="confirmPassword" [type]="confirmPasswordVisible ? 'text' : 'password'" autocomplete="new-password" [(ngModel)]="confirmPassword" required />
+          <button class="password-toggle" type="button" [attr.aria-label]="confirmPasswordVisible ? 'Hide password' : 'Show password'" [attr.aria-pressed]="confirmPasswordVisible" (mousedown)="$event.preventDefault()" (click)="togglePasswordVisibility(confirmPasswordInput, true)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>@if (confirmPasswordVisible) { <path d="m3 3 18 18"/> }</svg>
+          </button>
+        </div>
+      </div>
+      <button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Updating…' : 'Reset password' }}</button>
+    </form>
+
+    @if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
+    <p class="code-note">The verification code expires after 10 minutes.</p>
+  </section>
+</main>

@@ -11,3 +11,30 @@
 .history-panel { overflow: hidden; border: 1px solid #e6ebe4; border-radius: 11px; background: #fff; }.history-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 21px 23px; border-bottom: 1px solid #edf0ec; }.history-toolbar h2 { margin: 0; font: 700 14px 'Manrope', sans-serif; }.history-toolbar p { margin: 5px 0 0; color: #8d9990; font-size: 10px; }.order-count { color: #99a49b; font-size: 8px; font-weight: 700; letter-spacing: .8px; }.history-table { display: grid; grid-template-columns: 1fr .7fr 1.5fr .8fr 1fr 1.3fr; gap: 12px; align-items: center; }.history-row { padding: 14px 23px; border-bottom: 1px solid #f1f4f0; font-size: 12px; }.order-symbol { font-weight: 700; }.order-side { color: #317b51; font-weight: 700; }.order-side.side-sell { color: #b96b55; }.status-pill { display: inline-block; padding: 3px 8px; border-radius: 10px; background: #edf5e9; color: #317b51; font-size: 9px; letter-spacing: .5px; }.status-pill.status-rejected { background: #f8e9e5; color: #b96b55; }.order-reason { display: block; margin-top: 4px; color: #8d9990; font-size: 9px; text-transform: capitalize; }.history-table-head { padding: 14px 23px; border-bottom: 1px solid #edf0ec; color: #a1aaa3; font-size: 8px; font-weight: 700; letter-spacing: .7px; }.empty-state { min-height: 290px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px; text-align: center; }.empty-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: #edf5e9; color: #5e9668; font-size: 20px; }.empty-state h3 { margin: 16px 0 0; font: 700 16px 'Manrope', sans-serif; }.empty-state p { margin: 7px 0 16px; color: #89958c; font-size: 11px; }.empty-state a { color: #317b51; font-size: 10px; font-weight: 700; text-decoration: none; }.empty-state a:hover { color: #14573a; }.empty-state a span { padding-left: 5px; }.dashboard-disclaimer { margin: 17px 0 0; color: #a0aaa2; font-size: 9px; }.header-right { display: flex; align-items: center; gap: 24px; }.dashboard-link { color: #6d7a70; font-size: 12px; text-decoration: none; }.dashboard-link:hover { color: var(--green); }.logout-link { color: #6d7a70; font-size: 12px; text-decoration: none; }.logout-link:hover { color: var(--green); }
 @media (max-width: 560px) { .history-content { width: calc(100% - 34px); padding-top: 27px; }.page-heading { align-items: flex-start; gap: 12px; }.page-heading h1 { font-size: 27px; }.page-subtitle { max-width: 230px; font-size: 11px; }.demo-pill { margin-top: 17px; padding: 7px; font-size: 7px; }.history-table { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }.history-table span:nth-child(n+4) { display: none; }.history-toolbar { padding: 18px; }.history-table-head { padding: 13px 18px; } }
 .order-name { display: block; margin-top: 2px; overflow: hidden; color: #76847a; font-size: 10px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }.history-toolbar { gap: 12px; }.csv-button { padding: 8px 14px; border: 1px solid #cfd8d0; border-radius: 8px; background: #fff; color: #354139; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }.csv-button:hover:not(:disabled) { background: #f4f7f3; }.csv-button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Keep every order field available on phones via a contained horizontal scroller. */
+.history-content, .history-panel { min-width: 0; }
+.history-toolbar { flex-wrap: wrap; }
+.history-toolbar > div { min-width: 0; flex: 1 1 180px; }
+.history-table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.history-table { min-width: 700px; }
+.history-table span { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+	.history-content { width: calc(100% - 36px); }
+	.page-heading { flex-wrap: wrap; }
+	.history-toolbar { justify-content: flex-start; }
+	.csv-button { margin-left: auto; }
+}
+
+@media (max-width: 560px) {
+	.history-content { width: calc(100% - 28px); padding-top: 22px; }
+	.history-panel { overflow: hidden; }
+	.history-table { min-width: 700px; grid-template-columns: minmax(100px, 1fr) minmax(70px, .7fr) minmax(155px, 1.5fr) minmax(85px, .8fr) minmax(100px, 1fr) minmax(120px, 1.3fr); }
+	.history-table span:nth-child(n+4) { display: block; }
+	.history-toolbar { gap: 10px; padding: 16px; }
+	.history-toolbar > div { flex-basis: calc(100% - 4px); }
+	.order-count { margin-right: auto; }
+	.csv-button { margin-left: 0; }
+	.history-table-head { padding-right: 16px; padding-left: 16px; }
+}

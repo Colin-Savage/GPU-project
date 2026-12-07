@@ -1,0 +1,190 @@
+﻿{
+    "data":  {
+                 "quotes":  [
+                                {
+                                    "symbol":  "AAPL",
+                                    "source":  "cache",
+                                    "stale":  false,
+                                    "quote":  {
+                                                  "symbol":  "AAPL",
+                                                  "price":  345.72,
+                                                  "currency":  "USD",
+                                                  "change":  -5.23,
+                                                  "changePercent":  -1.4902407750391793,
+                                                  "previousClose":  350.95,
+                                                  "asOf":  "2026-12-03T20:48:17Z",
+                                                  "marketState":  "unknown"
+                                              }
+                                },
+                                {
+                                    "symbol":  "RELIANCE.NS",
+                                    "source":  "upstream:yahoo",
+                                    "stale":  false,
+                                    "quote":  {
+                                                  "symbol":  "RELIANCE.NS",
+                                                  "price":  1335.7,
+                                                  "currency":  "INR",
+                                                  "change":  -13.4,
+                                                  "changePercent":  -0.9932547624342154,
+                                                  "previousClose":  1349.1,
+                                                  "asOf":  "2026-12-03T09:59:59Z",
+                                                  "marketState":  "unknown"
+                                              }
+                                },
+                                {
+                                    "symbol":  "MSFT",
+                                    "source":  "cache",
+                                    "stale":  false,
+                                    "quote":  {
+                                                  "symbol":  "MSFT",
+                                                  "price":  466.23,
+                                                  "currency":  "USD",
+                                                  "change":  -10.31,
+                                                  "changePercent":  -2.1635119822050615,
+                                                  "previousClose":  476.54,
+                                                  "asOf":  "2026-12-03T20:52:57Z",
+                                                  "marketState":  "unknown"
+                                              }
+                                },
+                                {
+                                    "symbol":  "GOOGL",
+                                    "source":  "cache",
+                                    "stale":  false,
+                                    "quote":  {
+                                                  "symbol":  "GOOGL",
+                                                  "price":  291.22,
+                                                  "currency":  "USD",
+                                                  "change":  -0.41,
+                                                  "changePercent":  -0.14058910263004493,
+                                                  "previousClose":  291.63,
+                                                  "asOf":  "2026-12-03T20:48:18Z",
+                                                  "marketState":  "unknown"
+                                              }
+                                },
+                                {
+                                    "symbol":  "NVDA",
+                                    "source":  "cache",
+                                    "stale":  false,
+                                    "quote":  {
+                                                  "symbol":  "NVDA",
+                                                  "price":  149.904,
+                                                  "currency":  "USD",
+                                                  "change":  -1.816,
+                                                  "changePercent":  -1.1969417347745848,
+                                                  "previousClose":  151.72,
+                                                  "asOf":  "2026-12-03T20:48:12Z",
+                                                  "marketState":  "unknown"
+                                              }
+                                },
+                                {
+                                    "symbol":  "TM",
+                                    "source":  "upstream:yahoo",
+                                    "stale":  false,
+                                    "quote":  {
+                                                  "symbol":  "TM",
+                                                  "price":  212.3,
+                                                  "currency":  "USD",
+                                                  "change":  0.27,
+                                                  "changePercent":  0.12734047068811016,
+                                                  "previousClose":  212.03,
+                                                  "asOf":  "2026-12-03T20:52:46Z",
+                                                  "marketState":  "unknown"
+                                              }
+                                },
+                                {
+                                    "symbol":  "AZN",
+                                    "source":  "upstream:yahoo",
+                                    "stale":  false,
+                                    "quote":  {
+                                                  "symbol":  "AZN",
+                                                  "price":  186.38,
+                                                  "currency":  "USD",
+                                                  "change":  -0.03,
+                                                  "changePercent":  -0.01609355721259589,
+                                                  "previousClose":  186.41,
+                                                  "asOf":  "2026-12-03T20:53:00Z",
+                                                  "marketState":  "unknown"
+                                              }
+                                },
+                                {
+                                    "symbol":  "TCS.NS",
+                                    "source":  "upstream:yahoo",
+                                    "stale":  false,
+                                    "quote":  {
+                                                  "symbol":  "TCS.NS",
+                                                  "price":  2500,
+                                                  "currency":  "INR",
+                                                  "change":  -22.3,
+                                                  "changePercent":  -0.8841137057447568,
+                                                  "previousClose":  2522.3,
+                                                  "asOf":  "2026-12-03T09:59:59Z",
+                                                  "marketState":  "unknown"
+                                              }
+                                },
+                                {
+                                    "symbol":  "HDFCBANK.NS",
+                                    "source":  "upstream:yahoo",
+                                    "stale":  false,
+                                    "quote":  {
+                                                  "symbol":  "HDFCBANK.NS",
+                                                  "price":  862,
+                                                  "currency":  "INR",
+                                                  "change":  3.85,
+                                                  "changePercent":  0.44863951523626405,
+                                                  "previousClose":  858.15,
+                                                  "asOf":  "2026-12-03T09:59:59Z",
+                                                  "marketState":  "unknown"
+                                              }
+                                },
+                                {
+                                    "symbol":  "X:BTC-USD",
+                                    "source":  "upstream:yahoo",
+                                    "stale":  false,
+                                    "quote":  {
+                                                  "symbol":  "X:BTC-USD",
+                                                  "price":  52398.41,
+                                                  "currency":  "USD",
+                                                  "change":  -6469.88,
+                                                  "changePercent":  -10.990433049779432,
+                                                  "previousClose":  58868.29,
+                                                  "asOf":  "2026-12-03T20:53:00Z",
+                                                  "marketState":  "unknown"
+                                              }
+                                },
+                                {
+                                    "symbol":  "X:ETH-USD",
+                                    "source":  "upstream:yahoo",
+                                    "stale":  false,
+                                    "quote":  {
+                                                  "symbol":  "X:ETH-USD",
+                                                  "price":  1614.81,
+                                                  "currency":  "USD",
+                                                  "change":  -30.2304,
+                                                  "changePercent":  -1.8376691539004149,
+                                                  "previousClose":  1645.0404,
+                                                  "asOf":  "2026-12-03T20:53:00Z",
+                                                  "marketState":  "unknown"
+                                              }
+                                },
+                                {
+                                    "symbol":  "X:SOL-USD",
+                                    "source":  "upstream:yahoo",
+                                    "stale":  false,
+                                    "quote":  {
+                                                  "symbol":  "X:SOL-USD",
+                                                  "price":  68.2,
+                                                  "currency":  "USD",
+                                                  "change":  -2.24232,
+                                                  "changePercent":  -3.1832000990313776,
+                                                  "previousClose":  70.44232,
+                                                  "asOf":  "2026-12-03T20:53:03Z",
+                                                  "marketState":  "unknown"
+                                              }
+                                }
+                            ]
+             },
+    "meta":  {
+                 "asOf":  "2026-12-03T20:53:05.456746Z",
+                 "disclaimer":  "Educational data. Not for investment use."
+             }
+}

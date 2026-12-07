@@ -20,7 +20,13 @@
 				</div>
 				<div class="form-field">
 					<label for="register-password">Password</label>
-					<input id="register-password" name="password" type="password" autocomplete="new-password" [(ngModel)]="password" required />
+					<div class="password-input-wrap">
+						<input #passwordInput id="register-password" name="password" [type]="passwordVisible ? 'text' : 'password'" autocomplete="new-password" [(ngModel)]="password" minlength="8" required />
+						<button class="password-toggle" type="button" [attr.aria-label]="passwordVisible ? 'Hide password' : 'Show password'" [attr.aria-pressed]="passwordVisible" (mousedown)="$event.preventDefault()" (click)="togglePasswordVisibility(passwordInput)">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>@if (passwordVisible) { <path d="m3 3 18 18"/> }</svg>
+						</button>
+					</div>
+					<small>Password must be at least 8 characters.</small>
 				</div>
 				<fieldset class="role-fieldset">
 					<legend>Account role</legend>
@@ -33,7 +39,7 @@
 						}
 					</div>
 				</fieldset>
-				<button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Creating…' : 'Create account' }}</button>
+				<button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Creating…' : 'Sign up' }}</button>
 			</form>
 			@if (errorMessage) { <p class="form-message error" role="alert">{{ errorMessage }}</p> }
 			<p class="auth-switch">Already registered? <a routerLink="/login">Log in</a></p>

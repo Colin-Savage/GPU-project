@@ -78,6 +78,12 @@ public class AdminController {
         return response;
     }
 
+    @PutMapping("/filter-logs")
+    public ResponseEntity<List<LogResponse>> filterLogs(@RequestBody FilterLogHistory filter){
+        ResponseEntity<List<LogResponse>> response = adminService.filterLogs(filter);
+        return response;
+    }
+
     @PutMapping("/change-status")
     public ResponseEntity<Customer> changeAccountStatus(@RequestBody ChangeAccountStatusRequest change){
         ResponseEntity<Customer> response = adminService.changeAccountStatus(change);

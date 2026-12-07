@@ -55,11 +55,6 @@ public class CustomersController {
         return usersService.getCustomerByEmail(email);
     }
 
-    @PutMapping("/reset-password")
-        public ResponseEntity<Customer> resetCustomerPassword(@Valid @RequestBody PasswordResetRequest request) {
-        return usersService.resetCustomerPassword(request.email(), request.password());
-    }
-    
     //Hunter did this. He knows its smelly. He wants to put codeoderant on it. 
     @GetMapping("/customer/search")
     public ResponseEntity<List<SupportUserSearchResult>> searchCustomers(@RequestParam String query) {

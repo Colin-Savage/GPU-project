@@ -10,6 +10,9 @@ import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.DTOs.OrderRequest;
 import com.neueda.leap.src.Enums.AccountStatusEnum;
 
+import com.neueda.leap.src.Enums.OrderSideEnum;
+
+import java.sql.Timestamp;
 import java.util.List;
 
 public interface TradingRepository {
@@ -59,6 +62,9 @@ public interface TradingRepository {
     List<LogResponse> getUserHistory(int userId);
 
     List<LogResponse> getAllLogs();
+
+    List<LogResponse> filterLogs(Integer customerId, OrderSideEnum side, Timestamp start, Timestamp end,
+            List<Integer> instrumentIds, boolean ascending);
 
     // Supporting/other methods:
 

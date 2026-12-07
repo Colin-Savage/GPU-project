@@ -36,3 +36,5 @@
 		display: none;
 	}
 }
+
+:host-context(.mobile-menu) .account-name { display: inline; }

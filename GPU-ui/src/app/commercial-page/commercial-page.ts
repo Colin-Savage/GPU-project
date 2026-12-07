@@ -100,6 +100,10 @@ export class CommercialPage implements OnInit {
   private readonly api = inject(CommercialService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  protected mobileMenuOpen = false;
+  protected readonly userDisplayName = this.auth.userProfile
+    ? `${this.auth.userProfile.firstName} ${this.auth.userProfile.lastName}`
+    : 'Account';
 
   readonly view = signal<'dashboard' | 'analytics'>('dashboard');
   readonly isLoading = signal(true);
