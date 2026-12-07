@@ -90,6 +90,31 @@ describe('Dashboard', () => {
     expect(component.holdings[0].displayValue).toBe(40);
   });
 
+  it('converts .BO holding values for both chart allocation and My Holdings display', () => {
+    const indianInstrument: Instrument = {
+      instrumentId: 4,
+      symbol: 'RELIANCE.BO',
+      instrumentName: 'Reliance Industries',
+      assetClass: 'EQUITY_IN',
+      exchange: 'BSE',
+      currency: 'INR',
+    };
+    const indianHolding: Holding = { userId: 7, instrumentId: 4, quantity: 3 };
+    const internals = component as unknown as {
+      setBreakdown: (holdings: Holding[], instruments: Instrument[], prices: Record<number, { price: number; change: number; changePercent: number }>, usdInrRate: number) => void;
+    };
+
+    internals.setBreakdown([indianHolding], [indianInstrument], {
+      4: { price: 2500, change: 25, changePercent: 1 },
+    }, 80);
+
+    expect(component.valueBased).toBe(true);
+    expect(component.holdingBreakdown[0].chartValue).toBe(93.75);
+    expect(component.holdings[0].displayCurrency).toBe('USD');
+    expect(component.holdings[0].displayPrice).toBe(31.25);
+    expect(component.holdings[0].displayValue).toBe(93.75);
+  });
+
   it('filters instruments using ticker, name, and selected market', () => {
     component.marketFilter = 'CRYPTO';
     component.instrumentSearchTerm = 'bitcoin';

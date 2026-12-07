@@ -43,6 +43,7 @@ interface LoadedPrices {
 
 const MAX_SLICES = 7;
 const OTHER_COLOR = '#aab4ac';
+const isIndianMarketSymbol = (symbol: string): boolean => /\.(NS|BO)$/i.test(symbol);
 
 @Component({
   imports: [FormsModule, RouterLink, AccountChip, WorkspaceNav, DecimalPipe, CurrencyPipe, PercentPipe],
@@ -238,7 +239,7 @@ export class Dashboard implements OnInit {
       return of({ quotes: {}, usdInrRate: null });
     }
 
-    const hasIndianHoldings = heldIds.some((id) => symbolsById.get(id)!.toUpperCase().endsWith('.NS'));
+    const hasIndianHoldings = heldIds.some((id) => isIndianMarketSymbol(symbolsById.get(id)!));
     // Include USD/INR in the batch only when charting Indian symbols, alongside all held instruments.
     const symbols = heldIds.map((id) => symbolsById.get(id)!);
     const requestedSymbols = hasIndianHoldings ? [...symbols, 'FX:USDINR'] : symbols;
@@ -329,7 +330,7 @@ export class Dashboard implements OnInit {
       value: prices[instrumentId] != null ? quantity * prices[instrumentId]!.price : null,
       chartValue: prices[instrumentId] == null
         ? null
-        : (instrumentsById.get(instrumentId)?.symbol ?? '').toUpperCase().endsWith('.NS')
+        : isIndianMarketSymbol(instrumentsById.get(instrumentId)?.symbol ?? '')
           ? usdInrRate !== null && Number.isFinite(usdInrRate) && usdInrRate > 0
             ? quantity * prices[instrumentId]!.price / usdInrRate
             : null
@@ -360,7 +361,7 @@ export class Dashboard implements OnInit {
 
     const toSlice = (entry: (typeof entries)[number], index: number): HoldingSlice => {
       const instrument = instrumentsById.get(entry.instrumentId);
-      const isIndianStock = (instrument?.symbol ?? '').toUpperCase().endsWith('.NS');
+      const isIndianStock = isIndianMarketSymbol(instrument?.symbol ?? '');
       const displayCurrency = isIndianStock ? 'USD' : instrument?.currency ?? '—';
       const conversionRate = isIndianStock && usdInrRate !== null && Number.isFinite(usdInrRate) && usdInrRate > 0
         ? 1 / usdInrRate
