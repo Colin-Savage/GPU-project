@@ -145,10 +145,15 @@ export class TradingPage implements OnInit {
 
   protected formatQuoteChange(symbol: string): string | null {
     const change = this.quoteChanges[symbol];
-    if (!change || change.change === null || change.changePercent === null) return null;
-    const dollarSign = change.change >= 0 ? '+' : '-';
-    const percentSign = change.changePercent >= 0 ? '+' : '-';
-    return `$${dollarSign}${Math.abs(change.change).toFixed(2)} (${percentSign}${Math.abs(change.changePercent).toFixed(2)}%)`;
+    if (!change) return null;
+    const dollarChange = change.change === null
+      ? null
+      : `$${change.change >= 0 ? '+' : '-'}${Math.abs(change.change).toFixed(2)}`;
+    const percentChange = change.changePercent === null
+      ? null
+      : `(${change.changePercent >= 0 ? '+' : '-'}${Math.abs(change.changePercent).toFixed(2)}%)`;
+    const formatted = [dollarChange, percentChange].filter((value): value is string => value !== null).join(' ');
+    return formatted || null;
   }
 
   private loadQuote(symbol: string, force = false): void {
