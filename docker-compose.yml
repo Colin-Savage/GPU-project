@@ -17,6 +17,20 @@ services:
       retries: 10
       start_period: 5s
 
+  db-init:
+    image: postgres:17-alpine
+    restart: "no"
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-n3u3d4!}
+    volumes:
+      - ./db/init-analyst-db.sh:/init-analyst-db.sh:ro
+    entrypoint: ["sh", "/init-analyst-db.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+
   backend:
     build:
       context: .
