@@ -8,7 +8,7 @@ import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 import { AuthService } from '../services/auth.service';
 import { DevCashService } from '../services/dev-cash.service';
 import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../services/holdings.service';
-import { catchError, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, switchMap, tap, timeout } from 'rxjs';
 
 interface HoldingSlice {
   instrumentId: number;
@@ -81,6 +81,7 @@ export class Dashboard implements OnInit {
   selectedInstrumentQuote: number | null = null;
   isLoadingInstrumentQuote = false;
   instrumentQuoteError = '';
+  private instrumentQuoteRequestId = 0;
   isLoading = true;
   errorMessage = '';
   readonly markets = [
@@ -198,30 +199,59 @@ export class Dashboard implements OnInit {
   }
 
   searchStocks(): void {
+    this.instrumentQuoteRequestId++;
+    this.selectedInstrument = null;
+    this.selectedInstrumentQuote = null;
+    this.isLoadingInstrumentQuote = false;
+    this.instrumentQuoteError = '';
     this.searchPerformed = true;
   }
 
   selectInstrument(instrument: Instrument): void {
+    const requestId = ++this.instrumentQuoteRequestId;
     this.selectedInstrument = instrument;
     this.selectedInstrumentQuote = null;
     this.instrumentQuoteError = '';
     this.isLoadingInstrumentQuote = true;
-    this.holdingsService.getQuote(instrument.symbol).subscribe({
+    this.holdingsService.getQuote(instrument.symbol).pipe(timeout({ first: 15000 })).subscribe({
       next: (body) => {
-        if (this.selectedInstrument?.instrumentId !== instrument.instrumentId) return;
+        if (requestId !== this.instrumentQuoteRequestId || this.selectedInstrument?.instrumentId !== instrument.instrumentId) return;
         const price = this.extractPrice(body);
-        this.selectedInstrumentQuote = price;
-        this.instrumentQuoteError = price === null ? 'Live price is unavailable.' : '';
-        this.isLoadingInstrumentQuote = false;
-        this.cdr.markForCheck();
+        if (price === null) {
+          this.finishInstrumentQuote(requestId, instrument, null, 'Live price is unavailable.');
+          return;
+        }
+        if (!isIndianMarketSymbol(instrument.symbol)) {
+          this.finishInstrumentQuote(requestId, instrument, price);
+          return;
+        }
+
+        this.holdingsService.getQuote('FX:USDINR').pipe(timeout({ first: 15000 })).subscribe({
+          next: (fxBody) => {
+            const usdInrRate = this.extractPrice(fxBody);
+            const usdPrice = usdInrRate !== null && usdInrRate > 0 ? price / usdInrRate : null;
+            this.finishInstrumentQuote(
+              requestId,
+              instrument,
+              usdPrice,
+              usdPrice === null ? 'Could not convert the Indian-market quote to USD.' : '',
+            );
+          },
+          error: () => this.finishInstrumentQuote(requestId, instrument, null, 'Could not load the USD/INR conversion rate.'),
+        });
       },
       error: () => {
-        if (this.selectedInstrument?.instrumentId !== instrument.instrumentId) return;
-        this.instrumentQuoteError = 'Could not load a live price.';
-        this.isLoadingInstrumentQuote = false;
-        this.cdr.markForCheck();
+        this.finishInstrumentQuote(requestId, instrument, null, 'Could not load a live price.');
       },
     });
+  }
+
+  private finishInstrumentQuote(requestId: number, instrument: Instrument, price: number | null, error = ''): void {
+    if (requestId !== this.instrumentQuoteRequestId || this.selectedInstrument?.instrumentId !== instrument.instrumentId) return;
+    this.selectedInstrumentQuote = price;
+    this.instrumentQuoteError = error;
+    this.isLoadingInstrumentQuote = false;
+    this.cdr.markForCheck();
   }
 
   openInstrument(instrument: Instrument): void {
@@ -301,14 +331,21 @@ export class Dashboard implements OnInit {
   }
 
   private extractPrice(body: Record<string, unknown>): number | null {
-    const source = (body?.['quote'] ?? body?.['data'] ?? body) as Record<string, unknown>;
-    for (const key of ['price', 'lastPrice', 'last', 'currentPrice', 'regularMarketPrice', 'c']) {
-      const value = Number(source?.[key]);
-      if (source?.[key] != null && Number.isFinite(value) && value > 0) {
-        return value;
+    const priceKeys = ['price', 'lastPrice', 'last', 'currentPrice', 'regularMarketPrice', 'c'];
+    const search = (value: unknown, depth: number): number | null => {
+      if (!value || typeof value !== 'object' || depth > 4) return null;
+      const source = value as Record<string, unknown>;
+      for (const key of priceKeys) {
+        const price = Number(source[key]);
+        if (source[key] != null && Number.isFinite(price) && price > 0) return price;
       }
-    }
-    return null;
+      for (const key of ['quote', 'data', 'result', 'response']) {
+        const nestedPrice = search(source[key], depth + 1);
+        if (nestedPrice !== null) return nestedPrice;
+      }
+      return null;
+    };
+    return search(body, 0);
   }
 
   private setBreakdown(holdings: Holding[], instruments: Instrument[], prices: Record<number, QuoteDetails | null>, usdInrRate: number | null): void {

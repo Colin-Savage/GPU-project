@@ -136,4 +136,44 @@ describe('Dashboard', () => {
       queryParams: { symbol: 'AAPL', quote: 123.45 },
     });
   });
+
+  it('extracts live prices from nested Fauxnance quote responses', () => {
+    const holdingsService = TestBed.inject(HoldingsService);
+    vi.spyOn(holdingsService, 'getQuote').mockReturnValue(of({ data: { quote: { price: 42.5 } } }));
+
+    component.selectInstrument(component.instruments[0]);
+
+    expect(component.selectedInstrumentQuote).toBe(42.5);
+    expect(component.isLoadingInstrumentQuote).toBe(false);
+    expect(component.instrumentQuoteError).toBe('');
+  });
+
+  it('converts an Indian instrument search quote to USD before displaying and opening Trade', () => {
+    const holdingsService = TestBed.inject(HoldingsService);
+    const getQuoteSpy = vi.spyOn(holdingsService, 'getQuote').mockImplementation((symbol) => of({
+      quote: { symbol, price: symbol === 'FX:USDINR' ? 80 : 2400 },
+    }));
+    const instrument: Instrument = {
+      instrumentId: 9,
+      symbol: 'TCS.BO',
+      instrumentName: 'Tata Consultancy Services',
+      assetClass: 'EQUITY_IN',
+      exchange: 'BSE',
+      currency: 'INR',
+    };
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    component.selectInstrument(instrument);
+
+    expect(getQuoteSpy).toHaveBeenNthCalledWith(1, 'TCS.BO');
+    expect(getQuoteSpy).toHaveBeenNthCalledWith(2, 'FX:USDINR');
+    expect(component.selectedInstrumentQuote).toBe(30);
+    expect(component.isLoadingInstrumentQuote).toBe(false);
+
+    component.openInstrument(instrument);
+    expect(navigateSpy).toHaveBeenCalledWith(['/trade'], {
+      queryParams: { symbol: 'TCS.BO', quote: 30 },
+    });
+  });
 });
