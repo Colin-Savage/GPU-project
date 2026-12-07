@@ -23,6 +23,29 @@ describe('TradingPage', () => {
     expect(component).toBeTruthy();
   });
 
+  it('loads candle history and filters chart points by the selected timeframe', () => {
+    const holdingsService = TestBed.inject(HoldingsService);
+    vi.spyOn(holdingsService, 'getQuote').mockReturnValue(of({ quote: { price: 100 } }));
+    vi.spyOn(holdingsService, 'getCandles').mockReturnValue(of([
+      { date: '2025-01-01', open: 1, high: 2, low: 1, close: 10 },
+      { date: '2025-06-01', open: 1, high: 2, low: 1, close: 20 },
+      { date: '2025-11-01', open: 1, high: 2, low: 1, close: 30 },
+    ]));
+    const stock = { instrumentId: 5, symbol: 'ACME', instrumentName: 'Acme', assetClass: 'EQUITY_US' };
+    const page = component as unknown as {
+      selectStock: (instrument: typeof stock) => void;
+      setTimeframe: (timeframe: '5D' | '1M' | '6M' | '1Y') => void;
+      chartSeries: { values: readonly number[] }[];
+      chartDates: Date[];
+    };
+
+    page.selectStock(stock);
+    expect(page.chartSeries[0].values).toEqual([10, 20, 30]);
+    page.setTimeframe('5D');
+    expect(page.chartSeries[0].values).toEqual([10, 20, 30]);
+    expect(page.chartDates).toHaveLength(3);
+  });
+
   it('formats the selected stock daily change inline with the percentage in parentheses', () => {
     const holdingsService = TestBed.inject(HoldingsService);
     vi.spyOn(holdingsService, 'getQuote').mockReturnValue(of({ quote: { price: 123.45, change: 2.5, changePercent: 2.08 } }));

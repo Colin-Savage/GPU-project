@@ -18,6 +18,17 @@ export interface Instrument {
   assetClass: string;
 }
 
+export interface MarketCandle {
+  date: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  adjclose?: number;
+  volume?: number;
+  synthetic?: boolean;
+}
+
 export interface OrderLogEntry {
   orderLogId: number;
   userId: number;
@@ -88,6 +99,13 @@ export class HoldingsService {
   getQuote(symbol: string): Observable<Record<string, unknown>> {
     return this.http.get<Record<string, unknown>>(
       `${this.apiUrl}/fauxnance/quote/${encodeURIComponent(symbol)}`,
+      { headers: this.authorizationHeaders },
+    );
+  }
+
+  getCandles(symbol: string): Observable<unknown> {
+    return this.http.get<unknown>(
+      `${this.apiUrl}/fauxnance/candles/${encodeURIComponent(symbol)}`,
       { headers: this.authorizationHeaders },
     );
   }
