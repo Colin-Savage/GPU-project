@@ -31,7 +31,7 @@
 									</button>
 									@if (selectedInstrument?.instrumentId === instrument.instrumentId) {
 										<div class="dashboard-instrument-action">
-											<span class="instrument-quote">@if (isLoadingInstrumentQuote) { Loading live price… } @else if (selectedInstrumentQuote !== null) { {{ selectedInstrumentQuote | currency:'USD' }} live price @if (selectedInstrumentDailyChange) { <em [class.negative]="(selectedInstrumentDailyChange.change ?? 0) < 0">{{ formatSelectedInstrumentChange() }}</em> } } @else { {{ instrumentQuoteError }} }</span>
+											<span class="instrument-quote">@if (isLoadingInstrumentQuote) { Loading live price… } @else if (selectedInstrumentQuote !== null) { {{ selectedInstrumentQuote | currency:'USD' }} live price @if (selectedInstrumentDailyChange) { <em [class.daily-change-negative]="(selectedInstrumentDailyChange.change ?? 0) < 0" [class.daily-change-positive]="(selectedInstrumentDailyChange.change ?? 0) >= 0">{{ formatSelectedInstrumentChange() }}</em> } } @else { {{ instrumentQuoteError }} }</span>
 											<button type="button" class="instrument-trade-button" [disabled]="isLoadingInstrumentQuote || selectedInstrumentQuote === null" (click)="openInstrument(instrument)" aria-label="Open {{ instrument.symbol }} on trade page">→</button>
 										</div>
 									}
