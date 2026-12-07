@@ -152,7 +152,7 @@ export class LineChart {
     const dates = this.dates();
     const series = this.series();
     const count = dates.length;
-    if (width < 160 || count < 2 || series.length === 0) {
+    if (width < 160 || count < 1 || series.length === 0) {
       return null;
     }
 
@@ -179,7 +179,7 @@ export class LineChart {
     const ticks = niceTicks(min, max);
     const low = ticks[0];
     const high = ticks[ticks.length - 1];
-    const x = (index: number) => left + (index / (count - 1)) * (right - left);
+    const x = (index: number) => count === 1 ? (left + right) / 2 : left + (index / (count - 1)) * (right - left);
     const y = (value: number) => bottom - ((value - low) / (high - low)) * (bottom - top);
 
     const highlight = this.highlight();

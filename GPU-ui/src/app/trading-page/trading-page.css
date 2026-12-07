@@ -17,6 +17,10 @@
 @media (max-width: 560px) { .trading-content { width: calc(100% - 34px); padding-top: 26px; }.page-heading { align-items: flex-start; gap: 10px; }.page-heading h1 { font-size: 27px; }.page-subtitle { max-width: 250px; font-size: 11px; }.demo-pill { margin-top: 17px; padding: 7px; font-size: 7px; }.trade-card { padding: 18px 15px; }.stock-search { gap: 6px; }.search-button { min-width: 82px; }.stock-result { padding: 10px 8px; }.stock-identity small { max-width: 145px; }.stock-price { flex-direction: column; align-items: flex-end; gap: 3px; }.order-fields { grid-template-columns: 1fr; gap: 11px; }.trade-sidebar { grid-template-columns: 1fr; }.order-summary { grid-row: auto; }.header-right { gap: 14px; } }
 
 .confirm-actions { display: flex; gap: 10px; }
+.timeframe-controls { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 8px; background: #f4f6f3; }
+.timeframe-controls h3 { flex: 1; margin: 0 8px; color: #354139; font: 700 12px 'Manrope', sans-serif; }
+.timeframe-controls button { min-width: 38px; height: 30px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #78847b; cursor: pointer; font-size: 10px; font-weight: 700; }
+.timeframe-controls button.active { background: #e6f2e5; color: #287348; }
 .selected-price em { color: #358759; font-size: 10px; font-style: normal; font-weight: 600; white-space: nowrap; }
 .selected-price em.negative { color: #b75a54; }
 .confirm-actions .place-order-button { flex: 1; }
