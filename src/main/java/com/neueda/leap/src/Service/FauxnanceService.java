@@ -84,4 +84,27 @@ private String key;
             String.class
     );
     }
-}
+
+    public ResponseEntity<?> candles(String symbol){
+        String urlFinal = urlFront.concat("/candles/").concat(symbol);
+
+        HttpHeaders headers = new HttpHeaders();
+    headers.set("X-API-KEY", key);
+
+
+    HttpEntity<Void> request = new HttpEntity<>(headers);
+
+    try {
+        return restTemplate.exchange(
+                urlFinal,
+                HttpMethod.GET,
+                request,
+                String.class
+        );
+    } catch (HttpClientErrorException e) {
+        log.warn("{} unsupported for candles", symbol);
+        return ResponseEntity.status(e.getStatusCode()).body(symbol + " unsupported for live quote");
+    }
+    }
+
+    }

@@ -45,5 +45,10 @@ public class FauxnanceController {
         return fauxnanceService.quotes(symbols);
     }
     
+    @GetMapping("fauxnance/candles/{symbol}")
+    public ResponseEntity<?> getMethodName(@PathVariable("symbol") String symbol) {
+        return fauxnanceService.candles(symbol);
+    }
+    
     
 }
