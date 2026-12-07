@@ -60,7 +60,7 @@
 						<p class="portfolio-message error-message" role="alert">Your holdings could not be loaded.</p>
 					} @else if (holdings.length) {
 						<div class="holdings-table-wrap">
-							<div class="holdings-table holdings-table-head"><span>ASSET</span><span>CLASS</span><span>SHARES</span><span>PRICE</span><span>DAY CHANGE</span><span>DAY CHANGE %</span><span>MARKET VALUE</span></div>
+							<div class="holdings-table holdings-table-head"><span>ASSET</span><span>CLASS</span><span>SHARES</span><span>PRICE</span><span>DAY CHANGE $</span><span>DAY CHANGE %</span><span>MARKET VALUE</span></div>
 							@for (holding of holdings; track holding.instrumentId) {
 								<div class="holdings-table holdings-row">
 									<span class="holding-asset"><strong>{{ holding.ticker }}</strong>@if (holding.name) {<small>{{ holding.name }}</small>}</span>
