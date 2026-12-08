@@ -7,6 +7,7 @@ import { AccountChip } from '../account-chip/account-chip';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 import { AuthService } from '../services/auth.service';
 import { DevCashService } from '../services/dev-cash.service';
+import { MarketStatusService } from '../services/market-status.service';
 import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../services/holdings.service';
 import { catchError, forkJoin, map, Observable, of, switchMap, tap, timeout } from 'rxjs';
 
@@ -101,6 +102,8 @@ export class Dashboard implements OnInit {
   ];
 
   private readonly destroyRef = inject(DestroyRef);
+  readonly marketIsOpen = inject(MarketStatusService).isOpen;
+
   private readonly route = inject(ActivatedRoute);
   isSupportView = false;
   readonly isCustomer: boolean;

@@ -13,7 +13,7 @@
 		<form class="support-search" (ngSubmit)="searchUsers()">
 			<label class="visually-hidden" for="compliance-user-search">Search users</label>
 			<input id="compliance-user-search" name="searchTerm" type="search" [(ngModel)]="searchTerm" placeholder="Search by first name, last name, or email" autocomplete="off" />
-			<button type="submit"><span aria-hidden="true">⌕</span> Search</button>
+			<button type="submit" [disabled]="!searchTerm.trim()"><span aria-hidden="true">⌕</span> Search</button>
 		</form>
 
 		<section class="user-panel" aria-labelledby="user-panel-title">

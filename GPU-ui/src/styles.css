@@ -68,7 +68,15 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .page-heading h1 { margin: 0; font: 800 31px 'Manrope', sans-serif; letter-spacing: -1.3px; }
 .page-subtitle { margin: 7px 0 0; color: var(--muted); font-size: 14px; }
 .demo-pill { display: flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid #e2eadd; border-radius: 20px; background: #fbfcf9; color: #627658; font-size: 12px; font-weight: 700; letter-spacing: .7px; white-space: nowrap; }
-.demo-pill i { width: 6px; height: 6px; border-radius: 50%; background: #89b774; }
+.demo-pill i { width: 8px; height: 8px; border-radius: 50%; background: #68756c; }
+.demo-pill.market-open i { background: #176b4a; animation: live-status-pulse 1.4s ease-in-out infinite; }
+@keyframes live-status-pulse {
+	0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 #176b4a66; }
+	50% { transform: scale(1.35); box-shadow: 0 0 0 7px #176b4a00; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.demo-pill.market-open i { animation: none; box-shadow: 0 0 0 3px #176b4a33; }
+}
 .dashboard-search-card { min-width: 0; padding: 18px; border: 1px solid #e6ebe4; border-radius: 11px; background: #fff; }
 .dashboard-search-heading h2 { margin: 0; font: 700 14px 'Manrope', sans-serif; }
 .dashboard-search-heading p { margin: 5px 0 0; color: #656e67; font-size: 14px; line-height: 1.5; }

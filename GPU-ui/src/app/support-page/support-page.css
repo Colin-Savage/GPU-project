@@ -19,6 +19,7 @@
 .support-search input:focus { border-color: #4b916d; box-shadow: 0 0 0 3px #176b4a16; }
 .support-search button, .user-actions button { min-height: 40px; padding: 0 17px; border: 0; border-radius: 7px; background: #176b4a; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .support-search button:hover, .user-actions button:hover { background: #14573a; }
+.support-search button:disabled { background: #aab9ad; color: #fff; cursor: not-allowed; }
 .support-search button span { margin-right: 5px; font-size: 16px; vertical-align: -1px; }
 .user-panel { overflow: hidden; border: 1px solid #e6ebe4; border-radius: 11px; background: #fff; }
 .panel-heading { display: flex; justify-content: space-between; align-items: center; padding: 21px 23px; border-bottom: 1px solid #edf0ec; }

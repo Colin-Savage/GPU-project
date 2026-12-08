@@ -6,6 +6,7 @@ import { AccountChip } from '../account-chip/account-chip';
 import { AuthService } from '../services/auth.service';
 import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../services/holdings.service';
 import { DevCashService } from '../services/dev-cash.service';
+import { MarketStatusService } from '../services/market-status.service';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 import { LineChart } from '../charts/line-chart';
 import { ChartSeries } from '../charts/chart-utils';
@@ -24,6 +25,7 @@ export class TradingPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly holdingsService = inject(HoldingsService);
   private readonly route = inject(ActivatedRoute);
+  protected readonly marketIsOpen = inject(MarketStatusService).isOpen;
   protected readonly devCash = inject(DevCashService);
   private readonly destroyRef = inject(DestroyRef);
   // The app is zoneless, so async callbacks must request a render explicitly.

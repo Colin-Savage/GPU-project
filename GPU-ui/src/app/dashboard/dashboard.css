@@ -49,6 +49,8 @@
 	.dashboard-middle-column > .holdings-panel, .dashboard-layout > .portfolio-panel { padding: 19px 16px 18px; }
 }
 
+.dashboard-stock-search button:disabled { background: #aab9ad; cursor: not-allowed; }
+
 /* Keep dashboard columns and data readable as the available width narrows. */
 .dashboard-layout > *, .dashboard-layout .panel, .dashboard-layout .dashboard-search-card { min-width: 0; }
 .holdings-table-wrap { overscroll-behavior-x: contain; }

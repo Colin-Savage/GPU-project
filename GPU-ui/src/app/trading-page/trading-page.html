@@ -7,7 +7,7 @@
 	<section class="trading-content">
 		<div class="page-heading">
 			<div><h1>Trade stocks</h1><p class="page-subtitle">Place buy and sell orders for instruments available on the platform.</p></div>
-			@if (isSupportView) {<span class="support-view-pill">Viewing {{ supportAccountName }}'s account • Support Mode</span>} @else {<span class="demo-pill"><i></i> Market Hours: Closes 4:00 PM EST</span>}
+			@if (isSupportView) {<span class="support-view-pill">Viewing {{ supportAccountName }}'s account • Support Mode</span>} @else {<span class="demo-pill" [class.market-open]="marketIsOpen()" role="status" [attr.aria-label]="marketIsOpen() ? 'Live market status: open until 4:00 PM Eastern Time.' : 'Live market status: closed.'"><i aria-hidden="true"></i> Market Hours: Closes 4:00 PM EST</span>}
 		</div>
 
 		<div class="trading-layout">
@@ -29,7 +29,7 @@
 								<option [value]="option.value">{{ option.label }}</option>
 							}
 						</select>
-						<button type="submit" class="search-button"><span aria-hidden="true">⌕</span> Search</button>
+						<button type="submit" class="search-button" [disabled]="!searchTerm.trim()"><span aria-hidden="true">⌕</span> Search</button>
 					</form>
 					@if (selectedStock) {
 						<div class="selected-stock"><span class="stock-identity"><i class="stock-icon">{{ selectedStock.symbol.charAt(0) }}</i><span><b>{{ selectedStock.symbol }}</b><small>{{ selectedStock.instrumentName ? selectedStock.instrumentName + ' · ' : '' }}{{ selectedStock.assetClass }} · ID {{ selectedStock.instrumentId }}</small></span></span><span class="selected-price">@if (quotes[selectedStock.symbol] === 'error') {<b>Quote unavailable</b>} @else if (quotes[selectedStock.symbol] !== undefined) {<b>${{ orderPrice.toFixed(2) }} <em [class.negative]="(quoteChanges[selectedStock.symbol]?.change ?? 0) < 0">{{ formatQuoteChange(selectedStock.symbol) ?? 'Change unavailable' }}</em></b>} @else {<b>Loading quote…</b>}<small>{{ ownedQuantity }} shares owned</small></span></div>
