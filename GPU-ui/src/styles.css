@@ -56,8 +56,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #69b57b; box-shadow: 0 0 0 4px #69b57b1c; }
 .workspace-shell { min-height: 100vh; background: #f8f5ed; }
 .workspace-header { height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(22px, 7vw, 105px); border-bottom: 1px solid #e7ebe5; background: #fff; }
-.logout-link { color: #647067; font-size: 14px; text-decoration: none; }
-.logout-link:hover { color: var(--green); }
+.logout-link { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 5px; padding: 0 13px; border: 1px solid #a61b1b; border-radius: 7px; background: #b42318; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color .18s ease, border-color .18s ease; }
+.logout-link:hover { border-color: #7f1d1d; background: #912018; color: #fff; }
+.logout-link:focus-visible { outline: 3px solid #b42318; outline-offset: 3px; }
 .header-right { display: flex; align-items: center; gap: 24px; }
 .dashboard-link, .back-link { color: #647067; font-size: 14px; text-decoration: none; }
 .back-link { display: inline-flex; gap: 7px; color: #667068; font-size: 14px; }
