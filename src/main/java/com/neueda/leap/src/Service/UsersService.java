@@ -17,9 +17,14 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 @Service
 public class UsersService {
+    private static final Pattern NAME_PATTERN = Pattern.compile("[A-Za-z'-]{2,20}");
+    // starts with a letter, ends with a letter or digit, and only uses letters, digits and . _ + - around the '@'
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("[A-Za-z](?:[A-Za-z0-9._+@-]*[A-Za-z0-9])?");
+    private static final Pattern CONSECUTIVE_PUNCTUATION = Pattern.compile("[._+@-]{2}");
     private TradingRepository repository;
     private final Double PROMOTIONAL_CASH = 10000.00;
 
@@ -34,8 +39,9 @@ public class UsersService {
         if (repository.getCustomerByEmail(request.getEmail()) != null) {
             throw new EmailConflictException("Registration failed");
         }
-        if (!isValidRegistration(request.getEmail(), request.getPassword())) {
-            throw new RegistrationException("Invalid input");
+        String reason = isValidRegistration(request.getFirstName(), request.getLastName(), request.getEmail(), request.getPassword());
+        if (!reason.isEmpty()) {
+            throw new RegistrationException(reason);
         }
         if (request.getRole() == RoleEnum.CUSTOMER){
             request.setCash(PROMOTIONAL_CASH);
@@ -47,10 +53,29 @@ public class UsersService {
     }
 
     // email needs exactly one '@' that is not the last character; neither field may contain spaces
-    private boolean isValidRegistration(String email, String password) {
+    private String isValidRegistration(String firstName, String lastName, String email, String password) {
+        String message = "";
+        if (firstName == null || lastName == null || email == null || password == null) {
+            message = "Cannot have empty fields.";
+        }
+        if(password.length() < 8){
+            message = "Password must be at least 8 characters.";
+        }
+        if (password.contains(" ")){
+            message = "Password cannot contain a space.";
+        }
+        if (!NAME_PATTERN.matcher(firstName).matches() && !NAME_PATTERN.matcher(lastName).matches()){
+            message = "Name must be between 2 and 20 letters";
+        }
         int at = email.indexOf('@');
-        boolean singleAt = at >= 1 && at == email.lastIndexOf('@') && at < email.length() - 1;
-        return singleAt && !email.contains(" ") && password.length() >= 8 && !password.contains(" ");
+        boolean emailChecks = (at >= 1 && at == email.lastIndexOf('@') && at < email.length() - 1)
+                && EMAIL_PATTERN.matcher(email).matches()
+                && !CONSECUTIVE_PUNCTUATION.matcher(email).find()
+                && email.indexOf('.', at) > at;
+        if (!emailChecks){
+            message = "Malformed email.";
+        }
+        return message;
     }
 
     public ResponseEntity<Customer> getCustomerById(int id){

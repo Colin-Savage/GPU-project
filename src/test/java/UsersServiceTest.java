@@ -91,6 +91,40 @@ class UsersServiceTest {
     }
 
     @Test
+    void invalidNamesAndEmailCharactersAreRejected() {
+        List<CustomerRequest> invalidRequests = List.of(
+                named("A", "Lovelace"),
+                named("A".repeat(21), "Lovelace"),
+                named("Ada1", "Lovelace"),
+                named("Ada", "Love lace"),
+                named("Adá", "Lovelace"),
+                request("ada@example", "password", RoleEnum.CUSTOMER),
+                request("1ada@example.com", "password", RoleEnum.CUSTOMER),
+                request(".ada@example.com", "password", RoleEnum.CUSTOMER),
+                request("ada.@example.com", "password", RoleEnum.CUSTOMER),
+                request("ada@.example.com", "password", RoleEnum.CUSTOMER),
+                request("ada@example.com.", "password", RoleEnum.CUSTOMER),
+                request("a..da@example.com", "password", RoleEnum.CUSTOMER),
+                request("ada!@example.com", "password", RoleEnum.CUSTOMER),
+                request("ada\t@example.com", "password", RoleEnum.CUSTOMER));
+
+        for (CustomerRequest request : invalidRequests) {
+            assertThrows(RegistrationException.class, () -> usersService.createCustomer(request));
+        }
+
+        verify(repository, never()).createCustomer(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void validNamesAndEmailsAreAccepted() {
+        CustomerRequest request = new CustomerRequest("Mary-Jane", "O'Neil", "mary_jane+test2@mail.example.com",
+                "password", RoleEnum.CUSTOMER, null);
+        when(repository.createCustomer(request)).thenReturn(customer());
+
+        assertEquals(HttpStatus.CREATED, usersService.createCustomer(request).getStatusCode());
+    }
+
+    @Test
     void customerLookupsReturnFoundCustomersAndRejectMissingOnes() {
         Customer customer = customer();
         when(repository.getCustomerById(1)).thenReturn(customer);
@@ -104,6 +138,10 @@ class UsersServiceTest {
 
     private CustomerRequest request(String email, String password, RoleEnum role) {
         return new CustomerRequest("Ada", "Lovelace", email, password, role, null);
+    }
+
+    private CustomerRequest named(String firstName, String lastName) {
+        return new CustomerRequest(firstName, lastName, "ada@example.com", "password", RoleEnum.CUSTOMER, null);
     }
 
     private Customer customer() {
