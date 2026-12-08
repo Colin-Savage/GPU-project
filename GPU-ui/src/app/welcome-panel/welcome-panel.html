@@ -12,11 +12,15 @@
 			<p class="eyebrow">The portfolio protector</p>
 			<p class="hero-description">The goose is on the loose on the trade floor</p>
 			<div class="hero-actions">
-				@if (mode === 'login') {
-					<a class="button button-primary" routerLink="/register">Sign up<span aria-hidden="true">→</span></a>
-				} @else {
-					<a class="button button-primary" routerLink="/login">Log in <span aria-hidden="true">→</span></a>
-				}
+				<p class="hero-slogan">Where Money Takes Flight</p>
+				<div class="hero-action-row">
+					@if (mode === 'login') {
+						<a class="button button-primary" routerLink="/register">Sign up<span aria-hidden="true">→</span></a>
+					} @else {
+						<a class="button button-primary" routerLink="/login">Log in <span aria-hidden="true">→</span></a>
+					}
+					<p class="age-disclaimer">18+ only. You must be 18 years or older to use this platform.</p>
+				</div>
 			</div>
 		</div>
 		<img class="goose-art" src="standing-goose.png" alt="A standing goose dressed in a green suit and top hat" />

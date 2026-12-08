@@ -4,7 +4,7 @@
 		<div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
 	</header>
 	<section class="dashboard-content">
-		<div class="page-heading"><div><p class="eyebrow">{{ currentDate }}</p></div>@if (isSupportView) {<span class="support-view-pill">Viewing {{ supportAccountName }}'s account • Support Mode</span>} @else {<div class="dashboard-badges"><span class="demo-pill" [class.market-open]="marketIsOpen()" role="status" [attr.aria-label]="marketIsOpen() ? 'Live market status: open until 4:00 PM Eastern Time.' : 'Live market status: closed.'"><i aria-hidden="true"></i>@if (isCustomer) {<span class="market-hours">Market Hours: Closes 4:00 PM EST</span>}</span></div>}</div>
+		<div class="page-heading">@if (isSupportView) {<span class="support-view-pill">Viewing {{ supportAccountName }}'s account • Support Mode</span>} @else {<div class="dashboard-badges"><span class="demo-pill" [class.market-open]="marketIsOpen()" role="status" [attr.aria-label]="marketIsOpen() ? 'Live market status: open until 4:00 PM Eastern Time.' : 'Live market status: closed.'"><i aria-hidden="true"></i><span class="demo-pill-copy"><span>{{ currentDate }}</span>@if (isCustomer) {<span class="market-hours">Market Hours: Closes 4:00 PM EST</span>}</span></span></div>}</div>
 		<section class="dashboard-layout" aria-label="Dashboard overview">
 			<aside class="dashboard-left-column">
 				<article class="dashboard-search-card">

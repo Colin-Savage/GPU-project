@@ -22,6 +22,9 @@ const isIndianMarketSymbol = (symbol: string): boolean => /\.(NS|BO)$/i.test(sym
   templateUrl: './trading-page.html',
 })
 export class TradingPage implements OnInit {
+  protected readonly currentDate = new Intl.DateTimeFormat('en-US', {
+    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
+  }).format(new Date()).toUpperCase();
   private readonly auth = inject(AuthService);
   private readonly holdingsService = inject(HoldingsService);
   private readonly route = inject(ActivatedRoute);
