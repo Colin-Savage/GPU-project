@@ -1,8 +1,6 @@
 .workspace-shell { min-height: 100vh; background: #f8f5ed; }
 .workspace-header { height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(22px, 7vw, 105px); border-bottom: 1px solid #e7ebe5; background: #fff; }
-.brand { display: inline-flex; align-items: center; color: #004d21; font: 800 17px 'Manrope', sans-serif; text-decoration: none; }
-.brand-mark { width: 58px; height: 58px; object-fit: contain; }
-.brand-dot { color: #c18e3b; }
+.brand-mark { width: 70px; height: 70px; display: block; border-radius: 0; background: transparent; object-fit: contain; }
 .header-right { display: flex; align-items: center; gap: 22px; }
 .logout-link { display: inline-flex; min-height: 36px; align-items: center; gap: 5px; padding: 0 13px; border: 1px solid #a61b1b; border-radius: 7px; background: #b42318; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; }
 .glossary-content { width: min(1440px, calc(100% - 64px)); margin: 0 auto; padding: 0 0 48px; }

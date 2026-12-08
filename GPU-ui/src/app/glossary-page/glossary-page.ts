@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
+import { AuthService } from '../services/auth.service';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 
 @Component({
@@ -10,6 +11,12 @@ import { WorkspaceNav } from '../workspace-nav/workspace-nav';
   templateUrl: './glossary-page.html',
 })
 export class GlossaryPage {
+  constructor(private readonly auth: AuthService) {}
+
+  get brandHomePath(): string {
+    return this.auth.userRole === 'SUPPORT' ? '/support' : this.auth.userRole === 'COMPLIANCE' ? '/compliance' : '/dashboard';
+  }
+
   readonly terms = [
     { term: 'Audit trail', definition: 'A permanent record of an order and the decisions and updates made during its life.' },
     { term: 'Cash balance', definition: 'The cash currently available in your account. Buying and selling can change this balance.' },
