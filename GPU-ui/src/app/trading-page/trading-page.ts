@@ -73,6 +73,7 @@ export class TradingPage implements OnInit {
   protected orderSide: 'Buy' | 'Sell' = 'Buy';
   protected orderMessage = '';
   protected orderError = false;
+  protected quantityInvalid = false;
   protected isSubmitting = false;
   protected confirming = false;
   protected isSupportView = false;
@@ -359,6 +360,14 @@ export class TradingPage implements OnInit {
   }
 
   protected updateQuantity(value: number | string): void {
+    const numericValue = Number(value);
+    if (numericValue < 0) {
+      this.quantity = numericValue;
+      this.quantityInvalid = true;
+      this.confirming = false;
+      return;
+    }
+    this.quantityInvalid = false;
     const quantity = Math.floor(Number(value));
     this.quantity = this.maxQuantity < 1
       ? 1

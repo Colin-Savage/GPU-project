@@ -63,3 +63,6 @@
 .quantity-slider { width: 100%; margin: 3px 0 10px; accent-color: #176b4a; cursor: pointer; }
 .quantity-slider:disabled { opacity: .45; cursor: not-allowed; }
 .quantity-limit { display: block; margin-top: 6px; color: #656e67; font-size: 14px; }
+.quantity-input.invalid { border-color: #b42318; background: #fff3f1; box-shadow: 0 0 0 2px #b4231820; }
+.quantity-input.invalid input { color: #a61b1b; }
+.quantity-error { display: block; margin-top: 5px; color: #a61b1b; font-size: 13px; font-weight: 700; }
