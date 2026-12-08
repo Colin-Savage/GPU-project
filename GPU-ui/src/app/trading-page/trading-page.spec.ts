@@ -23,6 +23,27 @@ describe('TradingPage', () => {
     expect(component).toBeTruthy();
   });
 
+  it('limits buy quantity to shares affordable with available cash', () => {
+    const stock = { instrumentId: 7, symbol: 'ACME', instrumentName: 'Acme', assetClass: 'EQUITY_US' };
+    const page = component as unknown as {
+      selectedStock: typeof stock;
+      orderPrice: number;
+      orderSide: 'Buy' | 'Sell';
+      quantity: number;
+      customer: { cash: number };
+      maxQuantity: number;
+      updateQuantity: (value: number | string) => void;
+    };
+    page.selectedStock = stock;
+    page.orderPrice = 25;
+    page.orderSide = 'Buy';
+    page.customer = { cash: 100 };
+
+    expect(page.maxQuantity).toBe(4);
+    page.updateQuantity(9);
+    expect(page.quantity).toBe(4);
+  });
+
   it('loads candle history and filters chart points by the selected timeframe', () => {
     const holdingsService = TestBed.inject(HoldingsService);
     vi.spyOn(holdingsService, 'getQuote').mockReturnValue(of({ quote: { price: 100 } }));
