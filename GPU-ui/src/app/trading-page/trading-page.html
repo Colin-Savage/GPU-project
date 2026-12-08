@@ -7,7 +7,7 @@
 	<section class="trading-content">
 		<div class="page-heading">
 			<div><h1>Trade stocks</h1><p class="page-subtitle">Place buy and sell orders for instruments available on the platform.</p></div>
-			@if (isSupportView) {<span class="support-view-pill">Viewing {{ supportAccountName }}'s account • Support Mode</span>} @else {<span class="demo-pill"><i></i> Market Hours: Closes 4:00 PM EST</span>}
+			@if (isSupportView) {<span class="support-view-pill">Viewing {{ supportAccountName }}'s account • Support Mode</span>} @else {<span class="demo-pill" [class.market-open]="marketIsOpen()" role="status" [attr.aria-label]="marketIsOpen() ? 'Live market status: open until 4:00 PM Eastern Time.' : 'Live market status: closed.'"><i aria-hidden="true"></i><span class="demo-pill-copy"><span>{{ currentDate }}</span><span class="market-hours">Market Hours: Closes 4:00 PM EST</span></span></span>}
 		</div>
 
 		<div class="trading-layout">
@@ -29,7 +29,7 @@
 								<option [value]="option.value">{{ option.label }}</option>
 							}
 						</select>
-						<button type="submit" class="search-button"><span aria-hidden="true">⌕</span> Search</button>
+						<button type="submit" class="search-button" [disabled]="!searchTerm.trim()"><span aria-hidden="true">⌕</span> Search</button>
 					</form>
 					@if (selectedStock) {
 						<div class="selected-stock"><span class="stock-identity"><i class="stock-icon">{{ selectedStock.symbol.charAt(0) }}</i><span><b>{{ selectedStock.symbol }}</b><small>{{ selectedStock.instrumentName ? selectedStock.instrumentName + ' · ' : '' }}{{ selectedStock.assetClass }} · ID {{ selectedStock.instrumentId }}</small></span></span><span class="selected-price">@if (quotes[selectedStock.symbol] === 'error') {<b>Quote unavailable</b>} @else if (quotes[selectedStock.symbol] !== undefined) {<b>${{ orderPrice.toFixed(2) }} <em [class.negative]="(quoteChanges[selectedStock.symbol]?.change ?? 0) < 0">{{ formatQuoteChange(selectedStock.symbol) ?? 'Change unavailable' }}</em></b>} @else {<b>Loading quote…</b>}<small>{{ ownedQuantity }} shares owned</small></span></div>
@@ -68,21 +68,14 @@
 						<div class="field-group quantity-field">
 							<label for="quantity">Quantity</label>
 							<input class="quantity-slider" type="range" min="1" [max]="maxQuantity || 1" [value]="quantity" [disabled]="maxQuantity < 1" aria-label="Adjust order quantity" (input)="updateQuantity($any($event.target).value)" />
-							<div class="input-with-unit quantity-input"><input id="quantity" name="quantity" type="number" min="1" [max]="maxQuantity" step="1" [disabled]="maxQuantity < 1" [(ngModel)]="quantity" (ngModelChange)="updateQuantity($event)" /><span>shares</span></div>
+							<div class="input-with-unit quantity-input" [class.invalid]="quantityInvalid"><input id="quantity" name="quantity" type="number" min="0" [max]="maxQuantity" step="1" [disabled]="maxQuantity < 1" [attr.aria-invalid]="quantityInvalid" [(ngModel)]="quantity" (ngModelChange)="updateQuantity($event)" /><span>shares</span></div>
+							@if (quantityInvalid) { <small class="quantity-error" role="alert">Positive whole number</small> }
 							<small class="quantity-limit">{{ orderSide === 'Buy' ? 'Up to ' + maxQuantity + ' shares within available cash' : 'Up to ' + ownedQuantity + ' shares owned' }}</small>
 						</div>
 					</div>
 					<div class="estimate-row"><span>Estimated {{ orderSide.toLowerCase() }} total</span><strong>${{ estimatedTotal.toFixed(2) }} <small>USD</small></strong></div>
-					@if (confirming) {
-						<div class="confirm-actions">
-							<button type="button" class="place-order-button confirm-button" [disabled]="isSubmitting" (click)="submitOrder()"><span aria-hidden="true">✓</span> Confirm</button>
-							<button type="button" class="place-order-button cancel-button" [disabled]="isSubmitting" (click)="confirming = false"><span aria-hidden="true">✘</span> Cancel</button>
-						</div>
-					} @else {
-						<button type="button" class="place-order-button" [disabled]="!selectedStock || !customer || isSubmitting || maxQuantity < 1 || quantity > maxQuantity" (click)="confirming = true">{{ 'Place ' + orderSide.toLowerCase() + ' order' }} <span aria-hidden="true">→</span></button>
-					}
-					@if (customer) { <p class="search-hint">Available cash: ${{ customer.cash.toFixed(2) }}</p> }
-					@if (orderMessage) { <p class="order-message" [class.negative]="orderError" aria-live="polite">{{ orderMessage }}</p> }
+					<button type="button" class="place-order-button" [disabled]="!selectedStock || !customer || isSubmitting || quantityInvalid || quantity < 1 || orderPrice <= 0 || maxQuantity < 1 || quantity > maxQuantity" (click)="confirming = true">{{ 'Place ' + orderSide.toLowerCase() + ' order' }} <span aria-hidden="true">→</span></button>
+					@if (customer) { <p class="search-hint available-cash">Available cash: ${{ customer.cash.toFixed(2) }}</p> }
 				</article>
 				<article class="side-card order-summary">
 					<div class="side-card-heading"><span class="summary-symbol">{{ selectedStock?.symbol ?? '—' }}</span><span class="summary-side" [class.summary-sell]="orderSide === 'Sell'">{{ orderSide.toUpperCase() }}</span></div>
@@ -90,6 +83,13 @@
 					<p class="summary-intro">Review the details before placing your order.</p>
 					  <dl><div><dt>Stock</dt><dd>{{ selectedStock?.symbol ?? 'Not selected' }}</dd></div><div><dt>Quantity</dt><dd>{{ quantity || 0 }} share{{ quantity === 1 ? '' : 's' }}</dd></div><div><dt>Price per share</dt><dd>${{ (orderPrice || 0).toFixed(2) }}</dd></div></dl>
 					<div class="summary-total"><span>Estimated total</span><strong>${{ estimatedTotal.toFixed(2) }}</strong></div>
+					<div class="summary-confirm-slot" [class.confirming]="confirming" [attr.aria-hidden]="!confirming">
+						<div class="confirm-actions">
+							<button type="button" class="place-order-button confirm-button" [disabled]="!confirming || isSubmitting" (click)="submitOrder()"><span aria-hidden="true">✓</span> Confirm</button>
+							<button type="button" class="place-order-button cancel-button" [disabled]="!confirming || isSubmitting" (click)="confirming = false"><span aria-hidden="true">✘</span> Cancel</button>
+						</div>
+					</div>
+					@if (orderMessage) { <p class="order-message" [class.negative]="orderError" aria-live="polite">{{ orderMessage }}</p> }
 					<a class="history-button" routerLink="/order-history" [queryParams]="supportQueryParams">Go to order history <span aria-hidden="true">→</span></a>
 				</article>
 				<div class="simulation-note"><span>i</span><p><b></b><br />Orders are executed against your account's cash and holdings at the most recent live market quote.</p></div>

@@ -46,7 +46,7 @@
 	display: inline-flex;
 	gap: 7px;
 	color: #725e56;
-	font-size: 12px;
+	font-size: 14px;
 	text-decoration: none;
 }
 
@@ -85,7 +85,7 @@
 
 .auth-card label {
 	color: #32160f;
-	font-size: 13px;
+	font-size: 14px;
 	font-weight: 500;
 }
 
@@ -160,7 +160,7 @@
 	background: transparent;
 	color: #004d21;
 	cursor: pointer;
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 600;
 	text-decoration: underline;
 	text-underline-offset: 2px;
@@ -172,7 +172,7 @@
 	margin: 20px 0 0;
 	color: #32160f;
 	text-align: center;
-	font-size: 13px;
+	font-size: 14px;
 }
 
 .auth-switch a {
@@ -187,7 +187,7 @@
 	margin: 0;
 	padding: 11px 12px;
 	border-radius: 7px;
-	font-size: 12px;
+	font-size: 14px;
 	line-height: 1.5;
 }
 

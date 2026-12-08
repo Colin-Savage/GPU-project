@@ -44,6 +44,21 @@ describe('TradingPage', () => {
     expect(page.quantity).toBe(4);
   });
 
+  it('flags negative quantities and clears the error when corrected', () => {
+    const page = component as unknown as {
+      quantity: number;
+      quantityInvalid: boolean;
+      updateQuantity: (value: number | string) => void;
+    };
+
+    page.updateQuantity(-2);
+    expect(page.quantity).toBe(-2);
+    expect(page.quantityInvalid).toBe(true);
+
+    page.updateQuantity(2);
+    expect(page.quantityInvalid).toBe(false);
+  });
+
   it('loads candle history and filters chart points by the selected timeframe', () => {
     const holdingsService = TestBed.inject(HoldingsService);
     vi.spyOn(holdingsService, 'getQuote').mockReturnValue(of({ quote: { price: 100 } }));

@@ -24,11 +24,9 @@ export class SessionTimeoutService {
     this.restart();
   }
 
-  // Ignore activity while the warning is showing; only the popup buttons decide.
+  // Any keyboard, click, or input activity dismisses the warning and resets inactivity.
   private onActivity(): void {
-    if (this.secondsLeft() === null) {
-      this.restart();
-    }
+    this.restart();
   }
 
   restart(): void {

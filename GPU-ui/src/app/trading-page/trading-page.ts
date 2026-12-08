@@ -6,6 +6,7 @@ import { AccountChip } from '../account-chip/account-chip';
 import { AuthService } from '../services/auth.service';
 import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../services/holdings.service';
 import { DevCashService } from '../services/dev-cash.service';
+import { MarketStatusService } from '../services/market-status.service';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 import { LineChart } from '../charts/line-chart';
 import { ChartSeries } from '../charts/chart-utils';
@@ -21,9 +22,13 @@ const isIndianMarketSymbol = (symbol: string): boolean => /\.(NS|BO)$/i.test(sym
   templateUrl: './trading-page.html',
 })
 export class TradingPage implements OnInit {
+  protected readonly currentDate = new Intl.DateTimeFormat('en-US', {
+    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
+  }).format(new Date()).toUpperCase();
   private readonly auth = inject(AuthService);
   private readonly holdingsService = inject(HoldingsService);
   private readonly route = inject(ActivatedRoute);
+  protected readonly marketIsOpen = inject(MarketStatusService).isOpen;
   protected readonly devCash = inject(DevCashService);
   private readonly destroyRef = inject(DestroyRef);
   // The app is zoneless, so async callbacks must request a render explicitly.
@@ -52,7 +57,7 @@ export class TradingPage implements OnInit {
   protected readonly markets = [
     { value: 'ALL', label: 'All markets' },
     { value: 'EQUITY_US', label: 'United States' },
-    { value: 'EQUITY_IN', label: 'Indian' },
+    { value: 'EQUITY_IN', label: 'India' },
     { value: 'FX', label: 'Foreign Exchange' },
     { value: 'CRYPTO', label: 'Crypto' },
   ];
@@ -68,6 +73,7 @@ export class TradingPage implements OnInit {
   protected orderSide: 'Buy' | 'Sell' = 'Buy';
   protected orderMessage = '';
   protected orderError = false;
+  protected quantityInvalid = false;
   protected isSubmitting = false;
   protected confirming = false;
   protected isSupportView = false;
@@ -354,6 +360,14 @@ export class TradingPage implements OnInit {
   }
 
   protected updateQuantity(value: number | string): void {
+    const numericValue = Number(value);
+    if (numericValue < 0) {
+      this.quantity = numericValue;
+      this.quantityInvalid = true;
+      this.confirming = false;
+      return;
+    }
+    this.quantityInvalid = false;
     const quantity = Math.floor(Number(value));
     this.quantity = this.maxQuantity < 1
       ? 1

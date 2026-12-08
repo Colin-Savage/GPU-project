@@ -46,7 +46,7 @@
 	display: inline-flex;
 	gap: 7px;
 	color: #725e56;
-	font-size: 12px;
+	font-size: 14px;
 	text-decoration: none;
 }
 
@@ -95,7 +95,7 @@
 
 .auth-card label {
 	color: #32160f;
-	font-size: 13px;
+	font-size: 14px;
 	font-weight: 500;
 }
 
@@ -132,7 +132,7 @@
 .role-fieldset legend {
 	margin-bottom: 9px;
 	color: #32160f;
-	font-size: 13px;
+	font-size: 14px;
 	font-weight: 600;
 }
 
@@ -168,7 +168,7 @@
 
 .role-option span {
 	color: #32160f;
-	font-size: 13px;
+	font-size: 14px;
 }
 
 .role-option:focus-within {
@@ -204,7 +204,7 @@
 	margin: 12px 0 0;
 	color: #32160f;
 	text-align: center;
-	font-size: 13px;
+	font-size: 14px;
 }
 
 .auth-switch a {
@@ -219,7 +219,7 @@
 	margin: 14px 0 0;
 	padding: 11px 12px;
 	border-radius: 7px;
-	font-size: 12px;
+	font-size: 14px;
 	line-height: 1.5;
 }
 
@@ -242,7 +242,7 @@
 	border-radius: 6px;
 	background: #e9e9dc;
 	color: #725e56;
-	font-size: 10px;
+	font-size: 14px;
 	line-height: 1.5;
 }
 
@@ -254,12 +254,12 @@
 	border: 1px solid #a9a995;
 	border-radius: 50%;
 	color: #004d21;
-	font: 700 9px serif;
+	font: 700 14px serif;
 }
 
 .auth-footer {
 	color: #e0e9df;
-	font-size: 10px;
+	font-size: 14px;
 }
 
 .auth-footer span {
@@ -304,12 +304,12 @@
 	.auth-card form { gap: 7px; }
 	.auth-card input:not([type='radio']) { height: 37px; }
 	.form-field { gap: 4px; }
-	.auth-card label, .role-fieldset legend { font-size: 11px; }
+	.auth-card label, .role-fieldset legend { font-size: 14px; }
 	.role-fieldset legend { margin-bottom: 5px; }
 	.role-options { gap: 5px; }
 	.role-option { min-height: 32px; padding: 5px 8px; }
-	.role-option span { font-size: 11px; }
+	.role-option span { font-size: 14px; }
 	.submit-button { height: 38px; }
-	.auth-switch { margin-top: 9px; font-size: 11px; }
+	.auth-switch { margin-top: 9px; font-size: 14px; }
 	.page-footer { padding-bottom: 6px; }
 }

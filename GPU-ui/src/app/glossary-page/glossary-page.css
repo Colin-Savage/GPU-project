@@ -1,0 +1,29 @@
+.workspace-shell { min-height: 100vh; background: #f8f5ed; }
+.workspace-header { height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(22px, 7vw, 105px); border-bottom: 1px solid #e7ebe5; background: #fff; }
+.brand-mark { width: 70px; height: 70px; display: block; border-radius: 0; background: transparent; object-fit: contain; }
+.header-right { display: flex; align-items: center; gap: 22px; }
+.logout-link { display: inline-flex; min-height: 36px; align-items: center; gap: 5px; padding: 0 13px; border: 1px solid #a61b1b; border-radius: 7px; background: #b42318; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; }
+.glossary-content { width: min(1440px, calc(100% - 64px)); margin: 0 auto; padding: 0 0 48px; }
+.back-link { color: #176b4a; font-size: 14px; font-weight: 700; text-decoration: none; }
+.page-heading { margin: 26px 0 22px; }
+.eyebrow { margin: 0 0 8px; color: #5f7163; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; }
+h1 { margin: 0; color: #173a24; font: 800 clamp(28px, 4vw, 38px) 'Manrope', sans-serif; letter-spacing: -1px; }
+.page-subtitle { margin: 9px 0 0; color: #626d64; font-size: 15px; line-height: 1.6; }
+.glossary-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; padding: 10px 24px; border: 1px solid #e6ebe4; border-radius: 14px; background: #fff; box-shadow: 0 8px 26px #173a2408; }
+.glossary-entry { padding: 17px 0; border-bottom: 1px solid #edf0ec; }
+.glossary-entry:nth-last-child(-n + 2) { border-bottom: 0; }
+.glossary-entry h2 { margin: 0; color: #176b4a; font: 700 16px 'Manrope', sans-serif; }
+.glossary-entry p { margin: 6px 0 0; color: #59645c; font-size: 14px; line-height: 1.65; }
+.glossary-note { margin: 16px 0 0; color: #687269; font-size: 13px; line-height: 1.6; }
+@media (max-width: 760px) {
+  .workspace-header { height: 68px; padding: 0 17px; }
+  .brand-mark { width: 48px; height: 48px; }
+  .header-right { gap: 12px; }
+  .glossary-content { width: calc(100% - 36px); }
+  .glossary-card { grid-template-columns: 1fr; padding: 5px 18px; }
+  .glossary-entry:nth-last-child(-n + 2) { border-bottom: 1px solid #edf0ec; }
+  .glossary-entry:last-child { border-bottom: 0; }
+}
+@media (max-width: 560px) {
+  .glossary-content { width: calc(100% - 28px); }
+}

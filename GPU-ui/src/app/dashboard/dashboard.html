@@ -4,7 +4,13 @@
 		<div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
 	</header>
 	<section class="dashboard-content">
-		<div class="page-heading"><div><p class="eyebrow">{{ currentDate }}</p></div>@if (isSupportView) {<span class="support-view-pill">Viewing {{ supportAccountName }}'s account • Support Mode</span>} @else {<div class="dashboard-badges"><span class="demo-pill"><i></i>@if (isCustomer) {<span class="market-hours">Market Hours: Closes 4:00 PM EST</span>}</span></div>}</div>
+		<div class="page-heading">
+			<h1>Home</h1>
+			@if (!isSupportView) {
+				<div class="dashboard-badges"><span class="demo-pill" [class.market-open]="marketIsOpen()" role="status" [attr.aria-label]="marketIsOpen() ? 'Live market status: open until 4:00 PM Eastern Time.' : 'Live market status: closed.'"><i aria-hidden="true"></i><span class="demo-pill-copy"><span>{{ currentDate }}</span><span class="market-hours">Market Hours: Closes 4:00 PM EST</span></span></span></div>
+			}
+			@if (isSupportView) {<span class="support-view-pill">Viewing {{ supportAccountName }}'s account • Support Mode</span>}
+		</div>
 		<section class="dashboard-layout" aria-label="Dashboard overview">
 			<aside class="dashboard-left-column">
 				<article class="dashboard-search-card">
@@ -20,7 +26,7 @@
 						<select id="dashboard-results-limit" name="resultsLimit" [(ngModel)]="resultsLimit" (ngModelChange)="searchStocks()">
 							@for (option of limits; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
 						</select>
-						<button type="submit"><span aria-hidden="true">⌕</span> Search</button>
+						<button type="submit" [disabled]="!instrumentSearchTerm.trim()"><span aria-hidden="true">⌕</span> Search</button>
 					</form>
 					@if (searchPerformed && searchResults.length) {
 						<div class="dashboard-search-results" aria-label="Instrument search results">
@@ -48,7 +54,7 @@
 			<section class="dashboard-middle-column" aria-label="Account activity">
 				<section class="summary-grid" aria-label="Portfolio summary">
 					<article class="summary-card summary-combined">
-						<div class="summary-metric"><div class="card-heading"><span>Today's change</span><span class="mini-icon pale">↗</span></div>@if (portfolioDailyChange !== null && portfolioChangeCurrency) {<strong class="large" [class.positive]="portfolioDailyChange >= 0" [class.daily-change-negative]="portfolioDailyChange < 0">{{ portfolioDailyChange | currency:portfolioChangeCurrency:'symbol':'1.2-2' }}</strong><p>@if (portfolioDailyChangePercent !== null) {<span [class.positive]="portfolioDailyChangePercent >= 0" [class.daily-change-negative]="portfolioDailyChangePercent < 0">{{ (portfolioDailyChangePercent / 100) | percent:'1.2-2' }}</span>} @else {<span>Unavailable</span>} <span>vs. previous close</span></p>} @else {<strong class="large">Unavailable</strong><p><span>Complete quotes in one currency required</span></p>}<div class="card-footnote">Based on your portfolio holdings</div></div>
+						<div class="summary-metric"><div class="card-heading"><span>Today's change</span><span class="mini-icon pale">↗</span></div>@if (portfolioDailyChange !== null && portfolioChangeCurrency) {<strong class="large" [class.positive]="portfolioDailyChange >= 0" [class.daily-change-negative]="portfolioDailyChange < 0">{{ portfolioDailyChange | currency:portfolioChangeCurrency:'symbol':'1.2-2' }}</strong><p>@if (portfolioDailyChangePercent !== null) {<span [class.positive]="portfolioDailyChangePercent >= 0" [class.daily-change-negative]="portfolioDailyChangePercent < 0">{{ (portfolioDailyChangePercent / 100) | percent:'1.2-2' }}</span>} @else {<span>Unavailable</span>} <span>vs. previous day market close</span></p>} @else {<strong class="large">Unavailable</strong><p><span>Complete quotes in one currency required</span></p>}<div class="card-footnote">Based on your portfolio holdings</div></div>
 						<div class="summary-metric"><div class="card-heading"><span>Cash balance</span><span class="mini-icon pale">$</span></div><strong>{{ cash | currency:'USD' }}</strong><p><span>Available to invest</span></p><div class="card-footnote">Cash balance on your account</div></div>
 					</article>
 				</section>
@@ -94,7 +100,6 @@
 						@for (slice of holdingBreakdown; track slice.instrumentId) {
 							<li class="legend-item">
 								<span class="legend-ticker"><i class="legend-swatch" [style.background-color]="slice.color" aria-hidden="true"></i><span class="legend-text"><b>{{ slice.ticker }}</b>@if (slice.name) {<small class="legend-name">{{ slice.name }}</small>}</span></span>
-								<span class="legend-quantity">@if (slice.chartValue !== null) { {{ slice.chartValue | currency:'USD':'symbol':'1.0-0' }} } @else { {{ slice.quantity | number:'1.0-2' }} units }</span>
 								<strong>{{ slice.percentage | number:'1.0-1' }}%</strong>
 							</li>
 						}

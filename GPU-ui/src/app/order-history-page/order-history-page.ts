@@ -5,6 +5,7 @@ import { forkJoin, switchMap } from 'rxjs';
 import { AccountChip } from '../account-chip/account-chip';
 import { AuthService } from '../services/auth.service';
 import { HoldingsService, OrderLogEntry } from '../services/holdings.service';
+import { MarketStatusService } from '../services/market-status.service';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
 
 interface OrderRow extends OrderLogEntry {
@@ -19,9 +20,13 @@ interface OrderRow extends OrderLogEntry {
   templateUrl: './order-history-page.html',
 })
 export class OrderHistoryPage implements OnInit {
+  readonly currentDate = new Intl.DateTimeFormat('en-US', {
+    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
+  }).format(new Date()).toUpperCase();
   private readonly auth = inject(AuthService);
   private readonly holdingsService = inject(HoldingsService);
   private readonly route = inject(ActivatedRoute);
+  readonly marketIsOpen = inject(MarketStatusService).isOpen;
 
   readonly orders = signal<OrderRow[]>([]);
   readonly isLoading = signal(true);
