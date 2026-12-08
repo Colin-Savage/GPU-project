@@ -29,7 +29,7 @@ public interface TradingMapper {
             @Result(property = "accountStatus", column = "user_status", id = true),
     })
 
-    @Select("SELECT * FROM users")
+    @Select("SELECT * FROM users WHERE user_role = 'CUSTOMER'")
     public List<Customer> getAllCustomers();
 
     // FIGURE OUT HOW TO HASH PASSWORDS

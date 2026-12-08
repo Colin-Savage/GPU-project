@@ -175,7 +175,7 @@
 					@for (client of topClients(); track client.clientId; let i = $index) {
 						<div class="client-row">
 							<span class="rank">{{ i + 1 }}</span>
-							<b class="client-name" [title]="client.name">{{ client.name }}</b>
+							<button type="button" class="client-name-link" aria-haspopup="dialog" [title]="'View ' + client.name + '\'s portfolio'" (click)="openClientPortfolio(client)">{{ client.name }}</button>
 							<span class="client-volume">{{ client.volume | currency:'USD':'symbol':'1.0-0' }}</span>
 						</div>
 					} @empty {
@@ -189,6 +189,34 @@
 					<app-bar-chart [bars]="hourBars()" seriesName="Trades" label="Bar chart of trades executed by hour during market hours" />
 				</section>
 			</div>
+
+			@if (selectedPortfolio(); as portfolio) {
+				<div class="portfolio-modal-backdrop" (click)="closeClientPortfolio()" (keydown.escape)="closeClientPortfolio()">
+					<section class="portfolio-modal" role="dialog" aria-modal="true" [attr.aria-label]="portfolio.name + ' portfolio'">
+						<div class="portfolio-modal-heading">
+							<div><p class="eyebrow">CLIENT PORTFOLIO</p><h2>{{ portfolio.name }}</h2></div>
+							<button type="button" class="portfolio-modal-close" aria-label="Close portfolio" (click)="closeClientPortfolio()">×</button>
+						</div>
+						@if (portfolioLoading()) {
+							<p class="portfolio-modal-message" role="status">Loading portfolio…</p>
+						} @else if (portfolioError()) {
+							<p class="portfolio-modal-message error" role="alert">{{ portfolioError() }}</p>
+						} @else if (portfolioSlices().length) {
+							<div class="client-portfolio-chart" [style.background]="portfolioChartBackground()" role="img" [attr.aria-label]="'Portfolio allocation by quantity for ' + portfolio.name">
+								<div class="client-portfolio-chart-center"><small>TOTAL UNITS</small><strong>{{ portfolioTotalQuantity() | number:'1.0-2' }}</strong></div>
+							</div>
+							<ul class="client-portfolio-legend">
+								@for (slice of portfolioSlices(); track slice.ticker) {
+									<li><span><i [style.background-color]="slice.color"></i><b>{{ slice.ticker }}</b>@if (slice.name && slice.name !== slice.ticker) {<small>{{ slice.name }}</small>}</span><strong>{{ slice.percentage | number:'1.0-1' }}%</strong></li>
+								}
+							</ul>
+						} @else {
+							<p class="portfolio-modal-message">This client has no holdings yet.</p>
+						}
+						<p class="portfolio-modal-note">Allocation is based on instrument quantity.</p>
+					</section>
+				</div>
+			}
 		}
 	</main>
 </div>
