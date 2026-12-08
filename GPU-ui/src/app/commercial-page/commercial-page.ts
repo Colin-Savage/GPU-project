@@ -1,4 +1,4 @@
-import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
+import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -91,7 +91,7 @@ const signedUsd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 
 const signedPercent = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
 
 @Component({
-  imports: [CurrencyPipe, NgTemplateOutlet, RouterLink, LineChart, BarChart],
+  imports: [CurrencyPipe, DatePipe, NgTemplateOutlet, RouterLink, LineChart, BarChart],
   selector: 'app-commercial-page',
   styleUrl: './commercial-page.css',
   templateUrl: './commercial-page.html',
@@ -205,18 +205,23 @@ export class CommercialPage implements OnInit {
     ).size;
   });
 
-  readonly topClient = computed(() => {
+  private readonly clientVolumes = computed(() => {
     const volumes = new Map<number, number>();
     for (const o of this.filled()) {
       volumes.set(o.userId, (volumes.get(o.userId) ?? 0) + o.price * o.quantity);
     }
-    const best = [...volumes.entries()].sort((a, b) => b[1] - a[1])[0];
-    if (!best) {
-      return null;
-    }
-    const customer = this.customers().find((c) => c.clientId === best[0]);
-    return { name: customer ? `${customer.firstName} ${customer.lastName}` : `Client ${best[0]}`, volume: best[1] };
+    const customers = new Map(this.customers().map((c) => [c.clientId, c]));
+    return [...volumes.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([clientId, volume]) => {
+        const customer = customers.get(clientId);
+        return { clientId, name: customer ? `${customer.firstName} ${customer.lastName}` : `Client ${clientId}`, volume };
+      });
   });
+
+  readonly topClient = computed(() => this.clientVolumes()[0] ?? null);
+
+  readonly topClients = computed(() => this.clientVolumes().slice(0, 5));
 
   readonly topStocks = computed(() => {
     const instruments = new Map(this.instruments().map((i) => [i.instrumentId, i]));
@@ -258,6 +263,39 @@ export class CommercialPage implements OnInit {
     }));
   });
 
+  readonly newestCustomers = computed(() =>
+    [...this.customers()].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+  );
+
+  protected readonly clientSearch = signal('');
+  protected readonly clientMonth = signal('');
+  protected readonly clientYear = signal('');
+  protected readonly clientMonthOptions = Array.from({ length: 12 }, (_, index) => ({
+    value: String(index + 1),
+    label: new Date(2000, index, 1).toLocaleDateString('en-US', { month: 'long' }),
+  }));
+  protected readonly clientYearOptions = computed(() =>
+    [...new Set(this.customers().map((customer) => new Date(customer.createdAt).getFullYear()).filter(Number.isFinite))]
+      .sort((a, b) => b - a),
+  );
+
+  protected readonly filteredCustomers = computed(() => {
+    const terms = this.clientSearch().toLowerCase().split(/\s+/).filter(Boolean);
+    const selectedMonth = this.clientMonth();
+    const selectedYear = this.clientYear();
+    return this.newestCustomers().filter((c) => {
+      const created = new Date(c.createdAt);
+      if (selectedMonth && created.getMonth() + 1 !== Number(selectedMonth)) {
+        return false;
+      }
+      if (selectedYear && created.getFullYear() !== Number(selectedYear)) {
+        return false;
+      }
+      const haystack = `${c.firstName} ${c.lastName} ${c.email}`.toLowerCase();
+      return terms.every((t) => haystack.includes(t));
+    });
+  });
+
   constructor() {
     // Fetch quotes only for top-10 symbols that have not been requested yet, in one batch call.
     effect(() => {
@@ -282,7 +320,7 @@ export class CommercialPage implements OnInit {
       instruments: this.api.getInstruments(),
     }).subscribe({
       next: ({ customers, logs, instruments }) => {
-        this.customers.set(customers);
+        this.customers.set(customers.filter((c) => !c.role || c.role === 'CUSTOMER'));
         this.instruments.set(instruments);
         this.allFilled.set(logs.filter((o) => o.status === 'FILLED'));
         this.isLoading.set(false);

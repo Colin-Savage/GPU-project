@@ -102,6 +102,7 @@ export class BarChart {
   readonly seriesName = input('Value');
   readonly label = input('');
   readonly height = input(280);
+  readonly maxBarWidth = input(MAX_BAR_WIDTH);
   readonly valueFormat = input<(value: number) => string>((value) => String(value));
   readonly axisFormat = input<(value: number) => string>((value) => String(value));
 
@@ -128,7 +129,7 @@ export class BarChart {
     const y = (value: number) => bottom - (value / high) * (bottom - top);
 
     const band = (right - left) / count;
-    const barWidth = clamp(band - BAR_GAP, 1, MAX_BAR_WIDTH);
+    const barWidth = clamp(band - BAR_GAP, 1, this.maxBarWidth());
     const columns = bars.map((bar, index) => {
       const centre = left + band * (index + 0.5);
       const x0 = centre - barWidth / 2;
