@@ -59,7 +59,30 @@ h2 { margin: 0; color: #004d21; font: 700 15px 'Manrope', sans-serif; }
 .client-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid #efeee3; font-size: 13px; }
 .client-row:first-of-type { margin-top: 14px; }
 .client-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.client-name-link { min-width: 0; overflow: hidden; padding: 0; border: 0; background: none; color: #005226; font: inherit; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: #00522670; text-underline-offset: 3px; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.client-name-link:hover { color: #368759; text-decoration-color: currentColor; }
+.client-name-link:focus-visible, .portfolio-modal-close:focus-visible { outline: 2px solid #d2a84a; outline-offset: 3px; }
 .client-volume { font-weight: 700; font-variant-numeric: tabular-nums; }
+.portfolio-modal-backdrop { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; padding: 20px; background: #10251acc; }
+.portfolio-modal { box-sizing: border-box; width: min(100%, 520px); max-height: min(90vh, 760px); overflow: auto; padding: 24px; border: 1px solid #e3e1d0; border-radius: 16px; background: #fff; box-shadow: 0 24px 70px #0004; }
+.portfolio-modal-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.portfolio-modal-heading .eyebrow { margin-bottom: 5px; }
+.portfolio-modal-heading h2 { font-size: 19px; }
+.portfolio-modal-close { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; padding: 0; border: 1px solid #e3e1d0; border-radius: 50%; background: #fff; color: #32160f; font-size: 25px; line-height: 1; cursor: pointer; }
+.client-portfolio-chart { width: 180px; aspect-ratio: 1; display: grid; place-items: center; margin: 22px auto; border-radius: 50%; box-shadow: 0 7px 20px #1c3e2517; }
+.client-portfolio-chart-center { width: 62%; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #eef1ed; border-radius: 50%; background: #fff; }
+.client-portfolio-chart-center small { color: #929e94; font-size: 9px; font-weight: 700; letter-spacing: .7px; }
+.client-portfolio-chart-center strong { margin-top: 5px; color: #354139; font: 800 20px 'Manrope', sans-serif; }
+.client-portfolio-legend { display: grid; gap: 10px; margin: 0; padding: 16px 0 0; border-top: 1px solid #eef1ed; list-style: none; }
+.client-portfolio-legend li, .client-portfolio-legend li > span { display: flex; align-items: center; gap: 9px; }
+.client-portfolio-legend li { justify-content: space-between; color: #354139; font-size: 12px; }
+.client-portfolio-legend li > span { min-width: 0; }
+.client-portfolio-legend i { width: 10px; height: 10px; flex: 0 0 10px; border-radius: 3px; }
+.client-portfolio-legend small { overflow: hidden; color: #929e94; text-overflow: ellipsis; white-space: nowrap; }
+.client-portfolio-legend li > strong { flex: 0 0 auto; }
+.portfolio-modal-message { margin: 30px 0; color: #725e56; font-size: 13px; text-align: center; }
+.portfolio-modal-message.error { color: #a34a42; }
+.portfolio-modal-note { margin: 14px 0 0; color: #929e94; font-size: 10px; text-align: center; }
 .client-search-field { position: relative; margin-top: 14px; }
 .client-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .client-filters label { display: grid; gap: 5px; color: #725e56; font-size: 11px; font-weight: 600; }
