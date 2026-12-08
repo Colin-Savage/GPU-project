@@ -89,7 +89,7 @@ export class Dashboard implements OnInit {
   readonly markets = [
     { value: 'ALL', label: 'All markets' },
     { value: 'EQUITY_US', label: 'United States' },
-    { value: 'EQUITY_IN', label: 'Indian' },
+    { value: 'EQUITY_IN', label: 'India' },
     { value: 'FX', label: 'Foreign Exchange' },
     { value: 'CRYPTO', label: 'Crypto' },
   ];
