@@ -28,31 +28,26 @@
 			<p class="message error" role="alert">{{ errorMessage() }}</p>
 		} @else if (view() === 'dashboard') {
 			<p class="eyebrow">COMMERCIAL</p>
-			<h1>Analyst dashboard</h1>
-			<p class="subtitle">Platform activity based on filled orders.</p>
-			<ng-container *ngTemplateOutlet="rangeBar" />
+			<h1>Dashboard</h1>
 
-			<section class="stat-grid">
-				<article class="card">
-					<small>TOP PERFORMING CLIENT</small>
-					@if (topClient(); as client) {
-						<strong>{{ client.name }}</strong>
-						<p>{{ client.volume | currency:'USD':'symbol':'1.0-0' }} traded</p>
+			<section class="highlight-grid">
+				<aside class="card side-widget highlight-widget">
+					<small>BUSIEST TRADING HOUR</small>
+					@if (peakHour(); as peak) {
+						<strong>{{ peak.range }}</strong>
+						<p>{{ peak.trades }} trades</p>
 					} @else { <strong>—</strong><p>No trades yet</p> }
-				</article>
-				<article class="card">
-					<small>TOTAL DOLLAR VOLUME</small>
-					<strong>{{ totalVolume() | currency:'USD':'symbol':'1.0-0' }}</strong>
-					<p>Total USD traded, {{ rangeLabel() }}</p>
-				</article>
-				<article class="card">
-					<small>TOTAL TRADES</small>
-					<strong>{{ totalTrades() }}</strong>
-					<p>{{ totalShares() }} shares traded</p>
-				</article>
+				</aside>
+				<aside class="card side-widget highlight-widget">
+					<small>ACTIVE CLIENTS</small>
+					<strong>{{ activeClients() }}</strong>
+					<p>Traded today</p>
+				</aside>
 			</section>
 
+			<ng-container *ngTemplateOutlet="rangeBar" />
 			<div class="split">
+			<div class="stock-column">
 			<section class="card">
 				<div class="stock-table-heading">
 					<div>
@@ -81,20 +76,26 @@
 					<p class="card-sub">No trades yet.</p>
 				}
 			</section>
-			<div class="side-stack">
-			<aside class="card side-widget">
-				<small>BUSIEST TRADING HOUR</small>
-				@if (peakHour(); as peak) {
-					<strong>{{ peak.range }}</strong>
-					<p>{{ peak.trades }} trades</p>
-				} @else { <strong>—</strong><p>No trades yet</p> }
-			</aside>
-			<aside class="card side-widget">
-				<small>ACTIVE CLIENTS</small>
-				<strong>{{ activeClients() }}</strong>
-				<p>Traded today</p>
-			</aside>
 			</div>
+			<section class="stat-grid">
+				<article class="card">
+					<small>TOP PERFORMING CLIENT</small>
+					@if (topClient(); as client) {
+						<strong>{{ client.name }}</strong>
+						<p>{{ client.volume | currency:'USD':'symbol':'1.0-0' }} traded</p>
+					} @else { <strong>—</strong><p>No trades yet</p> }
+				</article>
+				<article class="card">
+					<small>TOTAL DOLLAR VOLUME</small>
+					<strong>{{ totalVolume() | currency:'USD':'symbol':'1.0-0' }}</strong>
+					<p>Total USD traded, {{ rangeLabel() }}</p>
+				</article>
+				<article class="card">
+					<small>TOTAL TRADES</small>
+					<strong>{{ totalTrades() }}</strong>
+					<p>{{ totalShares() }} shares traded</p>
+				</article>
+			</section>
 			</div>
 		} @else {
 			<p class="eyebrow">COMMERCIAL</p>
@@ -112,17 +113,82 @@
 				}
 			</section>
 
-			<section class="card">
-				<h2>New clients</h2>
-				<p class="card-sub">{{ hourly() ? 'Sign-ups per hour' : 'Sign-ups per day' }}</p>
-				<app-bar-chart [bars]="signupBars()" color="#d2a84a" seriesName="Sign-ups" label="Bar chart of client sign-ups per day for the past 7 days" />
-			</section>
+			<div class="card-pair">
+				<section class="card">
+					<h2>New clients</h2>
+					<p class="card-sub">{{ hourly() ? 'Sign-ups per hour' : 'Sign-ups per day' }}</p>
+					<app-bar-chart [bars]="signupBars()" color="#d2a84a" [maxBarWidth]="56" seriesName="Sign-ups" label="Bar chart of client sign-ups per day for the past 7 days" />
+				</section>
 
-			<section class="card">
-				<h2>Peak trading hours</h2>
-				<p class="card-sub">Trades executed by hour, market hours only (9:30 AM – 4 PM ET, Mon–Fri)</p>
-				<app-bar-chart [bars]="hourBars()" seriesName="Trades" label="Bar chart of trades executed by hour during market hours" />
-			</section>
+				<section class="card">
+					<h2>Client accounts</h2>
+					<div class="client-filters">
+						<label>
+							<span>Month</span>
+							<select aria-label="Filter client accounts by month" [value]="clientMonth()" (change)="clientMonth.set($any($event.target).value)">
+								<option value="">All months</option>
+								@for (month of clientMonthOptions; track month.value) {
+									<option [value]="month.value">{{ month.label }}</option>
+								}
+							</select>
+						</label>
+						<label>
+							<span>Year</span>
+							<select aria-label="Filter client accounts by year" [value]="clientYear()" (change)="clientYear.set($any($event.target).value)">
+								<option value="">All years</option>
+								@for (year of clientYearOptions(); track year) {
+									<option [value]="year">{{ year }}</option>
+								}
+							</select>
+						</label>
+					</div>
+					<div class="client-search-field">
+						<svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5" /><path d="M13 13l4 4" /></svg>
+						<input type="search" class="client-search" placeholder="Search by first name, last name or email" aria-label="Search client accounts" [value]="clientSearch()" (input)="clientSearch.set($any($event.target).value)" />
+					</div>
+					<div class="client-table-wrap">
+						<table class="client-table">
+							<thead>
+								<tr><th>First name</th><th>Last name</th><th>Email</th><th>Created</th></tr>
+							</thead>
+							<tbody>
+								@for (c of filteredCustomers(); track c.clientId) {
+									<tr>
+										<td>{{ c.firstName }}</td>
+										<td>{{ c.lastName }}</td>
+										<td class="email" [title]="c.email">{{ c.email }}</td>
+										<td class="created">{{ c.createdAt | date:'MMM d, y, h:mm a' }}</td>
+									</tr>
+								} @empty {
+									<tr><td colspan="4">No client accounts match these filters.</td></tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</section>
+			</div>
+
+			<div class="card-pair">
+				<section class="card">
+					<h2>Top 5 clients</h2>
+					<p class="card-sub">Ranked by total traded volume (USD), {{ rangeLabel() }}</p>
+					@for (client of topClients(); track client.clientId; let i = $index) {
+						<div class="client-row">
+							<span class="rank">{{ i + 1 }}</span>
+							<b class="client-name" [title]="client.name">{{ client.name }}</b>
+							<span class="client-volume">{{ client.volume | currency:'USD':'symbol':'1.0-0' }}</span>
+						</div>
+					} @empty {
+						<p class="card-sub">No trades yet.</p>
+					}
+				</section>
+
+				<section class="card">
+					<h2>Peak trading hours</h2>
+					<p class="card-sub">Trades executed by hour, market hours only (9:30 AM – 4 PM ET, Mon–Fri)</p>
+					<app-bar-chart [bars]="hourBars()" seriesName="Trades" label="Bar chart of trades executed by hour during market hours" />
+				</section>
+			</div>
 		}
 	</main>
 </div>
