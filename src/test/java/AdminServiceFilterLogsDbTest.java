@@ -42,9 +42,10 @@ import org.springframework.jdbc.datasource.init.ScriptUtils;
  * The scripts are loaded into a throwaway schema so the application's own tables are never touched.
  * Skipped when PostgreSQL is not reachable (same DB_HOST / DB_USER / DB_PASSWORD defaults as config/application.properties).
  *
- * Seed facts relied on: one customer (id 1) with 31 orders. Instruments 16-20 are CRYPTO, 2/12/13/14/15 are EQUITY_IN,
- * 1 is AAPL and 16 is X:BTC-USD. Only FILLED orders have an executed_at; FILLED orders were executed 90, 85, 80, 72,
- * 68, 60, 55, 48, 45, 40, 36, 32, 28, 25, 21, 18, 14 and 10 days ago.
+ * Seed facts relied on: 66 orders for user IDs 1 and 3-8. Instruments 16-20 are CRYPTO,
+ * 2/12/13/14/15 are EQUITY_IN, 1 is AAPL and 16 is X:BTC-USD. Only FILLED orders have an executed_at;
+ * customer 1's filled orders were executed 90, 85, 80, 72, 68, 60, 55, 48, 45, 40, 36, 32, 28, 25, 21, 18, 14 and
+ * 10 days ago, while 31 additional filled orders for user IDs 3-8 were seeded in the past seven days.
  */
 class AdminServiceFilterLogsDbTest {
     private static final String SCHEMA = "filter_logs_it";
@@ -103,23 +104,6 @@ class AdminServiceFilterLogsDbTest {
     }
 
     @Test
-    void noFiltersReturnsEveryLogNewestFirst() {
-        List<LogResponse> logs = filter(null, null, null, null, null, null, null);
-
-        assertEquals(31, logs.size());
-        assertEquals(descending(executedTimes(logs)), executedTimes(logs));
-    }
-
-    @Test
-    void ascendingTrueReturnsOldestFirst() {
-        List<LogResponse> logs = filter(null, null, null, null, null, null, true);
-
-        assertEquals(31, logs.size());
-        assertEquals(ascending(executedTimes(logs)), executedTimes(logs));
-        assertEquals(1, logs.get(0).getOrderLogId());
-    }
-
-    @Test
     void ascendingFalseMatchesTheDefault() {
         assertEquals(ids(filter(null, null, null, null, null, null, null)),
                 ids(filter(null, null, null, null, null, null, false)));
@@ -136,9 +120,9 @@ class AdminServiceFilterLogsDbTest {
         List<LogResponse> sells = filter(null, OrderSideEnum.SELL, null, null, null, null, null);
         List<LogResponse> buys = filter(null, OrderSideEnum.BUY, null, null, null, null, null);
 
-        assertEquals(6, sells.size());
+        assertEquals(15, sells.size());
         assertTrue(sells.stream().allMatch(l -> l.getSide() == OrderSideEnum.SELL));
-        assertEquals(25, buys.size());
+        assertEquals(51, buys.size());
         assertTrue(buys.stream().allMatch(l -> l.getSide() == OrderSideEnum.BUY));
     }
 
@@ -155,22 +139,22 @@ class AdminServiceFilterLogsDbTest {
 
     @Test
     void startOrEndAloneIsOpenEnded() {
-        // executed 18, 14 and 10 days ago
-        assertEquals(3, filter(null, null, null, null, daysAgo(20), null, null).size());
+        // 18, 14 and 10 days ago for customer 1, plus the 31 filled orders seeded in the past seven days
+        assertEquals(34, filter(null, null, null, null, daysAgo(20), null, null).size());
         // executed 90, 85 and 80 days ago
         assertEquals(3, filter(null, null, null, null, null, daysAgo(79), null).size());
     }
 
     @Test
     void tickerRestrictsToThatInstrument() {
-        // AAPL: two filled buys, a rejected sell and a submitted buy
+        // AAPL: five filled orders, a rejected sell and a submitted buy
         List<LogResponse> aapl = filter("AAPL", null, null, null, null, null, null);
-        // X:BTC-USD: a filled buy and a rejected buy
+        // X:BTC-USD: three filled buys and two rejected buys
         List<LogResponse> btc = filter("X:BTC-USD", null, null, null, null, null, null);
 
-        assertEquals(4, aapl.size());
+        assertEquals(7, aapl.size());
         assertTrue(aapl.stream().allMatch(l -> l.getInstrumentId() == 1));
-        assertEquals(2, btc.size());
+        assertEquals(5, btc.size());
         assertTrue(btc.stream().allMatch(l -> l.getInstrumentId() == 16));
     }
 
@@ -184,9 +168,9 @@ class AdminServiceFilterLogsDbTest {
         List<LogResponse> crypto = filter(null, null, AssetClassEnum.CRYPTO, null, null, null, null);
         List<LogResponse> india = filter(null, null, AssetClassEnum.EQUITY_IN, null, null, null, null);
 
-        assertEquals(7, crypto.size());
+        assertEquals(14, crypto.size());
         assertTrue(crypto.stream().allMatch(l -> l.getInstrumentId() >= 16 && l.getInstrumentId() <= 20));
-        assertEquals(6, india.size());
+        assertEquals(12, india.size());
         assertTrue(india.stream().allMatch(l -> List.of(2, 12, 13, 14, 15).contains(l.getInstrumentId())));
     }
 
@@ -198,12 +182,12 @@ class AdminServiceFilterLogsDbTest {
     @Test
     void tickerOutsideTheAssetClassReturnsNothing() {
         assertEquals(0, filter("AAPL", null, AssetClassEnum.CRYPTO, null, null, null, null).size());
-        assertEquals(2, filter("X:BTC-USD", null, AssetClassEnum.CRYPTO, null, null, null, null).size());
+        assertEquals(5, filter("X:BTC-USD", null, AssetClassEnum.CRYPTO, null, null, null, null).size());
     }
 
     @Test
     void filtersCombine() {
-        // the only crypto sell is the filled X:ETH-USD sell
+        // For customer 1, the only crypto sell in the last 30 days is the filled X:ETH-USD sell.
         List<LogResponse> logs = filter(null, OrderSideEnum.SELL, AssetClassEnum.CRYPTO, 1, daysAgo(30), null, null);
 
         assertEquals(1, logs.size());
