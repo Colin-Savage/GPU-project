@@ -38,3 +38,12 @@
 	.csv-button { margin-left: 0; }
 	.history-table-head { padding-right: 16px; padding-left: 16px; }
 }
+
+/* Match the trading page content width at each viewport size. */
+.history-content { width: min(1440px, calc(100% - 64px)); }
+@media (max-width: 760px) {
+	.history-content { width: calc(100% - 36px); }
+}
+@media (max-width: 560px) {
+	.history-content { width: calc(100% - 34px); }
+}

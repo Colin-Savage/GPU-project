@@ -5,7 +5,7 @@
 .brand-dot { color: #c18e3b; }
 .header-right { display: flex; align-items: center; gap: 22px; }
 .logout-link { display: inline-flex; min-height: 36px; align-items: center; gap: 5px; padding: 0 13px; border: 1px solid #a61b1b; border-radius: 7px; background: #b42318; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; }
-.glossary-content { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 24px 0 48px; }
+.glossary-content { width: min(1440px, calc(100% - 64px)); margin: 0 auto; padding: 0 0 48px; }
 .back-link { color: #176b4a; font-size: 14px; font-weight: 700; text-decoration: none; }
 .page-heading { margin: 26px 0 22px; }
 .eyebrow { margin: 0 0 8px; color: #5f7163; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; }
@@ -21,8 +21,11 @@ h1 { margin: 0; color: #173a24; font: 800 clamp(28px, 4vw, 38px) 'Manrope', sans
   .workspace-header { height: 68px; padding: 0 17px; }
   .brand-mark { width: 48px; height: 48px; }
   .header-right { gap: 12px; }
-  .glossary-content { width: calc(100% - 34px); padding-top: 20px; }
+  .glossary-content { width: calc(100% - 36px); }
   .glossary-card { grid-template-columns: 1fr; padding: 5px 18px; }
   .glossary-entry:nth-last-child(-n + 2) { border-bottom: 1px solid #edf0ec; }
   .glossary-entry:last-child { border-bottom: 0; }
+}
+@media (max-width: 560px) {
+  .glossary-content { width: calc(100% - 28px); }
 }
