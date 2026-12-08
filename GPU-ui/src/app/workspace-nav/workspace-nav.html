@@ -1,7 +1,7 @@
 <nav class="workspace-nav" aria-label="Main navigation">
-  @if (!isComplianceUser) { <a routerLink="/dashboard" [queryParams]="supportParams" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a> }
-  @if (!hideHistory) { <a routerLink="/order-history" [queryParams]="supportParams" routerLinkActive="active">History</a> }
-  @if (!isComplianceUser) { <a routerLink="/trade" [queryParams]="supportParams" routerLinkActive="active">Trade</a> }
+  @if (!isComplianceUser) { <a routerLink="/dashboard" [queryParams]="supportParams" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg><span>Home</span></a> }
+  @if (!hideHistory) { <a routerLink="/order-history" [queryParams]="supportParams" routerLinkActive="active" ariaCurrentWhenActive="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16M4 10h16M4 15h10M4 20h10" /><path d="M17 16v5l2-1.5 2 1.5v-5" /></svg><span>History</span></a> }
+  @if (!isComplianceUser) { <a routerLink="/trade" [queryParams]="supportParams" routerLinkActive="active" ariaCurrentWhenActive="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17 9 11l4 4 8-9" /><path d="M15 6h6v6" /></svg><span>Trade</span></a> }
   @if (supportMode) { <a class="support-search" [routerLink]="accountSearchPath">{{ accountSearchLabel }}</a> }
 </nav>
 <button class="menu-toggle" type="button" aria-label="Toggle navigation menu" [attr.aria-expanded]="menuOpen" (click)="menuOpen = !menuOpen">
@@ -10,9 +10,9 @@
 @if (menuOpen) {
   <div class="mobile-menu">
     <nav aria-label="Mobile navigation">
-      @if (!isComplianceUser) { <a routerLink="/dashboard" [queryParams]="supportParams" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="menuOpen = false">Home</a> }
-      @if (!hideHistory) { <a routerLink="/order-history" [queryParams]="supportParams" routerLinkActive="active" (click)="menuOpen = false">History</a> }
-      @if (!isComplianceUser) { <a routerLink="/trade" [queryParams]="supportParams" routerLinkActive="active" (click)="menuOpen = false">Trade</a> }
+      @if (!isComplianceUser) { <a routerLink="/dashboard" [queryParams]="supportParams" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="menuOpen = false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg><span>Home</span></a> }
+      @if (!hideHistory) { <a routerLink="/order-history" [queryParams]="supportParams" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menuOpen = false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16M4 10h16M4 15h10M4 20h10" /><path d="M17 16v5l2-1.5 2 1.5v-5" /></svg><span>History</span></a> }
+      @if (!isComplianceUser) { <a routerLink="/trade" [queryParams]="supportParams" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menuOpen = false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17 9 11l4 4 8-9" /><path d="M15 6h6v6" /></svg><span>Trade</span></a> }
       @if (supportMode) { <a [routerLink]="accountSearchPath" (click)="menuOpen = false">{{ accountSearchLabel }}</a> }
     </nav>
     @if (showDevTools) {
