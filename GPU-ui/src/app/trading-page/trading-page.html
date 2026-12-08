@@ -74,6 +74,7 @@
 						</div>
 					</div>
 					<div class="estimate-row"><span>Estimated {{ orderSide.toLowerCase() }} total</span><strong>${{ estimatedTotal.toFixed(2) }} <small>USD</small></strong></div>
+					<button type="button" class="place-order-button" [disabled]="!selectedStock || !customer || isSubmitting || quantityInvalid || quantity < 1 || orderPrice <= 0 || maxQuantity < 1 || quantity > maxQuantity" (click)="confirming = true">{{ 'Place ' + orderSide.toLowerCase() + ' order' }} <span aria-hidden="true">→</span></button>
 					@if (customer) { <p class="search-hint available-cash">Available cash: ${{ customer.cash.toFixed(2) }}</p> }
 				</article>
 				<article class="side-card order-summary">
@@ -82,9 +83,8 @@
 					<p class="summary-intro">Review the details before placing your order.</p>
 					  <dl><div><dt>Stock</dt><dd>{{ selectedStock?.symbol ?? 'Not selected' }}</dd></div><div><dt>Quantity</dt><dd>{{ quantity || 0 }} share{{ quantity === 1 ? '' : 's' }}</dd></div><div><dt>Price per share</dt><dd>${{ (orderPrice || 0).toFixed(2) }}</dd></div></dl>
 					<div class="summary-total"><span>Estimated total</span><strong>${{ estimatedTotal.toFixed(2) }}</strong></div>
-					<div class="order-action-transition" [class.confirming]="confirming">
-						<button type="button" class="place-order-button initial-order-button" [disabled]="confirming || !selectedStock || !customer || isSubmitting || quantityInvalid || maxQuantity < 1 || quantity > maxQuantity" (click)="confirming = true">{{ 'Place ' + orderSide.toLowerCase() + ' order' }} <span aria-hidden="true">→</span></button>
-						<div class="confirm-actions" [attr.aria-hidden]="!confirming">
+					<div class="summary-confirm-slot" [class.confirming]="confirming" [attr.aria-hidden]="!confirming">
+						<div class="confirm-actions">
 							<button type="button" class="place-order-button confirm-button" [disabled]="!confirming || isSubmitting" (click)="submitOrder()"><span aria-hidden="true">✓</span> Confirm</button>
 							<button type="button" class="place-order-button cancel-button" [disabled]="!confirming || isSubmitting" (click)="confirming = false"><span aria-hidden="true">✘</span> Cancel</button>
 						</div>
