@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -8,7 +8,7 @@ import { LineChart } from '../charts/line-chart';
 import { formatCompactUsd, formatDay, formatFullDate, formatUsd } from '../format';
 import { AuthService } from '../services/auth.service';
 import { AdminCustomer, CommercialService } from '../services/commercial.service';
-import { Instrument, OrderLogEntry } from '../services/holdings.service';
+import { Holding, HoldingsService, Instrument, OrderLogEntry } from '../services/holdings.service';
 
 const RANGES = [
   { id: 'day', label: 'Day', days: 1 },
@@ -91,13 +91,14 @@ const signedUsd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 
 const signedPercent = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
 
 @Component({
-  imports: [CurrencyPipe, DatePipe, NgTemplateOutlet, RouterLink, LineChart, BarChart],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, NgTemplateOutlet, RouterLink, LineChart, BarChart],
   selector: 'app-commercial-page',
   styleUrl: './commercial-page.css',
   templateUrl: './commercial-page.html',
 })
 export class CommercialPage implements OnInit {
   private readonly api = inject(CommercialService);
+  private readonly holdingsApi = inject(HoldingsService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected mobileMenuOpen = false;
@@ -114,6 +115,28 @@ export class CommercialPage implements OnInit {
   private readonly allFilled = signal<OrderLogEntry[]>([]);
 
   protected readonly quotes = signal<ReadonlyMap<string, StockQuote>>(new Map());
+  protected readonly selectedPortfolio = signal<{ clientId: number; name: string } | null>(null);
+  protected readonly portfolioLoading = signal(false);
+  protected readonly portfolioError = signal('');
+  protected readonly portfolioSlices = signal<{ ticker: string; name: string; quantity: number; percentage: number; color: string }[]>([]);
+  protected readonly portfolioTotalQuantity = computed(() =>
+    this.portfolioSlices().reduce((sum, slice) => sum + slice.quantity, 0),
+  );
+  protected readonly portfolioChartBackground = computed(() => {
+    const slices = this.portfolioSlices();
+    if (!slices.length) {
+      return 'conic-gradient(#edf1ec 0% 100%)';
+    }
+    let start = 0;
+    const stops = slices.map((slice) => {
+      const end = start + slice.percentage;
+      const stop = `${slice.color} ${start}% ${end}%`;
+      start = end;
+      return stop;
+    });
+    return `conic-gradient(${stops.join(', ')})`;
+  });
+  private readonly portfolioColors = ['#287a52', '#d2a84a', '#547fb8', '#b96b55', '#8a70b5', '#55a4a0', '#ce7896', '#81934a'];
   private readonly requestedQuotes = new Set<string>();
 
   protected readonly formatUsd = formatUsd;
@@ -212,10 +235,17 @@ export class CommercialPage implements OnInit {
     }
     const customers = new Map(this.customers().map((c) => [c.clientId, c]));
     return [...volumes.entries()]
+      .filter(([clientId]) => {
+        const customer = customers.get(clientId);
+        const fullName = `${customer?.firstName ?? ''} ${customer?.lastName ?? ''}`.trim();
+        return Boolean(fullName || customer?.email?.split('@')[0].trim());
+      })
       .sort((a, b) => b[1] - a[1])
       .map(([clientId, volume]) => {
         const customer = customers.get(clientId);
-        return { clientId, name: customer ? `${customer.firstName} ${customer.lastName}` : `Client ${clientId}`, volume };
+        const fullName = `${customer?.firstName ?? ''} ${customer?.lastName ?? ''}`.trim();
+        const emailName = customer?.email?.split('@')[0].replace(/[._-]+/g, ' ').trim();
+        return { clientId, name: fullName || emailName || '', volume };
       });
   });
 
@@ -295,6 +325,51 @@ export class CommercialPage implements OnInit {
       return terms.every((t) => haystack.includes(t));
     });
   });
+
+  protected openClientPortfolio(client: { clientId: number; name: string }): void {
+    this.selectedPortfolio.set(client);
+    this.portfolioSlices.set([]);
+    this.portfolioError.set('');
+    this.portfolioLoading.set(true);
+    this.holdingsApi.getHoldings(client.clientId).subscribe({
+      next: (holdings: Holding[]) => {
+        if (this.selectedPortfolio()?.clientId !== client.clientId) {
+          return;
+        }
+        const instruments = new Map(this.instruments().map((instrument) => [instrument.instrumentId, instrument]));
+        const positions = holdings
+          .filter((holding) => Number.isFinite(holding.quantity) && holding.quantity > 0)
+          .map((holding) => {
+            const instrument = instruments.get(holding.instrumentId);
+            return {
+              ticker: instrument?.symbol ?? `Asset ${holding.instrumentId}`,
+              name: instrument?.instrumentName ?? instrument?.symbol ?? '',
+              quantity: holding.quantity,
+            };
+          })
+          .sort((a, b) => b.quantity - a.quantity);
+        const total = positions.reduce((sum, position) => sum + position.quantity, 0);
+        this.portfolioSlices.set(positions.map((position, index) => ({
+          ...position,
+          percentage: (position.quantity / total) * 100,
+          color: this.portfolioColors[index % this.portfolioColors.length],
+        })));
+        this.portfolioLoading.set(false);
+      },
+      error: () => {
+        if (this.selectedPortfolio()?.clientId !== client.clientId) {
+          return;
+        }
+        this.portfolioError.set('This client’s portfolio could not be loaded.');
+        this.portfolioLoading.set(false);
+      },
+    });
+  }
+
+  protected closeClientPortfolio(): void {
+    this.selectedPortfolio.set(null);
+    this.portfolioLoading.set(false);
+  }
 
   constructor() {
     // Fetch quotes only for top-10 symbols that have not been requested yet, in one batch call.
