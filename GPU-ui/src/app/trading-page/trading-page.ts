@@ -339,11 +339,25 @@ export class TradingPage implements OnInit {
   protected setOrderSide(side: 'Buy' | 'Sell'): void {
     this.confirming = false;
     this.orderSide = side;
+    this.updateQuantity(this.quantity);
     this.orderMessage = '';
   }
 
   protected get estimatedTotal(): number {
     return Math.max(0, Number(this.quantity) || 0) * Math.max(0, Number(this.orderPrice) || 0);
+  }
+
+  protected get maxQuantity(): number {
+    if (!this.selectedStock || this.orderPrice <= 0) return 0;
+    if (this.orderSide === 'Sell') return Math.max(0, Math.floor(this.ownedQuantity));
+    return Math.max(0, Math.floor(Math.max(0, Number(this.customer?.cash) || 0) / this.orderPrice));
+  }
+
+  protected updateQuantity(value: number | string): void {
+    const quantity = Math.floor(Number(value));
+    this.quantity = this.maxQuantity < 1
+      ? 1
+      : Number.isFinite(quantity) ? Math.min(this.maxQuantity, Math.max(1, quantity)) : 1;
   }
 
   protected submitOrder(): void {
