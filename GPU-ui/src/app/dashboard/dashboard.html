@@ -1,8 +1,12 @@
-<main class="workspace-shell">
+
+<main class="workspace-shell" [class.staff-layout]="isStaffUser">
+	@if (isStaffUser) { <app-staff-sidebar [supportParams]="supportQueryParams" activePage="dashboard" /> }
+	@if (!isStaffUser) {
 	<header class="workspace-header" style="background-color: #004d21;">
 		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO<span class="brand-dollar">$</span>E<span class="brand-dot">.</span></span></a>
 		<div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
 	</header>
+	}
 	<section class="dashboard-content">
 		<div class="page-heading">
 			<h1>Home</h1>

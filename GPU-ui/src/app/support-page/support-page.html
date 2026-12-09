@@ -1,9 +1,23 @@
-<main class="workspace-shell">
-	<header class="workspace-header">
-		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO<span class="brand-dollar">$</span>E<span class="brand-dot">.</span></span></a>
-		<div class="header-right"><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
-	</header>
+<main class="commercial-shell">
+	<aside class="sidebar">
+		<a class="brand" [routerLink]="brandHomePath" aria-label="Golden Goo$e workspace home"><span>GOLDEN</span><span>GOO<b>$</b>E</span></a>
+		<button type="button" class="commercial-menu-toggle" aria-label="Toggle navigation menu" [attr.aria-expanded]="mobileMenuOpen" (click)="mobileMenuOpen = !mobileMenuOpen"><span></span><span></span><span></span></button>
+		<nav aria-label="Support navigation">
+			<button type="button" class="active">Customer Search</button>
+			<button type="button" class="logout sidebar-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
+		</nav>
+		@if (mobileMenuOpen) {
+			<div class="commercial-mobile-menu">
+				<nav aria-label="Mobile support navigation">
+					<button type="button" class="active" (click)="mobileMenuOpen = false">Customer Search</button>
+					<button type="button" class="mobile-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
+				</nav>
+				<span class="commercial-user">{{ userDisplayName }}</span>
+			</div>
+		}
+	</aside>
 
+	<section class="content">
 	<section class="support-content">
 		<div class="page-heading">
 			<div><p class="eyebrow">CUSTOMER CARE</p><h1>Support workspace</h1><p class="page-subtitle">Find an account to review its activity and portfolio.</p></div>
@@ -39,5 +53,6 @@
 				}
 			</div>
 		</section>
+	</section>
 	</section>
 </main>

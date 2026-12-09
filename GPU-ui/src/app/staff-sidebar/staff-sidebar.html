@@ -1,0 +1,27 @@
+<aside class="sidebar">
+	<a class="brand" [routerLink]="homePath" aria-label="Golden Goo$e workspace home"><span>GOLDEN</span><span>GOO<b>$</b>E</span></a>
+	<button type="button" class="commercial-menu-toggle" aria-label="Toggle navigation menu" [attr.aria-expanded]="menuOpen" (click)="menuOpen = !menuOpen"><span></span><span></span><span></span></button>
+	<nav aria-label="Staff workspace navigation">
+		@if (isSupportUser) {
+			<a routerLink="/dashboard" [queryParams]="supportParams" [class.active]="activePage === 'dashboard'">Portfolio</a>
+			<a routerLink="/trade" [queryParams]="supportParams" [class.active]="activePage === 'trade'">Trade</a>
+		}
+		<a routerLink="/order-history" [queryParams]="supportParams" [class.active]="activePage === 'history'">Order History</a>
+		<a [routerLink]="homePath" [class.active]="activePage === 'search'">Customer Search</a>
+		<button type="button" class="logout sidebar-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
+	</nav>
+	@if (menuOpen) {
+		<div class="commercial-mobile-menu">
+			<nav aria-label="Mobile staff workspace navigation">
+				@if (isSupportUser) {
+					<a routerLink="/dashboard" [queryParams]="supportParams" [class.active]="activePage === 'dashboard'" (click)="menuOpen = false">Portfolio</a>
+					<a routerLink="/trade" [queryParams]="supportParams" [class.active]="activePage === 'trade'" (click)="menuOpen = false">Trade</a>
+				}
+				<a routerLink="/order-history" [queryParams]="supportParams" [class.active]="activePage === 'history'" (click)="menuOpen = false">Order History</a>
+				<a [routerLink]="homePath" [class.active]="activePage === 'search'" (click)="menuOpen = false">Customer Search</a>
+				<button type="button" class="mobile-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
+			</nav>
+			<span class="commercial-user">{{ userDisplayName }}</span>
+		</div>
+	}
+</aside>
