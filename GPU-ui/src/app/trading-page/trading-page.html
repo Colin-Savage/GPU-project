@@ -1,6 +1,6 @@
 <main class="workspace-shell">
 	<header class="workspace-header">
-		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
+		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO<span class="brand-dollar">$</span>E<span class="brand-dot">.</span></span></a>
 		<div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
 	</header>
 
@@ -32,7 +32,7 @@
 						<button type="submit" class="search-button" [disabled]="!searchTerm.trim()"><span aria-hidden="true">⌕</span> Search</button>
 					</form>
 					@if (selectedStock) {
-						<div class="selected-stock"><span class="stock-identity"><i class="stock-icon">{{ selectedStock.symbol.charAt(0) }}</i><span><b>{{ selectedStock.symbol }}</b><small>{{ selectedStock.instrumentName ? selectedStock.instrumentName + ' · ' : '' }}{{ selectedStock.assetClass }} · ID {{ selectedStock.instrumentId }}</small></span></span><span class="selected-price">@if (quotes[selectedStock.symbol] === 'error') {<b>Quote unavailable</b>} @else if (quotes[selectedStock.symbol] !== undefined) {<b>${{ orderPrice.toFixed(2) }} <em [class.negative]="(quoteChanges[selectedStock.symbol]?.change ?? 0) < 0">{{ formatQuoteChange(selectedStock.symbol) ?? 'Change unavailable' }}</em></b>} @else {<b>Loading quote…</b>}<small>{{ ownedQuantity }} shares owned</small></span></div>
+						<div class="selected-stock"><span class="stock-identity"><i class="stock-icon">{{ selectedStock.symbol }}</i><span><b>{{ selectedStock.instrumentName || selectedStock.symbol }}</b><small>{{ selectedStock.assetClass }}</small></span></span><span class="selected-price">@if (quotes[selectedStock.symbol] === 'error') {<b>Quote unavailable</b>} @else if (quotes[selectedStock.symbol] !== undefined) {<b>${{ orderPrice.toFixed(2) }}</b><small>Today's change: <em [class.negative]="(quoteChanges[selectedStock.symbol]?.change ?? 0) < 0">{{ formatQuoteChange(selectedStock.symbol) ?? 'Change unavailable' }}</em></small>} @else {<b>Loading quote…</b>}<small>{{ ownedQuantity }} shares owned</small></span></div>
 						<section class="price-history" aria-label="Selected stock price history">
 							<div class="timeframe-controls" role="group" aria-label="Chart timeframe"><h3>Price History</h3>
 								@for (timeframe of timeframes; track timeframe) { <button type="button" [class.active]="selectedTimeframe === timeframe" [attr.aria-pressed]="selectedTimeframe === timeframe" (click)="setTimeframe(timeframe)">{{ timeframe }}</button> }
@@ -46,7 +46,7 @@
 						<div class="search-results" aria-label="Stock search results">
 							@for (stock of searchResults; track stock.instrumentId) {
 								<button type="button" class="stock-result" [class.selected]="selectedStock?.instrumentId === stock.instrumentId" (click)="selectStock(stock)">
-									<span class="stock-identity"><i class="stock-icon">{{ stock.symbol.charAt(0) }}</i><span><b>{{ stock.symbol }}</b><small>{{ stock.instrumentName }}</small><small>{{ stock.assetClass }} · {{ stock.exchange }} · {{ stock.currency }}</small></span></span>
+									<span class="stock-identity"><i class="stock-icon">{{ stock.symbol }}</i><span><b>{{ stock.instrumentName }}</b></span></span>
 								</button>
 							}
 						</div>
@@ -78,7 +78,7 @@
 					@if (customer) { <p class="search-hint available-cash">Available cash: ${{ customer.cash.toFixed(2) }}</p> }
 				</article>
 				<article class="side-card order-summary">
-					<div class="side-card-heading"><span class="summary-symbol">{{ selectedStock?.symbol ?? '—' }}</span><span class="summary-side" [class.summary-sell]="orderSide === 'Sell'">{{ orderSide.toUpperCase() }}</span></div>
+					<div class="side-card-heading"><span class="step-number">3</span><span class="summary-side" [class.summary-sell]="orderSide === 'Sell'">{{ orderSide.toUpperCase() }}</span></div>
 					<h2>Order preview</h2>
 					<p class="summary-intro">Review the details before placing your order.</p>
 					  <dl><div><dt>Stock</dt><dd>{{ selectedStock?.symbol ?? 'Not selected' }}</dd></div><div><dt>Quantity</dt><dd>{{ quantity || 0 }} share{{ quantity === 1 ? '' : 's' }}</dd></div><div><dt>Price per share</dt><dd>${{ (orderPrice || 0).toFixed(2) }}</dd></div></dl>

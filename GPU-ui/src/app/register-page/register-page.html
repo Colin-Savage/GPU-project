@@ -3,20 +3,40 @@
 		<app-welcome-panel mode="register"></app-welcome-panel>
 		<section class="auth-card">
 			<div class="auth-heading"><h1>Create your account</h1><p>Join <span class="brand-name-uppercase">Golden Goo$e</span> to start trading.</p></div>
-			<form (ngSubmit)="submit()">
+			<form #registerForm="ngForm" (ngSubmit)="submit()">
 				<div class="name-fields">
 					<div class="form-field">
 						<label for="register-first-name">First name</label>
-						<input id="register-first-name" name="firstName" type="text" autocomplete="given-name" [(ngModel)]="firstName" required />
+						<input #firstNameModel="ngModel" id="register-first-name" name="firstName" type="text" autocomplete="given-name" [(ngModel)]="firstName" maxlength="30" pattern="[A-Za-z'-]+" required [attr.aria-describedby]="firstNameModel.invalid && (firstNameModel.touched || registerForm.submitted) ? 'register-first-name-error' : null" />
+						@if (firstNameModel.invalid && (firstNameModel.touched || registerForm.submitted)) {
+							<small class="field-error" id="register-first-name-error" role="alert">
+								@if (firstNameModel.errors?.['required']) { First name is required. }
+								@else if (firstNameModel.errors?.['maxlength']) { First name cannot be longer than 30 characters. }
+								@else { Use English letters only, with hyphens (-) or apostrophes (') allowed. }
+							</small>
+						}
 					</div>
 					<div class="form-field">
 						<label for="register-last-name">Last name</label>
-						<input id="register-last-name" name="lastName" type="text" autocomplete="family-name" [(ngModel)]="lastName" required />
+						<input #lastNameModel="ngModel" id="register-last-name" name="lastName" type="text" autocomplete="family-name" [(ngModel)]="lastName" maxlength="30" pattern="[A-Za-z'-]+" required [attr.aria-describedby]="lastNameModel.invalid && (lastNameModel.touched || registerForm.submitted) ? 'register-last-name-error' : null" />
+						@if (lastNameModel.invalid && (lastNameModel.touched || registerForm.submitted)) {
+							<small class="field-error" id="register-last-name-error" role="alert">
+								@if (lastNameModel.errors?.['required']) { Last name is required. }
+								@else if (lastNameModel.errors?.['maxlength']) { Last name cannot be longer than 30 characters. }
+								@else { Use English letters only, with hyphens (-) or apostrophes (') allowed. }
+							</small>
+						}
 					</div>
 				</div>
 				<div class="form-field">
 					<label for="register-email">Email address</label>
-					<input id="register-email" name="email" type="email" autocomplete="email" [(ngModel)]="email" required />
+					<input #emailModel="ngModel" id="register-email" name="email" type="email" autocomplete="email" [(ngModel)]="email" pattern="[A-Za-z0-9]+(?:[+._-][A-Za-z0-9]+)*@[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\.[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*" required [attr.aria-describedby]="emailModel.invalid && (emailModel.touched || registerForm.submitted) ? 'register-email-error' : null" />
+					@if (emailModel.invalid && (emailModel.touched || registerForm.submitted)) {
+						<small class="field-error" id="register-email-error" role="alert">
+							@if (emailModel.errors?.['required']) { Email address is required. }
+							@else { Enter a valid email with one @, one dot after @, no whitespace, and only letters, numbers, +, ., -, or _ before @. }
+						</small>
+					}
 				</div>
 				<div class="form-field">
 					<label for="register-password">Password</label>

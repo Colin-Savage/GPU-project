@@ -1,8 +1,8 @@
 :host { display: block; }
 .commercial-shell { min-height: 100vh; display: grid; grid-template-columns: 240px 1fr; background: #f8f5ed; }
 .sidebar { display: flex; flex-direction: column; gap: 32px; padding: 32px 22px; background: #005226; color: #f2f1e5; }
-.brand { display: flex; flex-direction: column; color: #f2f1e5; text-decoration: none; font: 800 22px/1 'Manrope', sans-serif; letter-spacing: -1px; }
-.brand b { color: #d2a84a; }
+.brand { display: flex; flex-direction: column; color: #fff; text-decoration: none; font: 800 22px/1 'Manrope', sans-serif; letter-spacing: -1px; }
+.brand b { color: #ff9728; }
 .sidebar nav { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .sidebar button { width: 100%; padding: 11px 14px; border: 0; border-radius: 8px; background: transparent; color: #d7dccb; font: 600 14px 'Manrope', sans-serif; text-align: left; cursor: pointer; }
 .sidebar nav button:hover { background: #ffffff14; }

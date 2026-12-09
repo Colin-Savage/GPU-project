@@ -1,6 +1,6 @@
 <main class="workspace-shell">
 	<header class="workspace-header">
-		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
+		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO<span class="brand-dollar">$</span>E<span class="brand-dot">.</span></span></a>
 		<div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
 	</header>
 	<section class="history-content">
@@ -24,7 +24,7 @@
 						</div>
 					}
 				} @else {
-					<div class="empty-state"><span class="empty-icon">↗</span><h3>No orders yet</h3><p>When you place a demo trade, its details will show up here.</p><a routerLink="/dashboard" [queryParams]="supportQueryParams">Explore your dashboard <span>→</span></a></div>
+					<div class="empty-state"><p role="status">No history to display.</p></div>
 				}
 			</div>
 		</section>

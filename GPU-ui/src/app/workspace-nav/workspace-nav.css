@@ -12,10 +12,10 @@
   align-items: center;
   gap: 3px;
   padding: 4px;
-  border: 1px solid #176b4a;
+  border: 1px solid #004d21;
   border-radius: 9px;
-  background: #176b4a;
-  box-shadow: 0 5px 14px #176b4a20;
+  background: #004d21;
+  box-shadow: 0 5px 14px #004d2120;
 }
 
 .workspace-nav a {
@@ -51,7 +51,7 @@
 
 .workspace-nav a.active {
   background: #fff;
-  color: #176b4a;
+  color: #004d21;
 }
 
 .workspace-nav a.support-search {

@@ -31,6 +31,10 @@
 	white-space: nowrap;
 }
 
+:host-context(.workspace-header) .account-chip {
+	color: #fff;
+}
+
 @media (max-width: 600px) {
 	.account-name {
 		display: none;
