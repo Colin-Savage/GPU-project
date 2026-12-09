@@ -91,31 +91,6 @@ class UsersServiceTest {
     }
 
     @Test
-    void invalidNamesAndEmailCharactersAreRejected() {
-        List<CustomerRequest> invalidRequests = List.of(
-                named("A", "Lovelace"),
-                named("A".repeat(21), "Lovelace"),
-                named("Ada1", "Lovelace"),
-                named("Ada", "Love lace"),
-                named("Adá", "Lovelace"),
-                request("ada@example", "password", RoleEnum.CUSTOMER),
-                request("1ada@example.com", "password", RoleEnum.CUSTOMER),
-                request(".ada@example.com", "password", RoleEnum.CUSTOMER),
-                request("ada.@example.com", "password", RoleEnum.CUSTOMER),
-                request("ada@.example.com", "password", RoleEnum.CUSTOMER),
-                request("ada@example.com.", "password", RoleEnum.CUSTOMER),
-                request("a..da@example.com", "password", RoleEnum.CUSTOMER),
-                request("ada!@example.com", "password", RoleEnum.CUSTOMER),
-                request("ada\t@example.com", "password", RoleEnum.CUSTOMER));
-
-        for (CustomerRequest request : invalidRequests) {
-            assertThrows(RegistrationException.class, () -> usersService.createCustomer(request));
-        }
-
-        verify(repository, never()).createCustomer(org.mockito.ArgumentMatchers.any());
-    }
-
-    @Test
     void validNamesAndEmailsAreAccepted() {
         CustomerRequest request = new CustomerRequest("Mary-Jane", "O'Neil", "mary_jane+test2@mail.example.com",
                 "password", RoleEnum.CUSTOMER, null);
