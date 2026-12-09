@@ -30,7 +30,13 @@
 				</div>
 				<div class="form-field">
 					<label for="register-email">Email address</label>
-					<input id="register-email" name="email" type="email" autocomplete="email" [(ngModel)]="email" required />
+					<input #emailModel="ngModel" id="register-email" name="email" type="email" autocomplete="email" [(ngModel)]="email" pattern="[A-Za-z0-9]+(?:[+._-][A-Za-z0-9]+)*@[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\.[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*" required [attr.aria-describedby]="emailModel.invalid && (emailModel.touched || registerForm.submitted) ? 'register-email-error' : null" />
+					@if (emailModel.invalid && (emailModel.touched || registerForm.submitted)) {
+						<small class="field-error" id="register-email-error" role="alert">
+							@if (emailModel.errors?.['required']) { Email address is required. }
+							@else { Enter a valid email with one @, one dot after @, no whitespace, and only letters, numbers, +, ., -, or _ before @. }
+						</small>
+					}
 				</div>
 				<div class="form-field">
 					<label for="register-password">Password</label>

@@ -224,7 +224,7 @@
 		font-size: clamp(21px, 6.4vw, 36px);
 	}
 
-	.hero-actions { margin-top: 12px; padding-top: 0; }
+	.hero-actions { margin-top: 10px; padding-top: 0; }
 
 	.hero-description {
 		font-size: 14px;

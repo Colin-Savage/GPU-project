@@ -12,10 +12,10 @@
 	min-height: 0;
 	flex: 1;
 	display: grid;
-	grid-template-columns: minmax(0, 1.5fr) minmax(370px, .85fr);
+	grid-template-columns: minmax(0, 1.25fr) minmax(320px, .9fr);
 	align-items: stretch;
-	gap: clamp(18px, 3vw, 42px);
-	padding: clamp(18px, 3.2vw, 48px);
+	gap: clamp(16px, 2.4vw, 34px);
+	padding: clamp(16px, 2.6vw, 40px);
 	background: #005226;
 }
 
@@ -32,7 +32,9 @@
 }
 
 .auth-card {
-	width: min(100%, 496px);
+	width: 100%;
+	max-width: 496px;
+	min-width: 0;
 	align-self: center;
 	justify-self: center;
 	margin: auto;
@@ -91,6 +93,11 @@
 	display: flex;
 	flex-direction: column;
 	gap: 7px;
+}
+
+.name-fields .form-field,
+.form-field:has(#register-email) {
+	min-height: 103px;
 }
 
 .field-error {
@@ -286,7 +293,7 @@
 	}
 }
 
-@media (max-width: 1050px) {
+@media (max-width: 700px) {
 	.auth-shell {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 18px;
@@ -302,7 +309,7 @@
 	}
 }
 
-@media (max-width: 1050px) and (max-height: 820px) {
+@media (max-width: 700px) and (max-height: 820px) {
 	.auth-shell { gap: 8px; padding: 8px; }
 	.auth-card { padding: 14px 22px; }
 	.auth-heading { margin: 8px 0 10px; }
