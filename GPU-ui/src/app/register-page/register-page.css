@@ -93,6 +93,11 @@
 	gap: 7px;
 }
 
+.field-error {
+	color: #b42318;
+	font-size: 12px;
+}
+
 .auth-card label {
 	color: #32160f;
 	font-size: 14px;
