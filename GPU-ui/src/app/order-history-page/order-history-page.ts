@@ -7,6 +7,7 @@ import { AuthService } from '../services/auth.service';
 import { HoldingsService, OrderLogEntry } from '../services/holdings.service';
 import { MarketStatusService } from '../services/market-status.service';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
+import { StaffSidebar } from '../staff-sidebar/staff-sidebar';
 
 interface OrderRow extends OrderLogEntry {
   symbol: string;
@@ -14,7 +15,7 @@ interface OrderRow extends OrderLogEntry {
 }
 
 @Component({
-  imports: [RouterLink, AccountChip, WorkspaceNav, DatePipe, CurrencyPipe],
+  imports: [RouterLink, AccountChip, WorkspaceNav, StaffSidebar, DatePipe, CurrencyPipe],
   selector: 'app-order-history-page',
   styleUrl: './order-history-page.css',
   templateUrl: './order-history-page.html',
@@ -38,6 +39,10 @@ export class OrderHistoryPage implements OnInit {
 
   get isCustomer(): boolean {
     return this.auth.userRole === 'CUSTOMER';
+  }
+
+  get isStaffUser(): boolean {
+    return this.auth.userRole === 'SUPPORT' || this.auth.userRole === 'COMPLIANCE';
   }
 
   get brandHomePath(): string {

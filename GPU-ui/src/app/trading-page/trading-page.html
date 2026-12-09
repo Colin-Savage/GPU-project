@@ -1,8 +1,12 @@
-<main class="workspace-shell">
+
+<main class="workspace-shell" [class.staff-layout]="isStaffUser">
+	@if (isStaffUser) { <app-staff-sidebar [supportParams]="supportQueryParams" activePage="trade" /> }
+	@if (!isStaffUser) {
 	<header class="workspace-header">
 		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO<span class="brand-dollar">$</span>E<span class="brand-dot">.</span></span></a>
 		<div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
 	</header>
+	}
 
 	<section class="trading-content">
 		<div class="page-heading">
@@ -10,7 +14,7 @@
 			@if (isSupportView) {<span class="support-view-pill">Viewing {{ supportAccountName }}'s account • Support Mode</span>} @else {<span class="demo-pill" [class.market-open]="marketIsOpen()" role="status" [attr.aria-label]="marketIsOpen() ? 'Live market status: open until 4:00 PM Eastern Time.' : 'Live market status: closed.'"><i aria-hidden="true"></i><span class="demo-pill-copy"><span>{{ currentDate }}</span><span class="market-hours">Market Hours: Closes 4:00 PM EST</span></span></span>}
 		</div>
 
-		<div class="trading-layout">
+		<div class="trading-layout" [class.support-view-layout]="isSupportView">
 			<section class="trade-workspace">
 				<article class="trade-card search-card">
 					<div class="section-heading"><span class="step-number">1</span><div><h2>Find an instrument</h2><p>Search by ticker symbol, company name or asset class</p></div></div>

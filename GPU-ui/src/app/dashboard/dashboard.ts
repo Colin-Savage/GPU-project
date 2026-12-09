@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
+import { StaffSidebar } from '../staff-sidebar/staff-sidebar';
 import { AuthService } from '../services/auth.service';
 import { DevCashService } from '../services/dev-cash.service';
 import { MarketStatusService } from '../services/market-status.service';
@@ -47,7 +48,7 @@ const OTHER_COLOR = '#aab4ac';
 const isIndianMarketSymbol = (symbol: string): boolean => /\.(NS|BO)$/i.test(symbol);
 
 @Component({
-  imports: [FormsModule, RouterLink, AccountChip, WorkspaceNav, DecimalPipe, CurrencyPipe, PercentPipe],
+  imports: [FormsModule, RouterLink, AccountChip, WorkspaceNav, StaffSidebar, DecimalPipe, CurrencyPipe, PercentPipe],
   selector: 'app-dashboard',
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
@@ -115,6 +116,10 @@ export class Dashboard implements OnInit {
     return this.auth.userRole === 'SUPPORT' ? '/support' : this.auth.userRole === 'COMPLIANCE' ? '/compliance' : '/dashboard';
   }
 
+  get isStaffUser(): boolean {
+    return this.auth.userRole === 'SUPPORT' || this.auth.userRole === 'COMPLIANCE';
+  }
+
   constructor(
     private readonly auth: AuthService,
     private readonly holdingsService: HoldingsService,
@@ -138,7 +143,7 @@ export class Dashboard implements OnInit {
     });
     const params = this.route.snapshot.queryParamMap;
     const supportUserId = Number(params.get('supportUserId'));
-    if (this.auth.userRole === 'SUPPORT' && Number.isInteger(supportUserId) && supportUserId > 0) {
+    if (this.isStaffUser && Number.isInteger(supportUserId) && supportUserId > 0) {
       this.isSupportView = true;
       this.supportUserId = supportUserId;
       this.supportAccountName = `${params.get('supportFirstName') ?? ''} ${params.get('supportLastName') ?? ''}`.trim() || 'Customer';

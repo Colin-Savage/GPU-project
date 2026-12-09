@@ -8,6 +8,7 @@ import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../servi
 import { DevCashService } from '../services/dev-cash.service';
 import { MarketStatusService } from '../services/market-status.service';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
+import { StaffSidebar } from '../staff-sidebar/staff-sidebar';
 import { LineChart } from '../charts/line-chart';
 import { ChartSeries } from '../charts/chart-utils';
 import { MarketCandle } from '../services/holdings.service';
@@ -16,7 +17,7 @@ import { forkJoin, map } from 'rxjs';
 const isIndianMarketSymbol = (symbol: string): boolean => /\.(NS|BO)$/i.test(symbol);
 
 @Component({
-  imports: [FormsModule, RouterLink, AccountChip, WorkspaceNav, LineChart],
+  imports: [FormsModule, RouterLink, AccountChip, WorkspaceNav, StaffSidebar, LineChart],
   selector: 'app-trading-page',
   styleUrl: './trading-page.css',
   templateUrl: './trading-page.html',
@@ -89,10 +90,14 @@ export class TradingPage implements OnInit {
     return this.auth.userRole === 'CUSTOMER';
   }
 
+  protected get isStaffUser(): boolean {
+    return this.auth.userRole === 'SUPPORT' || this.auth.userRole === 'COMPLIANCE';
+  }
+
   ngOnInit(): void {
     const params = this.route.snapshot.queryParamMap;
     const supportUserId = Number(params.get('supportUserId'));
-    if (this.auth.userRole === 'SUPPORT' && Number.isInteger(supportUserId) && supportUserId > 0) {
+    if (this.isStaffUser && Number.isInteger(supportUserId) && supportUserId > 0) {
       this.isSupportView = true;
       this.supportUserId = supportUserId;
       this.supportAccountName = `${params.get('supportFirstName') ?? ''} ${params.get('supportLastName') ?? ''}`.trim() || 'Customer';

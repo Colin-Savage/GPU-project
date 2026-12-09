@@ -57,6 +57,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .eyebrow { color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: 1.5px; }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #69b57b; box-shadow: 0 0 0 4px #69b57b1c; }
 .workspace-shell { min-height: 100vh; background: #f8f5ed; }
+.workspace-shell.staff-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: stretch; }
 .workspace-header { height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(22px, 7vw, 105px); border-bottom: 1px solid #e7ebe5; background: #fff; }
 .workspace-shell .workspace-header { border-bottom-color: #004d21; background: #004d21; }
 button:not(:disabled):active,
@@ -126,5 +127,8 @@ a[class*="button"]:active,
 	.workspace-header .header-right > app-account-chip,
 	.workspace-header .header-right > .logout-link { display: none; }
 	.workspace-header .header-right { gap: 0; }
+}
+@media (max-width: 720px) {
+	.workspace-shell.staff-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) { .workspace-header { height: 66px; padding: 0 17px; } }
