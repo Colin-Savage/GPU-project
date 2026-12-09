@@ -93,7 +93,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .dashboard-instrument-select { width: 100%; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; }
 .dashboard-instrument-result:last-child { border-bottom: 0; }
 .dashboard-instrument-select:hover { background: #f8faf7; }
-.dashboard-instrument-select > i { width: 27px; height: 27px; display: grid; flex: 0 0 27px; place-items: center; border-radius: 8px; background: #edf0f3; color: #47515c; font-size: 14px; font-style: normal; font-weight: 700; }
+.dashboard-instrument-select > i { width: max-content; min-width: 27px; height: 27px; display: grid; flex: 0 0 auto; box-sizing: border-box; padding: 0 7px; place-items: center; border-radius: 8px; background: #edf0f3; color: #47515c; font-size: 14px; font-style: normal; font-weight: 700; white-space: nowrap; }
 .dashboard-instrument-select > span { display: block; flex: 1; min-width: 0; }
 .dashboard-instrument-select b, .dashboard-instrument-select small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dashboard-instrument-select b { color: #354139; font-size: 14px; }

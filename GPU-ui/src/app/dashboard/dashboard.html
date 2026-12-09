@@ -33,7 +33,7 @@
 							@for (instrument of searchResults; track instrument.instrumentId) {
 								<div class="dashboard-instrument-result" [class.selected]="selectedInstrument?.instrumentId === instrument.instrumentId">
 									<button type="button" class="dashboard-instrument-select" (click)="selectInstrument(instrument)" [attr.aria-pressed]="selectedInstrument?.instrumentId === instrument.instrumentId">
-										<i>{{ instrument.symbol.charAt(0) }}</i><span><b>{{ instrument.symbol }}</b><small>{{ instrument.instrumentName }}</small><small>{{ instrument.assetClass }} · {{ instrument.exchange }} · {{ instrument.currency }}</small></span>
+										<i>{{ instrument.symbol }}</i><span><b>{{ instrument.instrumentName }}</b></span>
 									</button>
 									@if (selectedInstrument?.instrumentId === instrument.instrumentId) {
 										<div class="dashboard-instrument-action">
