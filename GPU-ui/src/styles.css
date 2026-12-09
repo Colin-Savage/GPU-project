@@ -50,12 +50,22 @@ button, a { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #a6cc4f; outline-offset: 3px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 800 21px 'Manrope', sans-serif; letter-spacing: -1px; }
+.workspace-header .brand { color: #fff; }
+.brand-dollar { color: #ff9728; }
 .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; background: var(--green); color: white; font: 800 17px 'Manrope', sans-serif; }
 .brand-dot { color: #78a849; }
 .eyebrow { color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: 1.5px; }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #69b57b; box-shadow: 0 0 0 4px #69b57b1c; }
 .workspace-shell { min-height: 100vh; background: #f8f5ed; }
 .workspace-header { height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(22px, 7vw, 105px); border-bottom: 1px solid #e7ebe5; background: #fff; }
+.workspace-shell .workspace-header { border-bottom-color: #004d21; background: #004d21; }
+button:not(:disabled):active,
+a.button:active,
+a.logout-link:active,
+a[class*="button"]:active,
+[role="button"]:active {
+	filter: brightness(.82);
+}
 .logout-link { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 5px; padding: 0 13px; border: 1px solid #a61b1b; border-radius: 7px; background: #b42318; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color .18s ease, border-color .18s ease; }
 .logout-link:hover { border-color: #7f1d1d; background: #912018; color: #fff; }
 .logout-link:focus-visible { outline: 3px solid #b42318; outline-offset: 3px; }
