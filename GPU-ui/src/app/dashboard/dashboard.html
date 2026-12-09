@@ -1,6 +1,6 @@
 <main class="workspace-shell">
 	<header class="workspace-header">
-		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span class="brand-copy"><span>GOLDEN GOO$E<span class="brand-dot">.</span></span><small class="brand-tagline">Where smart money takes flight</small></span></a>
+		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
 		<div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
 	</header>
 	<section class="dashboard-content">
@@ -14,7 +14,7 @@
 		<section class="dashboard-layout" aria-label="Dashboard overview">
 			<aside class="dashboard-left-column">
 				<article class="dashboard-search-card">
-					<div class="dashboard-search-heading"><h2>Find an instrument</h2><p>Search by ticker symbol, company name or asset class</p></div>
+					<div class="dashboard-search-heading"><h2>Find an instrument</h2><p>Search by ticker symbol, company name, or asset class</p></div>
 					<form class="dashboard-stock-search" (ngSubmit)="searchStocks()">
 						<label class="visually-hidden" for="dashboard-stock-search">Search instruments</label>
 						<input id="dashboard-stock-search" name="instrumentSearchTerm" type="search" [(ngModel)]="instrumentSearchTerm" (ngModelChange)="searchPerformed = false" placeholder="Search by ticker or company name" autocomplete="off" />
@@ -85,7 +85,7 @@
 				</article>
 			</section>
 			<article class="panel portfolio-panel">
-				<div class="panel-title"><div><h2>Portfolio breakdown</h2><p>{{ valueBased ? 'Holdings by market value' : 'Holdings by quantity (prices unavailable)' }}</p></div><span class="holdings-count">{{ holdingBreakdown.length }} {{ holdingBreakdown.length === 1 ? 'SLICE' : 'SLICES' }}</span></div>
+				<div class="panel-title"><div><h2>Portfolio breakdown</h2><p>{{ valueBased ? '' : 'Holdings by quantity (prices unavailable)' }}</p></div><span class="holdings-count">{{ holdingBreakdown.length }} {{ holdingBreakdown.length === 1 ? 'SLICE' : 'SLICES' }}</span></div>
 				@if (isLoading) {
 					<p class="portfolio-message" role="status">Loading your holdings…</p>
 				} @else if (errorMessage) {
