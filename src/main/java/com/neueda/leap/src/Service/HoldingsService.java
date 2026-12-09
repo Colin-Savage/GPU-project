@@ -85,6 +85,41 @@ public class HoldingsService {
         repository.addMoney(userId);
     }
 
+    public ResponseEntity<Double> getLastDayPortfolioValue(int userId){
+        if (repository.getCustomerById(userId) == null){
+            throw new ResourceNotFoundException("No user with that id");
+        }
+        Double val = repository.getLastDayPortfolioValue(userId);
+        if (val == null){
+            return new ResponseEntity<>(0.0, HttpStatus.OK);
+        }
+        return new ResponseEntity<>((val + repository.getCustomerById(userId).getCash()), HttpStatus.OK);
+    }
+
+    public ResponseEntity<Double> setLastDayPortfolioValue(int userId){
+        Double value = this.getPortfolioValue(userId).getBody();
+        if (value == null || value < 0){
+            throw new IllegalArgumentException("Portfolio value must be a non-negative number");
+        }
+        if (repository.getCustomerById(userId) == null){
+            throw new ResourceNotFoundException("No user with that id");
+        }
+        return new ResponseEntity<>(repository.setLastDayPortfolioValue(userId, (value + repository.getCustomerById(userId).getCash())), HttpStatus.OK);
+    }
+
+    public ResponseEntity<Double> getPercentChange(int userId){
+        if (repository.getCustomerById(userId) == null){
+            throw new ResourceNotFoundException("No user with that id");
+        }
+        Double val = repository.getLastDayPortfolioValue(userId);
+        if (val == null){
+            return new ResponseEntity<>(0.0, HttpStatus.OK);
+        }
+        Double newVal = this.getPortfolioValue(userId).getBody() + (repository.getCustomerById(userId).getCash());
+        Double retval = (newVal - val) / val;
+        return new ResponseEntity<>(retval, HttpStatus.OK);
+    }
+
     @SuppressWarnings("unchecked")
     public ResponseEntity<Double> getPortfolioValue(int userId){
         double retval = 0;
