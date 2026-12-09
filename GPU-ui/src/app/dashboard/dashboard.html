@@ -15,7 +15,7 @@
 			}
 			@if (isSupportView) {<span class="support-view-pill">Viewing {{ supportAccountName }}'s account • Support Mode</span>}
 		</div>
-		<section class="dashboard-layout" aria-label="Dashboard overview">
+		<section class="dashboard-layout" [class.support-view-layout]="isSupportView" aria-label="Dashboard overview">
 			<aside class="dashboard-left-column">
 				<article class="dashboard-search-card">
 					<div class="dashboard-search-heading"><h2>Find an instrument</h2><p>Search by ticker symbol, company name, or asset class</p></div>
