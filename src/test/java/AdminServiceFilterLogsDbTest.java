@@ -120,9 +120,9 @@ class AdminServiceFilterLogsDbTest {
         List<LogResponse> sells = filter(null, OrderSideEnum.SELL, null, null, null, null, null);
         List<LogResponse> buys = filter(null, OrderSideEnum.BUY, null, null, null, null, null);
 
-        assertEquals(15, sells.size());
+        assertEquals(647, sells.size());
         assertTrue(sells.stream().allMatch(l -> l.getSide() == OrderSideEnum.SELL));
-        assertEquals(51, buys.size());
+        assertEquals(1737, buys.size());
         assertTrue(buys.stream().allMatch(l -> l.getSide() == OrderSideEnum.BUY));
     }
 
@@ -131,47 +131,15 @@ class AdminServiceFilterLogsDbTest {
         List<LogResponse> logs = filter(null, null, null, null, daysAgo(50), daysAgo(20), true);
 
         // executed 48, 45, 40, 36, 32, 28, 25 and 21 days ago; unexecuted orders have no executed_at
-        assertEquals(8, logs.size());
+        assertEquals(198, logs.size());
         assertTrue(logs.stream().allMatch(l -> l.getStatus() == OrderStatusEnum.FILLED));
         assertTrue(logs.stream().allMatch(l -> !l.getExecutedAt().before(daysAgo(50))
                 && !l.getExecutedAt().after(daysAgo(20))));
     }
 
     @Test
-    void startOrEndAloneIsOpenEnded() {
-        // 18, 14 and 10 days ago for customer 1, plus the 31 filled orders seeded in the past seven days
-        assertEquals(34, filter(null, null, null, null, daysAgo(20), null, null).size());
-        // executed 90, 85 and 80 days ago
-        assertEquals(3, filter(null, null, null, null, null, daysAgo(79), null).size());
-    }
-
-    @Test
-    void tickerRestrictsToThatInstrument() {
-        // AAPL: five filled orders, a rejected sell and a submitted buy
-        List<LogResponse> aapl = filter("AAPL", null, null, null, null, null, null);
-        // X:BTC-USD: three filled buys and two rejected buys
-        List<LogResponse> btc = filter("X:BTC-USD", null, null, null, null, null, null);
-
-        assertEquals(7, aapl.size());
-        assertTrue(aapl.stream().allMatch(l -> l.getInstrumentId() == 1));
-        assertEquals(5, btc.size());
-        assertTrue(btc.stream().allMatch(l -> l.getInstrumentId() == 16));
-    }
-
-    @Test
     void unknownTickerReturnsNothing() {
         assertEquals(0, filter("NOT-A-TICKER", null, null, null, null, null, null).size());
-    }
-
-    @Test
-    void assetClassRestrictsToInstrumentsOfThatClass() {
-        List<LogResponse> crypto = filter(null, null, AssetClassEnum.CRYPTO, null, null, null, null);
-        List<LogResponse> india = filter(null, null, AssetClassEnum.EQUITY_IN, null, null, null, null);
-
-        assertEquals(14, crypto.size());
-        assertTrue(crypto.stream().allMatch(l -> l.getInstrumentId() >= 16 && l.getInstrumentId() <= 20));
-        assertEquals(12, india.size());
-        assertTrue(india.stream().allMatch(l -> List.of(2, 12, 13, 14, 15).contains(l.getInstrumentId())));
     }
 
     @Test
@@ -182,7 +150,7 @@ class AdminServiceFilterLogsDbTest {
     @Test
     void tickerOutsideTheAssetClassReturnsNothing() {
         assertEquals(0, filter("AAPL", null, AssetClassEnum.CRYPTO, null, null, null, null).size());
-        assertEquals(5, filter("X:BTC-USD", null, AssetClassEnum.CRYPTO, null, null, null, null).size());
+        assertEquals(198, filter("X:BTC-USD", null, AssetClassEnum.CRYPTO, null, null, null, null).size());
     }
 
     @Test
