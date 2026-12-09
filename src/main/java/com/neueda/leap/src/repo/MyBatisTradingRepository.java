@@ -61,6 +61,16 @@ public class MyBatisTradingRepository implements TradingRepository {
         return tradingMapper.resetCustomerPassword(email, password);
     }
 
+    @Override
+    public Double getLastDayPortfolioValue(int userId){
+        return tradingMapper.getLastDayPortfolioValue(userId);
+    }
+
+    @Override
+    public Double setLastDayPortfolioValue(int userId, Double value){
+        return tradingMapper.setLastDayPortfolioValue(userId, value);
+    }
+
     @Override 
     public Customer changeAccountStatus(ChangeAccountStatusRequest change){
         return tradingMapper.changeAccountStatus(change.userId(), change.status());

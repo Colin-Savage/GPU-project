@@ -1501,3 +1501,17 @@ DROP TABLE seed_buys;
 DROP TABLE seed_plan;
 DROP TABLE seed_instruments;
 DROP TABLE seed_clients;
+
+-- ==========================================
+-- 6. LAST DAY PORTFOLIO VALUE (customers only)
+-- Seeded as cash + holdings valued at each instrument's most recent FILLED price.
+-- ==========================================
+UPDATE users u
+SET last_day_portfolio_value = u.cash + COALESCE((
+    SELECT SUM(h.quantity * (
+        SELECT o.price FROM order_log o
+        WHERE o.instrument_id = h.instrument_id AND o.status_id = 'FILLED'
+        ORDER BY o.executed_at DESC NULLS LAST LIMIT 1))
+    FROM holdings h
+    WHERE h.user_id = u.user_id), 0)
+WHERE u.user_role = 'CUSTOMER';

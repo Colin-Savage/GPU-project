@@ -49,6 +49,16 @@ public class CustomersController {
         return usersService.getCustomerById(id);
     }
 
+    @GetMapping("/customer/{id}/last-day-portfolio-value")
+    public ResponseEntity<Double> getLastDayPortfolioValue(@PathVariable int id){
+        return usersService.getLastDayPortfolioValue(id);
+    }
+
+    @PutMapping("/customer/{id}/last-day-portfolio-value")
+    public ResponseEntity<Double> setLastDayPortfolioValue(@PathVariable int id, @RequestParam Double value){
+        return usersService.setLastDayPortfolioValue(id, value);
+    }
+
     // Probably deprecated, may not be needed later
     @GetMapping("/customer/email/{email}")
     public ResponseEntity<Customer> getCustomerByEmail(@PathVariable String email) {

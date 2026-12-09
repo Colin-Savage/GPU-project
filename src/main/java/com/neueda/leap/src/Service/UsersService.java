@@ -95,6 +95,27 @@ public class UsersService {
          return new ResponseEntity<>(customer, HttpStatus.OK);
     }
 
+    public ResponseEntity<Double> getLastDayPortfolioValue(int userId){
+        if (repository.getCustomerById(userId) == null){
+            throw new ResourceNotFoundException("No user with that id");
+        }
+        Double val = repository.getLastDayPortfolioValue(userId);
+        if (val == null){
+            return new ResponseEntity<>(0.0, HttpStatus.OK);
+        }
+        return new ResponseEntity<>(val, HttpStatus.OK);
+    }
+
+    public ResponseEntity<Double> setLastDayPortfolioValue(int userId, Double value){
+        if (value == null || value < 0){
+            throw new IllegalArgumentException("Portfolio value must be a non-negative number");
+        }
+        if (repository.getCustomerById(userId) == null){
+            throw new ResourceNotFoundException("No user with that id");
+        }
+        return new ResponseEntity<>(repository.setLastDayPortfolioValue(userId, value), HttpStatus.OK);
+    }
+
     public ResponseEntity<Customer> resetCustomerPassword(String email, String password){
         if (password.length() <= 2){
             throw new IllegalArgumentException("Bad password");
