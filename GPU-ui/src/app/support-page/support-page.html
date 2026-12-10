@@ -5,14 +5,14 @@
 		<nav aria-label="Support navigation">
 			<button type="button" class="active">Customer Search</button>
 			<a routerLink="/glossary">Glossary</a>
-			<button type="button" class="logout sidebar-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
+			<button type="button" class="logout sidebar-logout" (click)="logout()"><span>Log out</span><span aria-hidden="true">↗</span></button>
 		</nav>
 		@if (mobileMenuOpen) {
 			<div class="commercial-mobile-menu">
 				<nav aria-label="Mobile support navigation">
 					<button type="button" class="active" (click)="mobileMenuOpen = false">Customer Search</button>
 					<a routerLink="/glossary" (click)="mobileMenuOpen = false">Glossary</a>
-					<button type="button" class="mobile-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
+					<button type="button" class="mobile-logout" (click)="logout()"><span>Log out</span><span aria-hidden="true">↗</span></button>
 				</nav>
 				<span class="commercial-user">{{ userDisplayName }}</span>
 			</div>

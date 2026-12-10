@@ -10,7 +10,7 @@
 .sidebar nav a:hover { background: #ffffff14; }
 .sidebar nav button:hover { background: #ffffff14; }
 .sidebar nav button.active { background: #f2f1e5; color: #004d21; }
-.sidebar .sidebar-logout { min-height: 40px; margin-top: 2px; padding: 0 14px; background: #b42318; color: #fff; text-align: left; }
+.sidebar nav button.sidebar-logout { display: flex; min-height: 42px; align-items: center; justify-content: space-between; margin-top: 2px; padding: 0 14px; background: #b42318; color: #fff; text-align: left; }
 .sidebar .sidebar-logout:hover { background: #a61b1b; color: #fff; }
 .content { min-width: 0; margin: 16px 16px 16px 0; padding: 40px clamp(20px, 4vw, 56px); border-radius: 22px; background: #f8f5ed; color: #32160f; }
 .commercial-menu-toggle, .commercial-mobile-menu { display: none; }
