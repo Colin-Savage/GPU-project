@@ -66,8 +66,8 @@ public class HoldingsController {
     }
 
     @PutMapping("/customer/{id}/last-day-portfolio-value")
-    public ResponseEntity<Double> setLastDayPortfolioValue(@PathVariable int id){
-        return holdingsService.setLastDayPortfolioValue(id);
+    public ResponseEntity<Double> setLastDayPortfolioValue(@PathVariable int id, @RequestBody Double value){
+        return holdingsService.setLastDayPortfolioValue(id, value);
     }
 
     @PostMapping("/add-cash/{userId}")

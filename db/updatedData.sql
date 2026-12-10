@@ -1604,21 +1604,21 @@ DROP TABLE demo_trades;
 -- 6. LAST DAY PORTFOLIO VALUE (customers only)
 -- Seeded as cash + holdings valued at each instrument's most recent FILLED price.
 -- ==========================================
-UPDATE users u
-SET last_day_portfolio_value = u.cash + COALESCE((
-    SELECT SUM(h.quantity * (
-        SELECT o.price FROM order_log o
-        WHERE o.instrument_id = h.instrument_id AND o.status_id = 'FILLED'
-        ORDER BY o.executed_at DESC NULLS LAST LIMIT 1))
-    FROM holdings h
-    WHERE h.user_id = u.user_id), 0)
-WHERE u.user_role = 'CUSTOMER';
+-- UPDATE users u
+-- SET last_day_portfolio_value = u.cash + COALESCE((
+--     SELECT SUM(h.quantity * (
+--         SELECT o.price FROM order_log o
+--         WHERE o.instrument_id = h.instrument_id AND o.status_id = 'FILLED'
+--         ORDER BY o.executed_at DESC NULLS LAST LIMIT 1))
+--     FROM holdings h
+--     WHERE h.user_id = u.user_id), 0)
+-- WHERE u.user_role = 'CUSTOMER';
 
--- Demo clients: previous-day value is the current value backed out by a realistic one-day move
--- (conservative +0.4%, balanced -0.8%, aggressive +3.2%), so the dashboard change stays small.
-UPDATE users u
-SET last_day_portfolio_value = round((u.last_day_portfolio_value / (1 + d.pct))::numeric, 2)
-FROM (VALUES ('margaret.whitfield@example.test', 0.004),
-             ('omar.haddad@example.test', -0.008),
-             ('tyler.brooks@example.test', 0.032)) d(email, pct)
-WHERE u.email = d.email;
+-- -- Demo clients: previous-day value is the current value backed out by a realistic one-day move
+-- -- (conservative +0.4%, balanced -0.8%, aggressive +3.2%), so the dashboard change stays small.
+-- UPDATE users u
+-- SET last_day_portfolio_value = round((u.last_day_portfolio_value / (1 + d.pct))::numeric, 2)
+-- FROM (VALUES ('margaret.whitfield@example.test', 0.004),
+--              ('omar.haddad@example.test', -0.008),
+--              ('tyler.brooks@example.test', 0.032)) d(email, pct)
+-- WHERE u.email = d.email;
