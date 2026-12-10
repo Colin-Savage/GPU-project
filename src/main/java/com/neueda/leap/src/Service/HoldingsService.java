@@ -97,15 +97,14 @@ public class HoldingsService {
         return new ResponseEntity<>(newVal - val, HttpStatus.OK);
     }
 
-    public ResponseEntity<Double> setLastDayPortfolioValue(int userId){
-        Double value = this.getPortfolioValue(userId).getBody();
+    public ResponseEntity<Double> setLastDayPortfolioValue(int userId, Double value){
         if (value == null || value < 0){
             throw new IllegalArgumentException("Portfolio value must be a non-negative number");
         }
         if (repository.getCustomerById(userId) == null){
             throw new ResourceNotFoundException("No user with that id");
         }
-        return new ResponseEntity<>(repository.setLastDayPortfolioValue(userId, (value + repository.getCustomerById(userId).getCash())), HttpStatus.OK);
+        return new ResponseEntity<>(repository.setLastDayPortfolioValue(userId, value), HttpStatus.OK);
     }
 
     public ResponseEntity<Double> getPercentChange(int userId){

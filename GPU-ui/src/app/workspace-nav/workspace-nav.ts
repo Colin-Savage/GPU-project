@@ -4,6 +4,7 @@ import { AccountChip } from '../account-chip/account-chip';
 import { AuthService } from '../services/auth.service';
 import { SessionTimeoutService } from '../services/session-timeout.service';
 import { DevCashService } from '../services/dev-cash.service';
+import { EndDayService } from '../services/end-day.service';
 
 @Component({
   imports: [RouterLink, RouterLinkActive, AccountChip],
@@ -25,6 +26,7 @@ export class WorkspaceNav {
   constructor(
     protected readonly timeout: SessionTimeoutService,
     protected readonly devCash: DevCashService,
+    protected readonly endDay: EndDayService,
     route: ActivatedRoute,
     auth: AuthService,
   ) {

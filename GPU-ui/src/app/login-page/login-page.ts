@@ -34,7 +34,7 @@ export class LoginPage {
     this.auth.logout();
     this.email = route.snapshot.queryParamMap.get('email') ?? '';
     if (route.snapshot.queryParamMap.has('registered')) {
-      this.registrationMessage = 'Good job, my little goose. Now you can log in. It\'s your first time, but don\'t be scared. I love taking new geese\'s firsts ~';
+      this.registrationMessage = 'Registration successful. Log in with your new account.';
     }
     if (route.snapshot.queryParamMap.get('passwordReset') === 'success') {
       this.passwordResetMessage = 'Your password was reset successfully. Log in with your new password.';
