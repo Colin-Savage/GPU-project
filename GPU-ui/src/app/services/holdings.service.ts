@@ -83,6 +83,18 @@ export class HoldingsService {
     });
   }
 
+  getLastDayPortfolioValue(userId: number): Observable<number> {
+    return this.http.get<number>(`${this.apiUrl}/holdings/customer/${userId}/last-day-portfolio-value`, {
+      headers: this.authorizationHeaders,
+    });
+  }
+
+  getPercentChange(userId: number): Observable<number> {
+    return this.http.get<number>(`${this.apiUrl}/holdings/customer/${userId}/percent-change`, {
+      headers: this.authorizationHeaders,
+    });
+  }
+
   getOrderHistory(userId: number): Observable<OrderLogEntry[]> {
     return this.http.get<OrderLogEntry[]>(`${this.apiUrl}/logs/history/${userId}`, {
       headers: this.authorizationHeaders,

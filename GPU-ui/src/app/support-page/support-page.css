@@ -1,13 +1,17 @@
 .commercial-shell { min-height: 100vh; display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: stretch; background: #f8f5ed; }
 .sidebar { min-height: 100vh; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-self: stretch; gap: 32px; padding: 32px 22px; background: #005226; color: #f2f1e5; }
-.sidebar .brand { display: flex; flex-direction: column; color: #fff; text-decoration: none; font: 800 22px/1 'Manrope', sans-serif; letter-spacing: -1px; }
+.sidebar .brand { display: flex; flex-direction: row; align-items: center; gap: 10px; color: #fff; text-decoration: none; font: 800 22px/1 'Manrope', sans-serif; letter-spacing: -1px; }
+.sidebar .brand .brand-text { display: flex; flex-direction: column; }
+.sidebar .brand .brand-mark { width: 56px; height: 56px; flex: none; }
 .sidebar .brand b { color: #ff9728; }
 .sidebar nav { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .sidebar button { width: 100%; padding: 11px 14px; border: 0; border-radius: 8px; background: transparent; color: #d7dccb; font: 600 14px 'Manrope', sans-serif; text-align: left; cursor: pointer; }
+.sidebar nav a { display: block; width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 8px; color: #d7dccb; font: 600 14px 'Manrope', sans-serif; text-decoration: none; }
+.sidebar nav a:hover { background: #ffffff14; }
 .sidebar nav button:hover { background: #ffffff14; }
 .sidebar nav button.active { background: #f2f1e5; color: #004d21; }
 .sidebar .sidebar-logout { min-height: 40px; margin-top: 2px; padding: 0 14px; background: #d2a84a; color: #173a24; text-align: left; }
-.sidebar .sidebar-logout:hover { background: #e0bd68; color: #173a24; }
+.sidebar .sidebar-logout:hover { background: #e0bd68; color: #fff; }
 .content { min-width: 0; margin: 16px 16px 16px 0; padding: 40px clamp(20px, 4vw, 56px); border-radius: 22px; background: #f8f5ed; color: #32160f; }
 .commercial-menu-toggle, .commercial-mobile-menu { display: none; }
 
@@ -69,8 +73,11 @@
 	.commercial-mobile-menu { position: absolute; z-index: 20; top: calc(100% - 5px); right: 16px; display: flex; width: min(280px, calc(100vw - 32px)); flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #e2eadd; border-radius: 12px; background: #fff; box-shadow: 0 12px 30px #173a241f; }
 	.commercial-mobile-menu nav { display: flex; flex-direction: column; gap: 3px; }
 	.commercial-mobile-menu button { min-height: 42px; padding: 0 12px; border-radius: 7px; color: #435047; font-size: 14px; }
+	.commercial-mobile-menu nav a { display: flex; min-height: 42px; align-items: center; padding: 0 12px; border-radius: 7px; color: #435047; font-size: 14px; text-decoration: none; }
+	.commercial-mobile-menu nav a:hover { background: #edf5e9; color: #176b4a; }
 	.commercial-mobile-menu nav button.active, .commercial-mobile-menu nav button:hover { background: #edf5e9; color: #176b4a; }
 	.commercial-mobile-menu nav button.mobile-logout { display: flex; justify-content: space-between; border-top: 1px solid #edf0ec; color: #a34a42; }
+	.commercial-mobile-menu nav button.mobile-logout:hover { background: #a34a42; color: #fff; }
 	.commercial-user { padding: 12px; border-top: 1px solid #edf0ec; color: #536057; font-size: 14px; }
 	.content { margin: 0 12px 12px; }
 }

@@ -180,6 +180,7 @@ export class Dashboard implements OnInit {
       tap((customer: CustomerIdentity) => {
         this.cash = Number(customer.cash) || 0;
         this.cdr.markForCheck();
+        this.loadDailyChange(customer.clientId);
       }),
       switchMap((customer: CustomerIdentity) => forkJoin({
         holdings: this.holdingsService.getHoldings(customer.clientId),
@@ -195,6 +196,26 @@ export class Dashboard implements OnInit {
         this.cdr.markForCheck();
       },
       error: () => this.failToLoad(),
+    });
+  }
+
+  private loadDailyChange(clientId: number): void {
+    forkJoin({
+      change: this.holdingsService.getLastDayPortfolioValue(clientId),
+      percent: this.holdingsService.getPercentChange(clientId),
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ({ change, percent }) => {
+        this.portfolioDailyChange = Number.isFinite(Number(change)) ? Number(change) : null;
+        // Backend returns a fraction (0.05 = 5%).
+        this.portfolioDailyChangePercent = Number.isFinite(Number(percent)) ? Number(percent) : null;
+        this.portfolioChangeCurrency = 'USD';
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.portfolioDailyChange = null;
+        this.portfolioDailyChangePercent = null;
+        this.cdr.markForCheck();
+      },
     });
   }
 
@@ -448,20 +469,6 @@ export class Dashboard implements OnInit {
     this.totalValue = this.valueBased ? entries.reduce((total, entry) => total + entry.chartValue!, 0) : 0;
     const totalWeight = entries.reduce((total, entry) => total + weight(entry), 0);
 
-    const dailyChanges = entries
-      .map((entry) => prices[entry.instrumentId]?.change)
-      .filter((change): change is number => change !== null && change !== undefined && Number.isFinite(change));
-    const dailyChangePercents = entries
-      .map((entry) => prices[entry.instrumentId]?.changePercent)
-      .filter((change): change is number => change !== null && change !== undefined && Number.isFinite(change));
-    const currencies = new Set(entries.map((entry) => instrumentsById.get(entry.instrumentId)?.currency).filter(Boolean));
-    this.portfolioChangeCurrency = currencies.size === 1 ? [...currencies][0]! : 'USD';
-    this.portfolioDailyChange = dailyChanges.length
-      ? dailyChanges.reduce((total, change) => total + change, 0)
-      : null;
-    this.portfolioDailyChangePercent = dailyChangePercents.length
-      ? dailyChangePercents.reduce((total, change) => total + change, 0)
-      : null;
 
     const toSlice = (entry: (typeof entries)[number], index: number): HoldingSlice => {
       const instrument = instrumentsById.get(entry.instrumentId);
