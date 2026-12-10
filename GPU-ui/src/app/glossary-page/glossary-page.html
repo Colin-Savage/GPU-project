@@ -1,10 +1,10 @@
-<main class="workspace-shell" [class.compliance-glossary-shell]="isComplianceUser">
-  @if (isComplianceUser) {
+<main class="workspace-shell" [class.compliance-glossary-shell]="isStaffUser">
+  @if (isStaffUser) {
     <aside class="glossary-compliance-sidebar">
-      <a class="glossary-sidebar-brand" routerLink="/compliance" aria-label="Golden Goo$e compliance home"><img src="favicon.ico" alt="" /><span class="glossary-brand-text"><span>GOLDEN</span><span>GOO<b>$</b>E</span></span></a>
-      <nav aria-label="Compliance navigation">
-        <a routerLink="/compliance">Customer Search</a>
-        <a routerLink="/glossary" class="active" aria-current="page">Glossary</a>
+      <a class="glossary-sidebar-brand" [routerLink]="customerSearchPath" aria-label="Golden Goo$e workspace home"><img src="favicon.ico" alt="" /><span class="glossary-brand-text"><span>GOLDEN</span><span>GOO<b>$</b>E</span></span></a>
+      <nav aria-label="Staff navigation">
+        <a [routerLink]="customerSearchPath"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3" /><path d="M4 20v-1a6 6 0 0 1 12 0v1M17 11a3 3 0 0 0 0-6M19 14a5 5 0 0 1 2 4v2" /></svg>Customer Search</a>
+        <a routerLink="/glossary" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z" /><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20M8 7h8M8 11h8" /></svg>Glossary</a>
         <button type="button" class="glossary-sidebar-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
       </nav>
     </aside>

@@ -3,15 +3,15 @@
 		<a class="brand" [routerLink]="brandHomePath" aria-label="Golden Goo$e workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span class="brand-text"><span>GOLDEN</span><span>GOO<b>$</b>E</span></span></a>
 		<button type="button" class="commercial-menu-toggle" aria-label="Toggle navigation menu" [attr.aria-expanded]="mobileMenuOpen" (click)="mobileMenuOpen = !mobileMenuOpen"><span></span><span></span><span></span></button>
 		<nav aria-label="Compliance navigation">
-			<button type="button" class="active">Customer Search</button>
-			<a routerLink="/glossary">Glossary</a>
+			<button type="button" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3" /><path d="M4 20v-1a6 6 0 0 1 12 0v1M17 11a3 3 0 0 0 0-6M19 14a5 5 0 0 1 2 4v2" /></svg>Customer Search</button>
+			<a routerLink="/glossary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z" /><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20M8 7h8M8 11h8" /></svg>Glossary</a>
 			<button type="button" class="logout sidebar-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
 		</nav>
 		@if (mobileMenuOpen) {
 			<div class="commercial-mobile-menu">
 				<nav aria-label="Mobile compliance navigation">
-					<button type="button" class="active" (click)="mobileMenuOpen = false">Customer Search</button>
-					<a routerLink="/glossary" (click)="mobileMenuOpen = false">Glossary</a>
+					<button type="button" class="active" (click)="mobileMenuOpen = false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3" /><path d="M4 20v-1a6 6 0 0 1 12 0v1M17 11a3 3 0 0 0 0-6M19 14a5 5 0 0 1 2 4v2" /></svg>Customer Search</button>
+					<a routerLink="/glossary" (click)="mobileMenuOpen = false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z" /><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20M8 7h8M8 11h8" /></svg>Glossary</a>
 					<button type="button" class="mobile-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
 				</nav>
 				<span class="commercial-user">{{ userDisplayName }}</span>

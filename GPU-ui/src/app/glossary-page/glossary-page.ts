@@ -17,6 +17,14 @@ export class GlossaryPage {
     return this.auth.userRole === 'COMPLIANCE';
   }
 
+  get isStaffUser(): boolean {
+    return this.auth.userRole === 'COMPLIANCE' || this.auth.userRole === 'SUPPORT';
+  }
+
+  get customerSearchPath(): string {
+    return this.isComplianceUser ? '/compliance' : '/support';
+  }
+
   get brandHomePath(): string {
     return this.auth.userRole === 'SUPPORT' ? '/support' : this.auth.userRole === 'COMPLIANCE' ? '/compliance' : '/dashboard';
   }

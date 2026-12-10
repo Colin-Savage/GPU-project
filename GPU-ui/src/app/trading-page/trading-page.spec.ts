@@ -44,18 +44,33 @@ describe('TradingPage', () => {
     expect(page.quantity).toBe(4);
   });
 
-  it('flags negative quantities and clears the error when corrected', () => {
+  it('rejects non-positive or non-digit quantities and clears the error when corrected', () => {
     const page = component as unknown as {
       quantity: number;
+      quantityText: string;
       quantityInvalid: boolean;
+      selectedStock: { instrumentId: number; symbol: string; instrumentName: string; assetClass: string };
+      orderPrice: number;
+      orderSide: 'Buy' | 'Sell';
+      customer: { cash: number };
       updateQuantity: (value: number | string) => void;
     };
+    page.selectedStock = { instrumentId: 7, symbol: 'ACME', instrumentName: 'Acme', assetClass: 'EQUITY_US' };
+    page.orderPrice = 25;
+    page.orderSide = 'Buy';
+    page.customer = { cash: 100 };
 
-    page.updateQuantity(-2);
-    expect(page.quantity).toBe(-2);
+    page.updateQuantity('-2');
+    expect(page.quantityText).toBe('-2');
+    expect(page.quantity).toBe(1);
+    expect(page.quantityInvalid).toBe(true);
+    page.updateQuantity('2.5');
+    expect(page.quantityInvalid).toBe(true);
+    page.updateQuantity('abc');
     expect(page.quantityInvalid).toBe(true);
 
     page.updateQuantity(2);
+    expect(page.quantity).toBe(2);
     expect(page.quantityInvalid).toBe(false);
   });
 

@@ -6,12 +6,14 @@
 .sidebar .brand b { color: #ff9728; }
 .sidebar nav { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .sidebar button { width: 100%; padding: 11px 14px; border: 0; border-radius: 8px; background: transparent; color: #d7dccb; font: 600 14px 'Manrope', sans-serif; text-align: left; cursor: pointer; }
-.sidebar nav a { display: block; width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 8px; color: #d7dccb; font: 600 14px 'Manrope', sans-serif; text-decoration: none; }
+.sidebar nav a { display: flex; width: 100%; box-sizing: border-box; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 8px; color: #d7dccb; font: 600 14px 'Manrope', sans-serif; text-decoration: none; }
+.sidebar nav > button:not(.sidebar-logout) { display: flex; align-items: center; gap: 10px; }
+.sidebar nav svg { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 .sidebar nav a:hover { background: #ffffff14; }
 .sidebar nav button:hover { background: #ffffff14; }
 .sidebar nav button.active { background: #f2f1e5; color: #004d21; }
-.sidebar .sidebar-logout { min-height: 40px; margin-top: 2px; padding: 0 14px; background: #d2a84a; color: #173a24; text-align: left; }
-.sidebar .sidebar-logout:hover { background: #e0bd68; color: #fff; }
+.sidebar nav button.sidebar-logout { display: flex; min-height: 42px; align-items: center; justify-content: space-between; margin-top: 2px; padding: 0 14px; background: #b42318; color: #fff; text-align: left; }
+.sidebar .sidebar-logout:hover { background: #a61b1b; color: #fff; }
 .content { min-width: 0; margin: 16px 16px 16px 0; padding: 40px clamp(20px, 4vw, 56px); border-radius: 22px; background: #f8f5ed; color: #32160f; }
 .commercial-menu-toggle, .commercial-mobile-menu { display: none; }
 
@@ -24,7 +26,7 @@
 	object-fit: contain;
 }
 
-.support-content { width: min(1060px, calc(100% - 44px)); margin: 0 auto; padding: 42px 0 40px; }
+.support-content { width: min(1060px, calc(100% - 44px)); margin: 0 auto; padding: 0 0 40px; }
 .page-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
 .eyebrow { margin: 0 0 8px; color: #5f7163; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; }
 .page-heading h1 { margin: 0; font: 800 31px 'Manrope', sans-serif; letter-spacing: -1.3px; }
@@ -44,6 +46,7 @@
 .panel-heading p { margin: 5px 0 0; color: #656e67; font-size: 14px; }
 .result-count { color: #686f69; font-size: 12px; font-weight: 700; letter-spacing: .8px; }
 .user-table { display: grid; grid-template-columns: minmax(180px, 1.3fr) minmax(150px, 1fr) minmax(280px, 1.1fr); gap: 16px; align-items: center; }
+.user-table { min-width: 0; }
 .user-table-head { padding: 14px 23px; border-bottom: 1px solid #edf0ec; color: #676c68; font-size: 12px; font-weight: 700; letter-spacing: .7px; }
 .actions-heading { text-align: right; }
 .user-row { min-height: 69px; padding: 12px 23px; border-bottom: 1px solid #f1f4f0; color: #58655c; font-size: 14px; }
@@ -59,10 +62,18 @@
 .status-pill.status-closed { background: #3a3d3b; color: #fff; }
 .user-actions { display: flex; justify-content: flex-end; gap: 7px; }
 .user-actions button { min-height: 32px; padding: 0 12px; font-size: 14px; }
-.user-actions button:last-child { border: 1px solid #d6e0d7; background: #fff; color: #317b51; }
-.user-actions button:last-child:hover { background: #f3f7f2; }
+.user-actions button:last-child { border: 0 !important; background: #176b4a !important; color: #fff !important; }
+.user-actions button:last-child:hover { background: #14573a !important; color: #fff !important; }
 .empty-state { margin: 0; padding: 45px 20px; color: #656e67; font-size: 14px; text-align: center; }
 .error-state { color: #a83232; }
+
+@media (min-width: 721px) and (max-width: 1100px) {
+	.user-table { grid-template-columns: minmax(0, 1.2fr) minmax(110px, .8fr) minmax(0, 1.35fr); gap: 10px; }
+	.user-row { padding-right: 14px; padding-left: 14px; }
+	.user-actions { min-width: 0; flex-wrap: wrap; gap: 5px; }
+	.user-actions button { min-width: 0; padding: 0 8px; font-size: 13px; }
+	.user-table-head { padding-right: 14px; padding-left: 14px; }
+}
 
 @media (max-width: 720px) {
 	.commercial-shell { grid-template-columns: 1fr; }
@@ -73,11 +84,13 @@
 	.commercial-mobile-menu { position: absolute; z-index: 20; top: calc(100% - 5px); right: 16px; display: flex; width: min(280px, calc(100vw - 32px)); flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #e2eadd; border-radius: 12px; background: #fff; box-shadow: 0 12px 30px #173a241f; }
 	.commercial-mobile-menu nav { display: flex; flex-direction: column; gap: 3px; }
 	.commercial-mobile-menu button { min-height: 42px; padding: 0 12px; border-radius: 7px; color: #435047; font-size: 14px; }
-	.commercial-mobile-menu nav a { display: flex; min-height: 42px; align-items: center; padding: 0 12px; border-radius: 7px; color: #435047; font-size: 14px; text-decoration: none; }
+	.commercial-mobile-menu nav a { display: flex; min-height: 42px; align-items: center; gap: 9px; padding: 0 12px; border-radius: 7px; color: #435047; font-size: 14px; text-decoration: none; }
+	.commercial-mobile-menu nav svg { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+	.commercial-mobile-menu nav button:not(.mobile-logout) { display: flex; align-items: center; gap: 9px; }
 	.commercial-mobile-menu nav a:hover { background: #edf5e9; color: #176b4a; }
 	.commercial-mobile-menu nav button.active, .commercial-mobile-menu nav button:hover { background: #edf5e9; color: #176b4a; }
-	.commercial-mobile-menu nav button.mobile-logout { display: flex; justify-content: space-between; border-top: 1px solid #edf0ec; color: #a34a42; }
-	.commercial-mobile-menu nav button.mobile-logout:hover { background: #a34a42; color: #fff; }
+	.commercial-mobile-menu nav button.mobile-logout { display: flex; justify-content: space-between; border: 0; background: #b42318; color: #fff; }
+	.commercial-mobile-menu nav button.mobile-logout:hover { background: #a61b1b; color: #fff; }
 	.commercial-user { padding: 12px; border-top: 1px solid #edf0ec; color: #536057; font-size: 14px; }
 	.content { margin: 0 12px 12px; }
 }
