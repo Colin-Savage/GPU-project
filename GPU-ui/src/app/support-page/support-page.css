@@ -60,8 +60,8 @@
 .status-pill.status-closed { background: #3a3d3b; color: #fff; }
 .user-actions { display: flex; justify-content: flex-end; gap: 7px; }
 .user-actions button { min-height: 32px; padding: 0 12px; font-size: 14px; }
-.user-actions button:last-child { border: 1px solid #d6e0d7; background: #fff; color: #317b51; }
-.user-actions button:last-child:hover { background: #f3f7f2; }
+.user-actions button:last-child { border: 0 !important; background: #176b4a !important; color: #fff !important; }
+.user-actions button:last-child:hover { background: #14573a !important; color: #fff !important; }
 .empty-state { margin: 0; padding: 45px 20px; color: #656e67; font-size: 14px; text-align: center; }
 .error-state { color: #a83232; }
 
