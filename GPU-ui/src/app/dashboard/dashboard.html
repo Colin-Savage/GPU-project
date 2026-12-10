@@ -10,6 +10,10 @@
 	<section class="dashboard-content">
 		<div class="page-heading">
 			<h1>Home</h1>
+			@if (currentTip !== ""){
+				<p>{{ currentTip }}</p>
+			}
+			<button type="submit" class="dashboard-goose-tips" (click)="getATip()">Goose Tips</button>
 			@if (!isSupportView) {
 				<div class="dashboard-badges"><span class="demo-pill" [class.market-open]="marketIsOpen()" role="status" [attr.aria-label]="marketIsOpen() ? 'Live market status: open until 4:00 PM Eastern Time.' : 'Live market status: closed.'"><i aria-hidden="true"></i><span class="demo-pill-copy"><span>{{ currentDate }}</span><span class="market-hours">Market Hours: Closes 4:00 PM EST</span></span></span></div>
 			}
