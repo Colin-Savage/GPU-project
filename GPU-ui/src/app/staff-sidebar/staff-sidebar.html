@@ -5,6 +5,7 @@
 		@if (isSupportUser) {
 			<a routerLink="/dashboard" [queryParams]="supportParams" [class.active]="activePage === 'dashboard'">Portfolio</a>
 			<a routerLink="/trade" [queryParams]="supportParams" [class.active]="activePage === 'trade'">Trade</a>
+			<a routerLink="/glossary">Glossary</a>
 		}
 		<a routerLink="/order-history" [queryParams]="supportParams" [class.active]="activePage === 'history'">Order History</a>
 		<a [routerLink]="homePath" [class.active]="activePage === 'search'">Customer Search</a>
@@ -16,6 +17,7 @@
 				@if (isSupportUser) {
 					<a routerLink="/dashboard" [queryParams]="supportParams" [class.active]="activePage === 'dashboard'" (click)="menuOpen = false">Portfolio</a>
 					<a routerLink="/trade" [queryParams]="supportParams" [class.active]="activePage === 'trade'" (click)="menuOpen = false">Trade</a>
+					<a routerLink="/glossary" (click)="menuOpen = false">Glossary</a>
 				}
 				<a routerLink="/order-history" [queryParams]="supportParams" [class.active]="activePage === 'history'" (click)="menuOpen = false">Order History</a>
 				<a [routerLink]="homePath" [class.active]="activePage === 'search'" (click)="menuOpen = false">Customer Search</a>
