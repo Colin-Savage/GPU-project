@@ -136,7 +136,12 @@ export class OrderHistoryPage implements OnInit {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `order-history-${new Date().toISOString().slice(0, 10)}.csv`;
+    const profile = this.auth.userProfile;
+    const [firstName, lastName] = this.isSupportView()
+      ? [this.route.snapshot.queryParamMap.get('supportFirstName')?.trim(), this.route.snapshot.queryParamMap.get('supportLastName')?.trim()]
+      : [profile?.firstName, profile?.lastName];
+    const today = new Date().toISOString().slice(0, 10);
+    link.download = `history-${lastName || 'Customer'}-${firstName || 'Account'}-${today}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }
