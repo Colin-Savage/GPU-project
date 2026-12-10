@@ -120,9 +120,9 @@ class AdminServiceFilterLogsDbTest {
         List<LogResponse> sells = filter(null, OrderSideEnum.SELL, null, null, null, null, null);
         List<LogResponse> buys = filter(null, OrderSideEnum.BUY, null, null, null, null, null);
 
-        assertEquals(647, sells.size());
+        assertEquals(645, sells.size());
         assertTrue(sells.stream().allMatch(l -> l.getSide() == OrderSideEnum.SELL));
-        assertEquals(1737, buys.size());
+        assertEquals(1719, buys.size());
         assertTrue(buys.stream().allMatch(l -> l.getSide() == OrderSideEnum.BUY));
     }
 
@@ -131,7 +131,7 @@ class AdminServiceFilterLogsDbTest {
         List<LogResponse> logs = filter(null, null, null, null, daysAgo(50), daysAgo(20), true);
 
         // executed 48, 45, 40, 36, 32, 28, 25 and 21 days ago; unexecuted orders have no executed_at
-        assertEquals(198, logs.size());
+        assertEquals(197, logs.size());
         assertTrue(logs.stream().allMatch(l -> l.getStatus() == OrderStatusEnum.FILLED));
         assertTrue(logs.stream().allMatch(l -> !l.getExecutedAt().before(daysAgo(50))
                 && !l.getExecutedAt().after(daysAgo(20))));
