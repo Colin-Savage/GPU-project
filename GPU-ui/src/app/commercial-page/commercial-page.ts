@@ -154,7 +154,7 @@ export class CommercialPage implements OnInit {
   protected readonly rangeLabel = computed(() => RANGES.find((r) => r.id === this.range())!.label.toLowerCase());
   protected readonly hourly = computed(() => this.rangeDays() === 1);
 
-  /** Start of each chart bucket: hourly for a day, daily otherwise. */
+  /** Start of each chart bucket: hourly for a rolling day, daily otherwise. */
   readonly days = computed(() => {
     const now = new Date();
     if (this.hourly()) {
@@ -193,8 +193,23 @@ export class CommercialPage implements OnInit {
     return counts;
   });
 
+  private readonly rollingTradesByMarketHour = computed(() => {
+    const now = Date.now();
+    const since = now - 24 * 3_600_000;
+    const counts = new Map<number, number>(MARKET_HOURS.map((hour) => [hour, 0]));
+    for (const o of this.allFilled()) {
+      const submitted = new Date(o.submittedAt);
+      const timestamp = submitted.getTime();
+      if (timestamp >= since && timestamp <= now && isMarketOpen(submitted)) {
+        const { hour } = marketClock(submitted);
+        counts.set(hour, (counts.get(hour) ?? 0) + 1);
+      }
+    }
+    return counts;
+  });
+
   readonly peakHour = computed(() => {
-    const counts = this.tradesByMarketHour();
+    const counts = this.rollingTradesByMarketHour();
     let best: { hour: number; trades: number } | null = null;
     for (const hour of MARKET_HOURS) {
       const trades = counts.get(hour) ?? 0;
@@ -202,7 +217,7 @@ export class CommercialPage implements OnInit {
         best = { hour, trades };
       }
     }
-    return best && { range: `${marketHourStart(best.hour)} – ${hourLabel(best.hour + 1)} ET`, trades: best.trades };
+    return best && `${marketHourStart(best.hour)} – ${hourLabel(best.hour + 1)} ET`;
   });
 
   readonly hourBars = computed<ChartBar[]>(() =>

@@ -1,18 +1,21 @@
 <div class="commercial-shell">
 	<aside class="sidebar">
-		<a class="brand" routerLink="/commercial"><span>GOLDEN</span><span>GOO<b>$</b>E</span></a>
+		<a class="brand" routerLink="/commercial">
+			<img class="brand-logo" src="favicon.ico" width="56" height="56" alt="" />
+			<span class="brand-text"><span>GOLDEN</span><span>GOO<b>$</b>E</span></span>
+		</a>
 		<button type="button" class="commercial-menu-toggle" aria-label="Toggle navigation menu" [attr.aria-expanded]="mobileMenuOpen" (click)="mobileMenuOpen = !mobileMenuOpen"><span></span><span></span><span></span></button>
 		<nav aria-label="Commercial navigation">
-			<button type="button" [class.active]="view() === 'dashboard'" (click)="view.set('dashboard')">Dashboard</button>
-			<button type="button" [class.active]="view() === 'analytics'" (click)="view.set('analytics')">Analytics</button>
+			<button type="button" [class.active]="view() === 'dashboard'" (click)="view.set('dashboard')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg><span>Dashboard</span></button>
+			<button type="button" [class.active]="view() === 'analytics'" (click)="view.set('analytics')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg><span>Analytics</span></button>
 			<button type="button" class="logout sidebar-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
 		</nav>
 		
 		@if (mobileMenuOpen) {
 			<div class="commercial-mobile-menu">
 				<nav aria-label="Mobile commercial navigation">
-					<button type="button" [class.active]="view() === 'dashboard'" (click)="view.set('dashboard'); mobileMenuOpen = false">Dashboard</button>
-					<button type="button" [class.active]="view() === 'analytics'" (click)="view.set('analytics'); mobileMenuOpen = false">Analytics</button>
+					<button type="button" [class.active]="view() === 'dashboard'" (click)="view.set('dashboard'); mobileMenuOpen = false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg><span>Dashboard</span></button>
+					<button type="button" [class.active]="view() === 'analytics'" (click)="view.set('analytics'); mobileMenuOpen = false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg><span>Analytics</span></button>
 					<button type="button" class="mobile-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
 				</nav>
 				<span class="commercial-user">{{ userDisplayName }}</span>
@@ -34,14 +37,14 @@
 				<aside class="card side-widget highlight-widget">
 					<small>BUSIEST TRADING HOUR</small>
 					@if (peakHour(); as peak) {
-						<strong>{{ peak.range }}</strong>
-						<p>{{ peak.trades }} trades</p>
-					} @else { <strong>—</strong><p>No trades yet</p> }
+						<strong>{{ peak }}</strong>
+						<p>Today</p>
+					} @else { <strong>—</strong><p>No trades today</p> }
 				</aside>
 				<aside class="card side-widget highlight-widget">
 					<small>ACTIVE CLIENTS</small>
 					<strong>{{ activeClients() }}</strong>
-					<p>Traded today</p>
+					<p>Today</p>
 				</aside>
 			</section>
 
@@ -113,11 +116,13 @@
 				}
 			</section>
 
-			<div class="card-pair">
-				<section class="card">
+			<div class="card-pair clients-analytics-pair">
+				<section class="card new-clients-card">
 					<h2>New clients</h2>
 					<p class="card-sub">{{ hourly() ? 'Sign-ups per hour' : 'Sign-ups per day' }}</p>
-					<app-bar-chart [bars]="signupBars()" color="#d2a84a" [maxBarWidth]="56" seriesName="Sign-ups" label="Bar chart of client sign-ups per day for the past 7 days" />
+					<div class="centered-card-content">
+						<app-bar-chart [bars]="signupBars()" color="#d2a84a" [maxBarWidth]="hourly() ? 16 : 56" seriesName="Sign-ups" label="Bar chart of client sign-ups per day for the past 7 days" />
+					</div>
 				</section>
 
 				<section class="card">
@@ -169,24 +174,26 @@
 			</div>
 
 			<div class="card-pair">
-				<section class="card">
+				<section class="card top-clients-card">
 					<h2>Top 5 clients</h2>
 					<p class="card-sub">Ranked by total traded volume (USD), {{ rangeLabel() }}</p>
-					@for (client of topClients(); track client.clientId; let i = $index) {
-						<div class="client-row">
-							<span class="rank">{{ i + 1 }}</span>
-							<button type="button" class="client-name-link" aria-haspopup="dialog" [title]="'View ' + client.name + '\'s portfolio'" (click)="openClientPortfolio(client)">{{ client.name }}</button>
-							<span class="client-volume">{{ client.volume | currency:'USD':'symbol':'1.0-0' }}</span>
-						</div>
-					} @empty {
-						<p class="card-sub">No trades yet.</p>
-					}
+					<div class="centered-card-content">
+						@for (client of topClients(); track client.clientId; let i = $index) {
+							<div class="client-row">
+								<span class="rank">{{ i + 1 }}</span>
+								<button type="button" class="client-name-link" aria-haspopup="dialog" [title]="'View ' + client.name + '\'s portfolio'" (click)="openClientPortfolio(client)">{{ client.name }}</button>
+								<span class="client-volume">{{ client.volume | currency:'USD':'symbol':'1.0-0' }}</span>
+							</div>
+						} @empty {
+							<p class="card-sub">No trades yet.</p>
+						}
+					</div>
 				</section>
 
 				<section class="card">
 					<h2>Peak trading hours</h2>
 					<p class="card-sub">Trades executed by hour, market hours only (9:30 AM – 4 PM ET, Mon–Fri)</p>
-					<app-bar-chart [bars]="hourBars()" seriesName="Trades" label="Bar chart of trades executed by hour during market hours" />
+					<app-bar-chart [bars]="hourBars()" color="#d2a84a" [maxBarWidth]="hourly() ? 16 : 56" seriesName="Trades" label="Bar chart of trades executed by hour during market hours" />
 				</section>
 			</div>
 
