@@ -1,5 +1,5 @@
 <aside class="sidebar">
-	<a class="brand" [routerLink]="homePath" aria-label="Golden Goo$e workspace home"><span>GOLDEN</span><span>GOO<b>$</b>E</span></a>
+	<a class="brand" [routerLink]="homePath" aria-label="Golden Goo$e workspace home"><img class="brand-mark" src="favicon.ico" alt="" draggable="false" /><span class="brand-text"><span>GOLDEN</span><span>GOO<b>$</b>E</span></span></a>
 	<button type="button" class="commercial-menu-toggle" aria-label="Toggle navigation menu" [attr.aria-expanded]="menuOpen" (click)="menuOpen = !menuOpen"><span></span><span></span><span></span></button>
 	<nav aria-label="Staff workspace navigation">
 		@if (isSupportUser) {
