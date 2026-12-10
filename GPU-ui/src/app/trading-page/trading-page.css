@@ -7,7 +7,7 @@
 	object-fit: contain;
 }
 .support-view-pill { display: inline-flex; align-items: center; padding: 9px 13px; border: 1px solid #d5ddd5; border-radius: 20px; background: #f3f5f2; color: #465249; font-size: 14px; font-weight: 400; }
-.support-view-pill strong { font-weight: 700; }
+	.support-view-pill strong { font-weight: 700; white-space: nowrap; }
 .trading-content { width: min(1440px, calc(100% - 64px)); margin: 0 auto; padding: 0 0 42px; }
 .trading-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); gap: 20px; align-items: start; }.trade-workspace { display: grid; gap: 15px; }.trade-card, .side-card { border: 1px solid #e6ebe4; border-radius: 11px; background: #fff; }.trade-card { padding: 22px 23px; }.section-heading { display: flex; align-items: center; gap: 11px; }.step-number { width: 27px; height: 27px; display: grid; flex: 0 0 27px; place-items: center; border-radius: 8px; background: #edf5e9; color: #497453; font-size: 14px; font-weight: 700; }.section-heading h2 { margin: 0; font: 700 14px 'Manrope', sans-serif; letter-spacing: -.3px; }.section-heading p { margin: 4px 0 0; color: #656e67; font-size: 14px; }
 .trading-layout.support-view-layout { grid-template-columns: minmax(0, 1fr); }
