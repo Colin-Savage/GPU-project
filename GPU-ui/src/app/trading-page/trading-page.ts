@@ -68,6 +68,7 @@ export class TradingPage implements OnInit {
   protected searchResults: Instrument[] = [];
   protected selectedStock: Instrument | null = null;
   protected quantity = 1;
+  protected quantityText = '1';
   protected orderPrice = 0;
   protected quotes: Record<string, number | 'error' | undefined> = {};
   protected quoteChanges: Record<string, { change: number | null; changePercent: number | null }> = {};
@@ -365,18 +366,19 @@ export class TradingPage implements OnInit {
   }
 
   protected updateQuantity(value: number | string): void {
-    const numericValue = Number(value);
-    if (numericValue < 0) {
-      this.quantity = numericValue;
+    const text = String(value);
+    this.quantityText = text;
+    if (!/^[1-9]\d*$/.test(text)) {
       this.quantityInvalid = true;
       this.confirming = false;
       return;
     }
     this.quantityInvalid = false;
-    const quantity = Math.floor(Number(value));
+    const quantity = Number(text);
     this.quantity = this.maxQuantity < 1
       ? 1
       : Number.isFinite(quantity) ? Math.min(this.maxQuantity, Math.max(1, quantity)) : 1;
+    this.quantityText = String(this.quantity);
   }
 
   protected submitOrder(): void {
@@ -384,7 +386,7 @@ export class TradingPage implements OnInit {
     const quantity = Number(this.quantity);
     const price = Number(this.orderPrice);
     if (!this.selectedStock || !this.customer || !Number.isInteger(quantity) || quantity < 1 || price <= 0) {
-      this.setMessage('Choose an instrument and enter a whole-number quantity and a valid price.', true);
+      this.setMessage('Enter a positive whole-number quantity using digits only, and a valid price.', true);
       return;
     }
 
