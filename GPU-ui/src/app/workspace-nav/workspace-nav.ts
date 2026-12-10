@@ -14,6 +14,7 @@ import { DevCashService } from '../services/dev-cash.service';
 export class WorkspaceNav {
   @Input() hideHistory = false;
   menuOpen = false;
+  devToolsOpen = false;
   readonly supportMode: boolean;
   readonly supportParams: Record<string, string> | null;
   readonly accountSearchPath: string;

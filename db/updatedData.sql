@@ -1503,6 +1503,104 @@ DROP TABLE seed_instruments;
 DROP TABLE seed_clients;
 
 -- ==========================================
+-- 5b. DEMO CLIENTS WITH A YEAR OF HAND-DESIGNED TRADE HISTORY (password: pass)
+--   Margaret Whitfield: conservative - dividend/defensive names, buy and hold, large cash cushion
+--   Omar Haddad:        balanced     - diversified large caps plus a little ETH, periodic rebalancing
+--   Tyler Brooks:       aggressive   - TSLA/NVDA and crypto, frequent large swings in and out
+-- Loaded after the generated clients so they are not caught by the "80 highest ids" lookup above.
+-- Cash is the starting balance minus net trade cash flow; holdings are derived from the FILLED orders.
+-- ==========================================
+INSERT INTO users (first_name, last_name, email, user_password, user_role, cash, created_at) VALUES
+    ('Margaret', 'Whitfield', 'margaret.whitfield@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 150000, CURRENT_TIMESTAMP - INTERVAL '370 days'),
+    ('Omar', 'Haddad', 'omar.haddad@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 90000, CURRENT_TIMESTAMP - INTERVAL '370 days'),
+    ('Tyler', 'Brooks', 'tyler.brooks@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 250000, CURRENT_TIMESTAMP - INTERVAL '370 days');
+
+-- mult nudges each fill price around the instrument's trend so the profiles show different P&L.
+CREATE TEMP TABLE demo_trades (client CHAR(1), symbol VARCHAR(32), side VARCHAR(4), qty INT, days_ago INT, mult NUMERIC);
+INSERT INTO demo_trades (client, symbol, side, qty, days_ago, mult) VALUES
+    -- Margaret (C)
+    ('C', 'UL',   'BUY',  150, 350, 1.00), ('C', 'BP',   'BUY',  300, 350, 1.00),
+    ('C', 'AZN',  'BUY',  120, 345, 1.00), ('C', 'TM',   'BUY',   60, 340, 1.00),
+    ('C', 'MSFT', 'BUY',   20, 330, 1.00), ('C', 'AAPL', 'BUY',   50, 300, 0.99),
+    ('C', 'UL',   'BUY',   80, 270, 1.01), ('C', 'AZN',  'BUY',   40, 240, 1.00),
+    ('C', 'BP',   'BUY',  200, 210, 0.98), ('C', 'MSFT', 'BUY',   10, 180, 1.02),
+    ('C', 'BP',   'SELL', 100, 150, 1.03), ('C', 'AAPL', 'BUY',   30, 120, 1.00),
+    ('C', 'TM',   'BUY',   30,  90, 1.01), ('C', 'UL',   'SELL',  50,  60, 1.02),
+    ('C', 'AZN',  'BUY',   25,  30, 1.00), ('C', 'MSFT', 'BUY',    5,  12, 1.00),
+    -- Omar (B)
+    ('B', 'AAPL', 'BUY',   40, 360, 1.00), ('B', 'MSFT', 'BUY',   15, 355, 1.00),
+    ('B', 'GOOGL','BUY',   40, 350, 0.98), ('B', 'AMZN', 'BUY',   30, 330, 1.00),
+    ('B', 'NVDA', 'BUY',   60, 300, 0.95), ('B', 'AZN',  'BUY',   50, 290, 1.00),
+    ('B', 'ETH',  'BUY',    3, 270, 0.95), ('B', 'TM',   'BUY',   25, 250, 1.00),
+    ('B', 'NVDA', 'SELL',  20, 225, 1.10), ('B', 'AAPL', 'BUY',   20, 210, 1.02),
+    ('B', 'GOOGL','BUY',   20, 195, 1.00), ('B', 'ETH',  'SELL',   1, 180, 1.08),
+    ('B', 'MSFT', 'BUY',    8, 165, 1.00), ('B', 'AMZN', 'SELL',  10, 150, 1.05),
+    ('B', 'NVDA', 'BUY',   25, 135, 1.00), ('B', 'AMZN', 'BUY',   15, 120, 0.98),
+    ('B', 'AAPL', 'SELL',  15, 105, 1.06), ('B', 'AZN',  'BUY',   30,  90, 1.00),
+    ('B', 'GOOGL','SELL',  15,  75, 1.04), ('B', 'ETH',  'BUY',    2,  60, 1.00),
+    ('B', 'NVDA', 'SELL',  20,  45, 1.05), ('B', 'AAPL', 'BUY',   10,  30, 1.00),
+    ('B', 'TM',   'SELL',  10,  18, 1.02), ('B', 'MSFT', 'BUY',    4,   7, 1.00),
+    -- Tyler (A)
+    ('A', 'TSLA', 'BUY',   60, 358, 0.95), ('A', 'NVDA', 'BUY',  120, 350, 1.05),
+    ('A', 'SOL',  'BUY',  200, 340, 0.90), ('A', 'ADA',  'BUY',15000, 330, 1.10),
+    ('A', 'ETH',  'BUY',    8, 320, 1.00), ('A', 'SOL',  'SELL',  80, 310, 1.20),
+    ('A', 'DOT',  'BUY', 1500, 300, 0.95), ('A', 'TSLA', 'SELL',  30, 285, 1.10),
+    ('A', 'BTC',  'BUY',    1, 275, 0.92), ('A', 'ADA',  'SELL',6000, 260, 1.15),
+    ('A', 'TSLA', 'BUY',   40, 250, 0.85), ('A', 'NVDA', 'SELL',  60, 240, 1.12),
+    ('A', 'SOL',  'BUY',  150, 228, 1.00), ('A', 'ETH',  'SELL',   4, 215, 0.90),
+    ('A', 'NVDA', 'BUY',   80, 200, 0.90), ('A', 'DOT',  'SELL', 600, 190, 1.20),
+    ('A', 'ADA',  'BUY',10000, 180, 0.90), ('A', 'TSLA', 'SELL',  50, 170, 0.95),
+    ('A', 'ETH',  'BUY',    6, 160, 1.05), ('A', 'SOL',  'SELL', 120, 150, 1.10),
+    ('A', 'TSLA', 'BUY',   70, 140, 1.00), ('A', 'BTC',  'SELL',   1, 120, 1.15),
+    ('A', 'SOL',  'BUY',  100, 110, 0.88), ('A', 'NVDA', 'SELL',  90, 100, 1.08),
+    ('A', 'DOT',  'BUY', 1000,  90, 1.00), ('A', 'ADA',  'SELL',9000,  80, 0.85),
+    ('A', 'BTC',  'BUY',    1,  70, 1.00), ('A', 'TSLA', 'SELL',  60,  60, 1.10),
+    ('A', 'NVDA', 'BUY',   60,  50, 0.95), ('A', 'ETH',  'SELL',   5,  40, 1.05),
+    ('A', 'ADA',  'BUY',12000,  30, 1.00), ('A', 'SOL',  'SELL', 110,  21, 0.92),
+    ('A', 'TSLA', 'BUY',   40,  14, 0.90), ('A', 'DOT',  'SELL', 800,   8, 1.10),
+    ('A', 'ETH',  'BUY',    4,   4, 1.00), ('A', 'NVDA', 'SELL',  40,   2, 1.00);
+
+CREATE TEMP TABLE demo_orders AS
+SELECT u.user_id, i.instrument_id, t.side, t.qty,
+       round((b.base * (0.85 + 0.15 * (1 - t.days_ago / 365.0)) * t.mult)::numeric,
+             CASE WHEN b.base < 1 THEN 4 ELSE 2 END) AS price,
+       (((d.trade_day + TIME '09:35') + ((t.days_ago * 37 + t.qty) % 330) * INTERVAL '1 minute')
+           AT TIME ZONE 'America/New_York') AS ts
+FROM demo_trades t
+JOIN (VALUES ('C', 'margaret.whitfield@example.test'), ('B', 'omar.haddad@example.test'),
+             ('A', 'tyler.brooks@example.test')) c(client, email) ON c.client = t.client
+JOIN users u ON u.email = c.email
+JOIN (VALUES ('AAPL', 190.0), ('MSFT', 415.0), ('GOOGL', 165.0), ('AMZN', 188.0), ('NVDA', 135.0),
+             ('TSLA', 235.0), ('TM', 195.0), ('BP', 36.0), ('AZN', 75.0), ('UL', 60.0),
+             ('BTC', 64000.0), ('ETH', 3300.0), ('SOL', 150.0), ('ADA', 0.45), ('DOT', 7.15)) b(sym, base)
+     ON b.sym = t.symbol
+JOIN instruments i ON i.symbol = CASE WHEN t.symbol IN ('BTC', 'ETH', 'SOL', 'ADA', 'DOT')
+                                      THEN 'X:' || t.symbol || '-USD' ELSE t.symbol END
+CROSS JOIN LATERAL (
+    SELECT x.d0 - CASE WHEN t.symbol IN ('BTC', 'ETH', 'SOL', 'ADA', 'DOT') THEN 0
+                       ELSE CASE EXTRACT(ISODOW FROM x.d0)::int WHEN 6 THEN 1 WHEN 7 THEN 2 ELSE 0 END END AS trade_day
+    FROM (SELECT (now() AT TIME ZONE 'America/New_York')::date - t.days_ago AS d0) x
+) d;
+
+INSERT INTO order_log (user_id, instrument_id, status_id, reason, side, quantity, submitted_at, executed_at, price)
+SELECT user_id, instrument_id, 'FILLED', NULL, side, qty, ts, ts + INTERVAL '2 seconds', price
+FROM demo_orders;
+
+INSERT INTO holdings (user_id, instrument_id, quantity)
+SELECT user_id, instrument_id, SUM(CASE side WHEN 'BUY' THEN qty ELSE -qty END)
+FROM demo_orders
+GROUP BY user_id, instrument_id
+HAVING SUM(CASE side WHEN 'BUY' THEN qty ELSE -qty END) > 0;
+
+UPDATE users u
+SET cash = u.cash - (SELECT SUM(CASE o.side WHEN 'BUY' THEN o.qty * o.price ELSE -o.qty * o.price END)
+                     FROM demo_orders o WHERE o.user_id = u.user_id)
+WHERE u.user_id IN (SELECT user_id FROM demo_orders);
+
+DROP TABLE demo_orders;
+DROP TABLE demo_trades;
+
+-- ==========================================
 -- 6. LAST DAY PORTFOLIO VALUE (customers only)
 -- Seeded as cash + holdings valued at each instrument's most recent FILLED price.
 -- ==========================================
@@ -1515,3 +1613,12 @@ SET last_day_portfolio_value = u.cash + COALESCE((
     FROM holdings h
     WHERE h.user_id = u.user_id), 0)
 WHERE u.user_role = 'CUSTOMER';
+
+-- Demo clients: previous-day value is the current value backed out by a realistic one-day move
+-- (conservative +0.4%, balanced -0.8%, aggressive +3.2%), so the dashboard change stays small.
+UPDATE users u
+SET last_day_portfolio_value = round((u.last_day_portfolio_value / (1 + d.pct))::numeric, 2)
+FROM (VALUES ('margaret.whitfield@example.test', 0.004),
+             ('omar.haddad@example.test', -0.008),
+             ('tyler.brooks@example.test', 0.032)) d(email, pct)
+WHERE u.email = d.email;

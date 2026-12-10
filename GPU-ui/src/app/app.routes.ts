@@ -22,6 +22,6 @@ export const routes: Routes = [
 	{ path: 'commercial', component: CommercialPage, canActivate: [roleGuard], data: { role: 'COMMERCIAL' }, title: 'Commercial | GOLDEN GOO$E' },
 	{ path: 'trade', component: TradingPage, canActivate: [workspaceLandingGuard], title: 'Trade | GOLDEN GOO$E' },
 	{ path: 'order-history', component: OrderHistoryPage, canActivate: [workspaceLandingGuard], title: 'Order history | GOLDEN GOO$E' },
-	{ path: 'glossary', component: GlossaryPage, canActivate: [workspaceLandingGuard], title: 'Trading glossary | GOLDEN GOO$E' },
+	{ path: 'glossary', component: GlossaryPage, canActivate: [authGuard], title: 'Trading glossary | GOLDEN GOO$E' },
 	{ path: '**', redirectTo: 'login' },
 ];

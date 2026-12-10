@@ -1,8 +1,19 @@
-<main class="workspace-shell">
+<main class="workspace-shell" [class.compliance-glossary-shell]="isComplianceUser">
+  @if (isComplianceUser) {
+    <aside class="glossary-compliance-sidebar">
+      <a class="glossary-sidebar-brand" routerLink="/compliance" aria-label="Golden Goo$e compliance home"><img src="favicon.ico" alt="" /><span class="glossary-brand-text"><span>GOLDEN</span><span>GOO<b>$</b>E</span></span></a>
+      <nav aria-label="Compliance navigation">
+        <a routerLink="/compliance">Customer Search</a>
+        <a routerLink="/glossary" class="active" aria-current="page">Glossary</a>
+        <button type="button" class="glossary-sidebar-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
+      </nav>
+    </aside>
+  } @else {
   <header class="workspace-header">
     <a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO<span class="brand-dollar">$</span>E<span class="brand-dot">.</span></span></a>
     <div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
   </header>
+  }
   <section class="glossary-content">
     <div class="page-heading">
       <div><h1>Trading glossary</h1><p class="page-subtitle">Plain-language definitions for the terms you’ll see across the platform.</p></div>

@@ -1,5 +1,10 @@
 @import '../support-page/support-page.css';
 
+.content { padding-top: 0; }
+.sidebar nav .sidebar-logout { display: flex; min-height: 42px; align-items: center; justify-content: space-between; margin-top: 2px; padding: 0 14px; border-radius: 8px; background: #d2a84a; color: #173a24; font: 600 14px 'Manrope', sans-serif; }
+.sidebar nav .sidebar-logout:hover { background: #e0bd68; color: #fff; }
+.commercial-mobile-menu nav button.mobile-logout { justify-content: space-between; border: 0; border-top: 0; background: #d2a84a; color: #173a24; }
+.commercial-mobile-menu nav button.mobile-logout:hover { background: #e0bd68; color: #fff; }
 .user-table { grid-template-columns: minmax(180px, 1.3fr) minmax(150px, 1fr) minmax(100px, .5fr); }
 .user-actions { justify-content: flex-end; }
 .user-actions button:last-child { border: 0; background: #176b4a; color: #fff; }

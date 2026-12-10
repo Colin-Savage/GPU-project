@@ -58,19 +58,19 @@
 			<section class="dashboard-middle-column" aria-label="Account activity">
 				<section class="summary-grid" aria-label="Portfolio summary">
 					<article class="summary-card summary-combined">
-						<div class="summary-metric"><div class="card-heading"><span>Today's change</span><span class="mini-icon pale">↗</span></div>@if (portfolioDailyChange !== null && portfolioChangeCurrency) {<strong class="large" [class.positive]="portfolioDailyChange >= 0" [class.daily-change-negative]="portfolioDailyChange < 0">{{ portfolioDailyChange | currency:portfolioChangeCurrency:'symbol':'1.2-2' }}</strong><p>@if (portfolioDailyChangePercent !== null) {<span [class.positive]="portfolioDailyChangePercent >= 0" [class.daily-change-negative]="portfolioDailyChangePercent < 0">{{ (portfolioDailyChangePercent / 100) | percent:'1.2-2' }}</span>} @else {<span>Unavailable</span>} <span>vs. previous day market close</span></p>} @else {<strong class="large">Unavailable</strong><p><span>Complete quotes in one currency required</span></p>}<div class="card-footnote">Based on your portfolio holdings</div></div>
+						<div class="summary-metric"><div class="card-heading"><span>Today's change</span><span class="mini-icon pale">↗</span></div>@if (portfolioDailyChange !== null && portfolioChangeCurrency) {<strong class="large" [class.positive]="portfolioDailyChange >= 0" [class.daily-change-negative]="portfolioDailyChange < 0">{{ portfolioDailyChange | currency:portfolioChangeCurrency:'symbol':'1.2-2' }}</strong><p>@if (portfolioDailyChangePercent !== null) {<span [class.positive]="portfolioDailyChangePercent >= 0" [class.daily-change-negative]="portfolioDailyChangePercent < 0">{{ portfolioDailyChangePercent | percent:'1.2-2' }}</span>} @else {<span>Unavailable</span>} <span>vs. previous day market close</span></p>} @else {<strong class="large">Unavailable</strong><p><span>Complete quotes in one currency required</span></p>}<div class="card-footnote">Based on your portfolio holdings</div></div>
 						<div class="summary-metric"><div class="card-heading"><span>Cash balance</span><span class="mini-icon pale">$</span></div><strong>{{ cash | currency:'USD' }}</strong><p><span>Available to invest</span></p><div class="card-footnote">Cash balance on your account</div></div>
 					</article>
 				</section>
 				<article class="panel holdings-panel">
-					<div class="panel-title"><div><h2>My Holdings</h2><p>Your positions with current market prices</p></div><span class="holdings-count">{{ holdings.length }} {{ holdings.length === 1 ? 'POSITION' : 'POSITIONS' }}</span></div>
+					<div class="panel-title"><div><h2>My Holdings</h2><p>Your positions with today's current market prices</p></div><span class="holdings-count">{{ holdings.length }} {{ holdings.length === 1 ? 'POSITION' : 'POSITIONS' }}</span></div>
 					@if (isLoading) {
 						<p class="portfolio-message" role="status">Loading your holdings…</p>
 					} @else if (errorMessage) {
 						<p class="portfolio-message error-message" role="alert">Your holdings could not be loaded.</p>
 					} @else if (holdings.length) {
 						<div class="holdings-table-wrap">
-							<div class="holdings-table holdings-table-head"><span>ASSET</span><span>CLASS</span><span>SHARES</span><span>PRICE</span><span>DAY CHANGE $</span><span>DAY CHANGE %</span><span>MARKET VALUE</span></div>
+							<div class="holdings-table holdings-table-head"><span>ASSET</span><span>CLASS</span><span>SHARES</span><span>PRICE</span><span>CHANGE $</span><span>CHANGE %</span><span>MARKET VALUE</span></div>
 							@for (holding of holdings; track holding.instrumentId) {
 								<div class="holdings-table holdings-row">
 									<span class="holding-asset"><strong>{{ holding.ticker }}</strong>@if (holding.name) {<small>{{ holding.name }}</small>}</span>

@@ -93,7 +93,8 @@ public class HoldingsService {
         if (val == null){
             return new ResponseEntity<>(0.0, HttpStatus.OK);
         }
-        return new ResponseEntity<>((val + repository.getCustomerById(userId).getCash()), HttpStatus.OK);
+        Double newVal = this.getPortfolioValue(userId).getBody() + repository.getCustomerById(userId).getCash();
+        return new ResponseEntity<>(newVal - val, HttpStatus.OK);
     }
 
     public ResponseEntity<Double> setLastDayPortfolioValue(int userId){
