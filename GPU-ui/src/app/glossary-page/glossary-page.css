@@ -6,8 +6,9 @@
 .glossary-brand-text { display: flex; flex-direction: column; }
 .glossary-sidebar-brand b { color: #ff9728; }
 .glossary-compliance-sidebar nav { display: flex; flex-direction: column; gap: 6px; }
-.glossary-compliance-sidebar a, .glossary-sidebar-logout { display: flex; width: 100%; min-height: 42px; box-sizing: border-box; align-items: center; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #d7dccb; font: 600 14px 'Manrope', sans-serif; text-align: left; text-decoration: none; cursor: pointer; }
+.glossary-compliance-sidebar a, .glossary-sidebar-logout { display: flex; width: 100%; min-height: 42px; box-sizing: border-box; align-items: center; gap: 10px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #d7dccb; font: 600 14px 'Manrope', sans-serif; text-align: left; text-decoration: none; cursor: pointer; }
 .glossary-compliance-sidebar a.glossary-sidebar-brand { min-height: 56px; padding: 0; color: #fff; font: 800 22px/1 'Manrope', sans-serif; letter-spacing: -1px; }
+.glossary-compliance-sidebar nav a:not(.glossary-sidebar-brand) svg { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 .glossary-compliance-sidebar a:hover { background: #ffffff14; }
 .glossary-compliance-sidebar a.active { background: #f2f1e5; color: #004d21; }
 .glossary-compliance-sidebar .glossary-sidebar-logout { justify-content: space-between; margin-top: 2px; background: #b42318; color: #fff; }
