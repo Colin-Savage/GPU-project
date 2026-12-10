@@ -8,7 +8,7 @@
 		}
 		<a routerLink="/order-history" [queryParams]="supportParams" [class.active]="activePage === 'history'">Order History</a>
 		<a [routerLink]="homePath" [class.active]="activePage === 'search'">Customer Search</a>
-		<button type="button" class="logout sidebar-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
+		<button type="button" class="logout sidebar-logout" (click)="logout()"><span>Log out</span><span aria-hidden="true">↗</span></button>
 	</nav>
 	@if (menuOpen) {
 		<div class="commercial-mobile-menu">
@@ -19,7 +19,7 @@
 				}
 				<a routerLink="/order-history" [queryParams]="supportParams" [class.active]="activePage === 'history'" (click)="menuOpen = false">Order History</a>
 				<a [routerLink]="homePath" [class.active]="activePage === 'search'" (click)="menuOpen = false">Customer Search</a>
-				<button type="button" class="mobile-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
+				<button type="button" class="mobile-logout" (click)="logout()"><span>Log out</span><span aria-hidden="true">↗</span></button>
 			</nav>
 			<span class="commercial-user">{{ userDisplayName }}</span>
 		</div>

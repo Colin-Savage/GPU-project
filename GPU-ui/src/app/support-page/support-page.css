@@ -10,8 +10,8 @@
 .sidebar nav a:hover { background: #ffffff14; }
 .sidebar nav button:hover { background: #ffffff14; }
 .sidebar nav button.active { background: #f2f1e5; color: #004d21; }
-.sidebar .sidebar-logout { min-height: 40px; margin-top: 2px; padding: 0 14px; background: #d2a84a; color: #173a24; text-align: left; }
-.sidebar .sidebar-logout:hover { background: #e0bd68; color: #fff; }
+.sidebar .sidebar-logout { min-height: 40px; margin-top: 2px; padding: 0 14px; background: #b42318; color: #fff; text-align: left; }
+.sidebar .sidebar-logout:hover { background: #a61b1b; color: #fff; }
 .content { min-width: 0; margin: 16px 16px 16px 0; padding: 40px clamp(20px, 4vw, 56px); border-radius: 22px; background: #f8f5ed; color: #32160f; }
 .commercial-menu-toggle, .commercial-mobile-menu { display: none; }
 
@@ -76,8 +76,8 @@
 	.commercial-mobile-menu nav a { display: flex; min-height: 42px; align-items: center; padding: 0 12px; border-radius: 7px; color: #435047; font-size: 14px; text-decoration: none; }
 	.commercial-mobile-menu nav a:hover { background: #edf5e9; color: #176b4a; }
 	.commercial-mobile-menu nav button.active, .commercial-mobile-menu nav button:hover { background: #edf5e9; color: #176b4a; }
-	.commercial-mobile-menu nav button.mobile-logout { display: flex; justify-content: space-between; border-top: 1px solid #edf0ec; color: #a34a42; }
-	.commercial-mobile-menu nav button.mobile-logout:hover { background: #a34a42; color: #fff; }
+	.commercial-mobile-menu nav button.mobile-logout { display: flex; justify-content: space-between; border: 0; background: #b42318; color: #fff; }
+	.commercial-mobile-menu nav button.mobile-logout:hover { background: #a61b1b; color: #fff; }
 	.commercial-user { padding: 12px; border-top: 1px solid #edf0ec; color: #536057; font-size: 14px; }
 	.content { margin: 0 12px 12px; }
 }
