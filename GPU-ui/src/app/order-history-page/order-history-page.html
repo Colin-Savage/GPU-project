@@ -20,7 +20,7 @@
 					@for (order of orders(); track order.orderLogId) {
 						<div class="history-table history-row">
 							<span class="order-symbol">{{ order.symbol }}@if (order.instrumentName) {<small class="order-name">{{ order.instrumentName }}</small>}</span>
-							<span class="order-side" [class.side-sell]="order.side === 'SELL'">{{ order.side }}</span>
+							<span><b class="status-pill" [class.status-rejected]="order.side === 'SELL'">{{ order.side }}</b></span>
 							<span>{{ order.submittedAt | date:'MMM d, y, h:mm a' }}</span>
 							<span>{{ order.quantity }}</span>
 							<span>{{ order.price | currency:'USD' }}</span>

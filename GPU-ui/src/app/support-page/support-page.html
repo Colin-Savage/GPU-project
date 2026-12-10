@@ -31,7 +31,7 @@
 		</form>
 
 		<section class="user-panel" aria-labelledby="user-panel-title">
-			<div class="panel-heading"><div><h2 id="user-panel-title">User accounts</h2><p>Search results for customer support</p></div>@if (hasSearched && !isLoading && !errorMessage) {<span class="result-count">{{ users.length }} USERS</span>}</div>
+			<div class="panel-heading"><div><h2 id="user-panel-title">User accounts</h2><p>Search results for customer support</p></div>@if (hasSearched && !isLoading && !errorMessage) {<span class="result-count">{{ users.length }} {{ users.length === 1 ? 'USER' : 'USERS' }}</span>}</div>
 			<div class="user-table-wrap">
 				@if (isLoading) {
 					<p class="empty-state" role="status">Searching accounts…</p>

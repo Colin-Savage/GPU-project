@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AccountChip } from '../account-chip/account-chip';
 import { AuthService } from '../services/auth.service';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
@@ -11,10 +11,19 @@ import { WorkspaceNav } from '../workspace-nav/workspace-nav';
   templateUrl: './glossary-page.html',
 })
 export class GlossaryPage {
-  constructor(private readonly auth: AuthService) {}
+  constructor(private readonly auth: AuthService, private readonly router: Router) {}
+
+  get isComplianceUser(): boolean {
+    return this.auth.userRole === 'COMPLIANCE';
+  }
 
   get brandHomePath(): string {
     return this.auth.userRole === 'SUPPORT' ? '/support' : this.auth.userRole === 'COMPLIANCE' ? '/compliance' : '/dashboard';
+  }
+
+  logout(): void {
+    this.auth.logout();
+    void this.router.navigateByUrl('/login');
   }
 
   readonly terms = [
