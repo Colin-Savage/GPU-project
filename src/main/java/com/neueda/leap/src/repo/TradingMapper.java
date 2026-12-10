@@ -98,6 +98,17 @@ public interface TradingMapper {
     })
     Customer resetCustomerPassword(@Param("email") String email, @Param("password") String password);
 
+    @Select("SELECT last_day_portfolio_value FROM users WHERE user_id = #{userId}")
+    Double getLastDayPortfolioValue(int userId);
+
+    @Select("""
+        UPDATE users
+        SET last_day_portfolio_value = #{value}
+        WHERE user_id = #{userId}
+        RETURNING last_day_portfolio_value
+        """)
+    Double setLastDayPortfolioValue(@Param("userId") int userId, @Param("value") Double value);
+
     @Select("""
         UPDATE users
         SET user_status = #{status}
