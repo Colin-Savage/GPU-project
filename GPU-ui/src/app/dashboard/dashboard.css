@@ -59,7 +59,6 @@
 }
 
 .dashboard-stock-search button:disabled { background: #aab9ad; cursor: not-allowed; }
-.dashboard-goose-tips {background: #9a9a9a; }
 
 /* Keep dashboard columns and data readable as the available width narrows. */
 .dashboard-layout > *, .dashboard-layout .panel, .dashboard-layout .dashboard-search-card { min-width: 0; }

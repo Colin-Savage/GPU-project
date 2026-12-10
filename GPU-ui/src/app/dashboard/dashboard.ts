@@ -78,7 +78,6 @@ export class Dashboard implements OnInit {
   marketFilter = 'ALL';
   resultsLimit = '10';
   searchPerformed = false;
-  currentTip = "";
   instrumentsError = '';
   selectedInstrument: Instrument | null = null;
   selectedInstrumentQuote: number | null = null;
@@ -237,21 +236,6 @@ export class Dashboard implements OnInit {
     this.isLoadingInstrumentQuote = false;
     this.instrumentQuoteError = '';
     this.searchPerformed = true;
-  }
-
-  getATip(): void{
-    const gamblers = `<s>${"gamblers"}</s>`;
-    const tipList = ["99% of " + gamblers + " investors quit before they hit it big!",
-      "If you hold both long and short positions, you can't lose!",
-      "HONK!",
-      "We support tax evasion!",
-      "The Golden Goose has not paid its taxes since 2004.",
-      "If you haven't caused a recession, you haven't tried hard enough.",
-      "Having an eggsistential crisis? Try the [+Money] button!",
-      "If you run out of money, just print more.",
-      "Stop losses are for the weak. Let it go to zero. Make them liquidate you.",
-      ""]; 
-      this.currentTip = tipList[Math.floor(Math.random() * tipList.length)]; 
   }
 
   selectInstrument(instrument: Instrument): void {
