@@ -1,7 +1,7 @@
 <div class="commercial-shell">
 	<aside class="sidebar">
 		<a class="brand" routerLink="/commercial">
-			<img class="brand-logo" src="favicon.ico" width="56" height="56" alt="" />
+			<img class="brand-logo" src="favicon.ico" width="56" height="56" alt="small logo of a goose wearing a tophat" />
 			<span class="brand-text"><span>GOLDEN</span><span>GOO<b>$</b>E</span></span>
 		</a>
 		<button type="button" class="commercial-menu-toggle" aria-label="Toggle navigation menu" [attr.aria-expanded]="mobileMenuOpen" (click)="mobileMenuOpen = !mobileMenuOpen"><span></span><span></span><span></span></button>
@@ -35,7 +35,7 @@
 
 			<section class="highlight-grid">
 				<aside class="card side-widget highlight-widget">
-					<small>BUSIEST TRADING HOUR</small>
+					<small>BUSIEST TRADING TIME</small>
 					@if (peakHour(); as peak) {
 						<strong>{{ peak }}</strong>
 						<p>Today</p>
