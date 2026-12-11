@@ -1,21 +1,21 @@
 <div class="commercial-shell">
 	<aside class="sidebar">
 		<a class="brand" routerLink="/commercial">
-			<img class="brand-logo" src="favicon.ico" width="56" height="56" alt="" />
+			<img class="brand-logo" src="favicon.ico" width="56" height="56" alt="small logo of a goose wearing a tophat" />
 			<span class="brand-text"><span>GOLDEN</span><span>GOO<b>$</b>E</span></span>
 		</a>
 		<button type="button" class="commercial-menu-toggle" aria-label="Toggle navigation menu" [attr.aria-expanded]="mobileMenuOpen" (click)="mobileMenuOpen = !mobileMenuOpen"><span></span><span></span><span></span></button>
 		<nav aria-label="Commercial navigation">
-			<button type="button" [class.active]="view() === 'dashboard'" (click)="view.set('dashboard')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg><span>Dashboard</span></button>
-			<button type="button" [class.active]="view() === 'analytics'" (click)="view.set('analytics')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg><span>Analytics</span></button>
+			<button type="button" [class.active]="view() === 'dashboard'" (click)="selectView('dashboard')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg><span>Dashboard</span></button>
+			<button type="button" [class.active]="view() === 'analytics'" (click)="selectView('analytics')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg><span>Analytics</span></button>
 			<button type="button" class="logout sidebar-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
 		</nav>
 		
 		@if (mobileMenuOpen) {
 			<div class="commercial-mobile-menu">
 				<nav aria-label="Mobile commercial navigation">
-					<button type="button" [class.active]="view() === 'dashboard'" (click)="view.set('dashboard'); mobileMenuOpen = false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg><span>Dashboard</span></button>
-					<button type="button" [class.active]="view() === 'analytics'" (click)="view.set('analytics'); mobileMenuOpen = false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg><span>Analytics</span></button>
+					<button type="button" [class.active]="view() === 'dashboard'" (click)="selectView('dashboard'); mobileMenuOpen = false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg><span>Dashboard</span></button>
+					<button type="button" [class.active]="view() === 'analytics'" (click)="selectView('analytics'); mobileMenuOpen = false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg><span>Analytics</span></button>
 					<button type="button" class="mobile-logout" (click)="logout()">Log out <span aria-hidden="true">↗</span></button>
 				</nav>
 				<span class="commercial-user">{{ userDisplayName }}</span>
@@ -35,7 +35,7 @@
 
 			<section class="highlight-grid">
 				<aside class="card side-widget highlight-widget">
-					<small>BUSIEST TRADING HOUR</small>
+					<small>BUSIEST TRADING TIME</small>
 					@if (peakHour(); as peak) {
 						<strong>{{ peak }}</strong>
 						<p>Today</p>
@@ -119,9 +119,9 @@
 			<div class="card-pair clients-analytics-pair">
 				<section class="card new-clients-card">
 					<h2>New clients</h2>
-					<p class="card-sub">{{ hourly() ? 'Sign-ups per hour' : 'Sign-ups per day' }}</p>
+					<p class="card-sub">{{ hourly() ? 'Sign-ups per hour' : (range() === '6m' || range() === 'year' ? 'Sign-ups per month' : 'Sign-ups per day') }}</p>
 					<div class="centered-card-content">
-						<app-bar-chart [bars]="signupBars()" color="#d2a84a" [maxBarWidth]="hourly() ? 16 : 56" seriesName="Sign-ups" label="Bar chart of client sign-ups per day for the past 7 days" />
+						<app-bar-chart [bars]="signupBars()" color="#d2a84a" [maxBarWidth]="hourly() ? 16 : 56" seriesName="Sign-ups" [label]="'Bar chart of client sign-ups ' + (hourly() ? 'per hour' : (range() === '6m' || range() === 'year' ? 'per month' : 'per day')) + ' for the past ' + rangeLabel()" />
 					</div>
 				</section>
 

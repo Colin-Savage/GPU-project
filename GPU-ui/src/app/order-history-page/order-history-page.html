@@ -3,7 +3,7 @@
 	@if (isStaffUser) { <app-staff-sidebar [supportParams]="supportQueryParams" activePage="history" /> }
 	@if (!isStaffUser) {
 	<header class="workspace-header">
-		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO<span class="brand-dollar">$</span>E<span class="brand-dot">.</span></span></a>
+		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="small logo of a goose wearing a tophat" /><span>GOLDEN GOO<span class="brand-dollar">$</span>E<span class="brand-dot">.</span></span></a>
 		<div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
 	</header>
 	}

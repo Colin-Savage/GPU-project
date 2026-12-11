@@ -50,9 +50,10 @@ h2 { margin: 0; color: #004d21; font: 700 15px 'Manrope', sans-serif; }
 .message { margin: 40px 0; color: #725e56; font-size: 14px; }
 .message.error { color: #a34a42; }
 .range-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
-.range-bar button { padding: 7px 14px; border: 1px solid #ddd8c8; border-radius: 999px; background: #fff; color: #725e56; font: 600 14px 'Manrope', sans-serif; cursor: pointer; }
-.range-bar button:hover { border-color: #005226; }
-.range-bar button.active { border-color: #005226; background: #005226; color: #fff; }
+.range-bar button { padding: 7px 14px; border: 1px solid #005226; border-radius: 999px; background: #005226; color: #fff; font: 600 14px 'Manrope', sans-serif; cursor: pointer; }
+.range-bar button:hover { border-color: #003d1c; background: #003d1c; }
+.range-bar button.active { border-color: #005226; background: #fff; color: #005226; }
+.range-bar button.active:hover { border-color: #003d1c; color: #003d1c; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); gap: 15px; align-items: start; }
 .split .card { margin-top: 15px; }
 .side-widget > strong { font-size: 18px; }
