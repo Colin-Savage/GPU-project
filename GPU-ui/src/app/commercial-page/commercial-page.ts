@@ -1,4 +1,4 @@
-import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -8,7 +8,7 @@ import { LineChart } from '../charts/line-chart';
 import { formatCompactUsd, formatDay, formatFullDate, formatUsd } from '../format';
 import { AuthService } from '../services/auth.service';
 import { AdminCustomer, CommercialService } from '../services/commercial.service';
-import { Instrument, OrderLogEntry } from '../services/holdings.service';
+import { Holding, HoldingsService, Instrument, OrderLogEntry } from '../services/holdings.service';
 
 const RANGES = [
   { id: 'day', label: 'Day', days: 1 },
@@ -91,13 +91,14 @@ const signedUsd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 
 const signedPercent = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
 
 @Component({
-  imports: [CurrencyPipe, NgTemplateOutlet, RouterLink, LineChart, BarChart],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, NgTemplateOutlet, RouterLink, LineChart, BarChart],
   selector: 'app-commercial-page',
   styleUrl: './commercial-page.css',
   templateUrl: './commercial-page.html',
 })
 export class CommercialPage implements OnInit {
   private readonly api = inject(CommercialService);
+  private readonly holdingsApi = inject(HoldingsService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected mobileMenuOpen = false;
@@ -114,6 +115,28 @@ export class CommercialPage implements OnInit {
   private readonly allFilled = signal<OrderLogEntry[]>([]);
 
   protected readonly quotes = signal<ReadonlyMap<string, StockQuote>>(new Map());
+  protected readonly selectedPortfolio = signal<{ clientId: number; name: string } | null>(null);
+  protected readonly portfolioLoading = signal(false);
+  protected readonly portfolioError = signal('');
+  protected readonly portfolioSlices = signal<{ ticker: string; name: string; quantity: number; percentage: number; color: string }[]>([]);
+  protected readonly portfolioTotalQuantity = computed(() =>
+    this.portfolioSlices().reduce((sum, slice) => sum + slice.quantity, 0),
+  );
+  protected readonly portfolioChartBackground = computed(() => {
+    const slices = this.portfolioSlices();
+    if (!slices.length) {
+      return 'conic-gradient(#edf1ec 0% 100%)';
+    }
+    let start = 0;
+    const stops = slices.map((slice) => {
+      const end = start + slice.percentage;
+      const stop = `${slice.color} ${start}% ${end}%`;
+      start = end;
+      return stop;
+    });
+    return `conic-gradient(${stops.join(', ')})`;
+  });
+  private readonly portfolioColors = ['#287a52', '#d2a84a', '#547fb8', '#b96b55', '#8a70b5', '#55a4a0', '#ce7896', '#81934a'];
   private readonly requestedQuotes = new Set<string>();
 
   protected readonly formatUsd = formatUsd;
@@ -125,13 +148,18 @@ export class CommercialPage implements OnInit {
   protected readonly fullDate = formatFullDate;
   protected readonly hourTick = (date: Date): string => hourLabel(date.getHours());
   protected readonly hourTooltip = (date: Date): string => `${formatDay(date)}, ${hourLabel(date.getHours())}`;
-  readonly range = signal<RangeId>('week');
+  readonly range = signal<RangeId>('year');
+
+  protected selectView(view: 'dashboard' | 'analytics'): void {
+    this.range.set('year');
+    this.view.set(view);
+  }
 
   private readonly rangeDays = computed(() => RANGES.find((r) => r.id === this.range())!.days);
   protected readonly rangeLabel = computed(() => RANGES.find((r) => r.id === this.range())!.label.toLowerCase());
   protected readonly hourly = computed(() => this.rangeDays() === 1);
 
-  /** Start of each chart bucket: hourly for a day, daily otherwise. */
+  /** Start of each chart bucket: hourly for a rolling day, daily otherwise. */
   readonly days = computed(() => {
     const now = new Date();
     if (this.hourly()) {
@@ -170,8 +198,23 @@ export class CommercialPage implements OnInit {
     return counts;
   });
 
+  private readonly rollingTradesByMarketHour = computed(() => {
+    const now = Date.now();
+    const since = now - 24 * 3_600_000;
+    const counts = new Map<number, number>(MARKET_HOURS.map((hour) => [hour, 0]));
+    for (const o of this.allFilled()) {
+      const submitted = new Date(o.submittedAt);
+      const timestamp = submitted.getTime();
+      if (timestamp >= since && timestamp <= now && isMarketOpen(submitted)) {
+        const { hour } = marketClock(submitted);
+        counts.set(hour, (counts.get(hour) ?? 0) + 1);
+      }
+    }
+    return counts;
+  });
+
   readonly peakHour = computed(() => {
-    const counts = this.tradesByMarketHour();
+    const counts = this.rollingTradesByMarketHour();
     let best: { hour: number; trades: number } | null = null;
     for (const hour of MARKET_HOURS) {
       const trades = counts.get(hour) ?? 0;
@@ -179,7 +222,7 @@ export class CommercialPage implements OnInit {
         best = { hour, trades };
       }
     }
-    return best && { range: `${marketHourStart(best.hour)} – ${hourLabel(best.hour + 1)} ET`, trades: best.trades };
+    return best && `${marketHourStart(best.hour)} – ${hourLabel(best.hour + 1)} ET`;
   });
 
   readonly hourBars = computed<ChartBar[]>(() =>
@@ -205,18 +248,30 @@ export class CommercialPage implements OnInit {
     ).size;
   });
 
-  readonly topClient = computed(() => {
+  private readonly clientVolumes = computed(() => {
     const volumes = new Map<number, number>();
     for (const o of this.filled()) {
       volumes.set(o.userId, (volumes.get(o.userId) ?? 0) + o.price * o.quantity);
     }
-    const best = [...volumes.entries()].sort((a, b) => b[1] - a[1])[0];
-    if (!best) {
-      return null;
-    }
-    const customer = this.customers().find((c) => c.clientId === best[0]);
-    return { name: customer ? `${customer.firstName} ${customer.lastName}` : `Client ${best[0]}`, volume: best[1] };
+    const customers = new Map(this.customers().map((c) => [c.clientId, c]));
+    return [...volumes.entries()]
+      .filter(([clientId]) => {
+        const customer = customers.get(clientId);
+        const fullName = `${customer?.firstName ?? ''} ${customer?.lastName ?? ''}`.trim();
+        return Boolean(fullName || customer?.email?.split('@')[0].trim());
+      })
+      .sort((a, b) => b[1] - a[1])
+      .map(([clientId, volume]) => {
+        const customer = customers.get(clientId);
+        const fullName = `${customer?.firstName ?? ''} ${customer?.lastName ?? ''}`.trim();
+        const emailName = customer?.email?.split('@')[0].replace(/[._-]+/g, ' ').trim();
+        return { clientId, name: fullName || emailName || '', volume };
+      });
   });
+
+  readonly topClient = computed(() => this.clientVolumes()[0] ?? null);
+
+  readonly topClients = computed(() => this.clientVolumes().slice(0, 5));
 
   readonly topStocks = computed(() => {
     const instruments = new Map(this.instruments().map((i) => [i.instrumentId, i]));
@@ -246,6 +301,32 @@ export class CommercialPage implements OnInit {
   });
 
   readonly signupBars = computed<ChartBar[]>(() => {
+    const selectedRange = this.range();
+    if (selectedRange === '6m' || selectedRange === 'year') {
+      const monthCount = selectedRange === '6m' ? 6 : 12;
+      const currentMonth = new Date();
+      currentMonth.setDate(1);
+      currentMonth.setHours(0, 0, 0, 0);
+      const months = Array.from({ length: monthCount }, (_, index) => {
+        const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - (monthCount - 1 - index), 1);
+        return { date, key: `${date.getFullYear()}-${date.getMonth()}` };
+      });
+      const monthKeys = new Set(months.map((month) => month.key));
+      const counts = new Map<string, number>();
+      for (const customer of this.customers()) {
+        const created = new Date(customer.createdAt);
+        const key = `${created.getFullYear()}-${created.getMonth()}`;
+        if (monthKeys.has(key) && created <= new Date()) {
+          counts.set(key, (counts.get(key) ?? 0) + 1);
+        }
+      }
+      return months.map(({ date, key }) => ({
+        label: date.toLocaleDateString('en-US', { month: 'short' }),
+        detail: date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+        value: counts.get(key) ?? 0,
+      }));
+    }
+
     const counts = new Map<string, number>();
     for (const c of this.customers()) {
       const key = this.bucketKey(new Date(c.createdAt));
@@ -257,6 +338,84 @@ export class CommercialPage implements OnInit {
       value: counts.get(this.bucketKey(d)) ?? 0,
     }));
   });
+
+  readonly newestCustomers = computed(() =>
+    [...this.customers()].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+  );
+
+  protected readonly clientSearch = signal('');
+  protected readonly clientMonth = signal('');
+  protected readonly clientYear = signal('');
+  protected readonly clientMonthOptions = Array.from({ length: 12 }, (_, index) => ({
+    value: String(index + 1),
+    label: new Date(2000, index, 1).toLocaleDateString('en-US', { month: 'long' }),
+  }));
+  protected readonly clientYearOptions = computed(() =>
+    [...new Set(this.customers().map((customer) => new Date(customer.createdAt).getFullYear()).filter(Number.isFinite))]
+      .sort((a, b) => b - a),
+  );
+
+  protected readonly filteredCustomers = computed(() => {
+    const terms = this.clientSearch().toLowerCase().split(/\s+/).filter(Boolean);
+    const selectedMonth = this.clientMonth();
+    const selectedYear = this.clientYear();
+    return this.newestCustomers().filter((c) => {
+      const created = new Date(c.createdAt);
+      if (selectedMonth && created.getMonth() + 1 !== Number(selectedMonth)) {
+        return false;
+      }
+      if (selectedYear && created.getFullYear() !== Number(selectedYear)) {
+        return false;
+      }
+      const haystack = `${c.firstName} ${c.lastName} ${c.email}`.toLowerCase();
+      return terms.every((t) => haystack.includes(t));
+    });
+  });
+
+  protected openClientPortfolio(client: { clientId: number; name: string }): void {
+    this.selectedPortfolio.set(client);
+    this.portfolioSlices.set([]);
+    this.portfolioError.set('');
+    this.portfolioLoading.set(true);
+    this.holdingsApi.getHoldings(client.clientId).subscribe({
+      next: (holdings: Holding[]) => {
+        if (this.selectedPortfolio()?.clientId !== client.clientId) {
+          return;
+        }
+        const instruments = new Map(this.instruments().map((instrument) => [instrument.instrumentId, instrument]));
+        const positions = holdings
+          .filter((holding) => Number.isFinite(holding.quantity) && holding.quantity > 0)
+          .map((holding) => {
+            const instrument = instruments.get(holding.instrumentId);
+            return {
+              ticker: instrument?.symbol ?? `Asset ${holding.instrumentId}`,
+              name: instrument?.instrumentName ?? instrument?.symbol ?? '',
+              quantity: holding.quantity,
+            };
+          })
+          .sort((a, b) => b.quantity - a.quantity);
+        const total = positions.reduce((sum, position) => sum + position.quantity, 0);
+        this.portfolioSlices.set(positions.map((position, index) => ({
+          ...position,
+          percentage: (position.quantity / total) * 100,
+          color: this.portfolioColors[index % this.portfolioColors.length],
+        })));
+        this.portfolioLoading.set(false);
+      },
+      error: () => {
+        if (this.selectedPortfolio()?.clientId !== client.clientId) {
+          return;
+        }
+        this.portfolioError.set('This client’s portfolio could not be loaded.');
+        this.portfolioLoading.set(false);
+      },
+    });
+  }
+
+  protected closeClientPortfolio(): void {
+    this.selectedPortfolio.set(null);
+    this.portfolioLoading.set(false);
+  }
 
   constructor() {
     // Fetch quotes only for top-10 symbols that have not been requested yet, in one batch call.
@@ -282,7 +441,7 @@ export class CommercialPage implements OnInit {
       instruments: this.api.getInstruments(),
     }).subscribe({
       next: ({ customers, logs, instruments }) => {
-        this.customers.set(customers);
+        this.customers.set(customers.filter((c) => !c.role || c.role === 'CUSTOMER'));
         this.instruments.set(instruments);
         this.allFilled.set(logs.filter((o) => o.status === 'FILLED'));
         this.isLoading.set(false);

@@ -12,10 +12,10 @@
 	min-height: 0;
 	flex: 1;
 	display: grid;
-	grid-template-columns: minmax(0, 1.5fr) minmax(370px, .85fr);
+	grid-template-columns: minmax(0, 1.25fr) minmax(320px, .9fr);
 	align-items: stretch;
-	gap: clamp(18px, 3vw, 42px);
-	padding: clamp(18px, 3.2vw, 48px);
+	gap: clamp(16px, 2.4vw, 34px);
+	padding: clamp(16px, 2.6vw, 40px);
 	background: #005226;
 }
 
@@ -32,7 +32,9 @@
 }
 
 .auth-card {
-	width: min(100%, 496px);
+	width: 100%;
+	max-width: 496px;
+	min-width: 0;
 	align-self: center;
 	justify-self: center;
 	margin: auto;
@@ -46,7 +48,7 @@
 	display: inline-flex;
 	gap: 7px;
 	color: #725e56;
-	font-size: 12px;
+	font-size: 14px;
 	text-decoration: none;
 }
 
@@ -93,9 +95,19 @@
 	gap: 7px;
 }
 
+.name-fields .form-field,
+.form-field:has(#register-email) {
+	min-height: 103px;
+}
+
+.field-error {
+	color: #b42318;
+	font-size: 12px;
+}
+
 .auth-card label {
 	color: #32160f;
-	font-size: 13px;
+	font-size: 14px;
 	font-weight: 500;
 }
 
@@ -132,7 +144,7 @@
 .role-fieldset legend {
 	margin-bottom: 9px;
 	color: #32160f;
-	font-size: 13px;
+	font-size: 14px;
 	font-weight: 600;
 }
 
@@ -168,7 +180,7 @@
 
 .role-option span {
 	color: #32160f;
-	font-size: 13px;
+	font-size: 14px;
 }
 
 .role-option:focus-within {
@@ -204,7 +216,7 @@
 	margin: 12px 0 0;
 	color: #32160f;
 	text-align: center;
-	font-size: 13px;
+	font-size: 14px;
 }
 
 .auth-switch a {
@@ -219,7 +231,7 @@
 	margin: 14px 0 0;
 	padding: 11px 12px;
 	border-radius: 7px;
-	font-size: 12px;
+	font-size: 14px;
 	line-height: 1.5;
 }
 
@@ -242,7 +254,7 @@
 	border-radius: 6px;
 	background: #e9e9dc;
 	color: #725e56;
-	font-size: 10px;
+	font-size: 14px;
 	line-height: 1.5;
 }
 
@@ -254,12 +266,12 @@
 	border: 1px solid #a9a995;
 	border-radius: 50%;
 	color: #004d21;
-	font: 700 9px serif;
+	font: 700 14px serif;
 }
 
 .auth-footer {
 	color: #e0e9df;
-	font-size: 10px;
+	font-size: 14px;
 }
 
 .auth-footer span {
@@ -281,7 +293,7 @@
 	}
 }
 
-@media (max-width: 1050px) {
+@media (max-width: 700px) {
 	.auth-shell {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 18px;
@@ -297,19 +309,19 @@
 	}
 }
 
-@media (max-width: 1050px) and (max-height: 820px) {
+@media (max-width: 700px) and (max-height: 820px) {
 	.auth-shell { gap: 8px; padding: 8px; }
 	.auth-card { padding: 14px 22px; }
 	.auth-heading { margin: 8px 0 10px; }
 	.auth-card form { gap: 7px; }
 	.auth-card input:not([type='radio']) { height: 37px; }
 	.form-field { gap: 4px; }
-	.auth-card label, .role-fieldset legend { font-size: 11px; }
+	.auth-card label, .role-fieldset legend { font-size: 14px; }
 	.role-fieldset legend { margin-bottom: 5px; }
 	.role-options { gap: 5px; }
 	.role-option { min-height: 32px; padding: 5px 8px; }
-	.role-option span { font-size: 11px; }
+	.role-option span { font-size: 14px; }
 	.submit-button { height: 38px; }
-	.auth-switch { margin-top: 9px; font-size: 11px; }
+	.auth-switch { margin-top: 9px; font-size: 14px; }
 	.page-footer { padding-bottom: 6px; }
 }

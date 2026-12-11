@@ -6,8 +6,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.neueda.leap.src.DTOs.OrderRequest;
@@ -51,6 +53,21 @@ public class HoldingsController {
     @GetMapping("/value/{userId}")
     public ResponseEntity<Double> getPortfolioValue(@PathVariable int userId){
         return holdingsService.getPortfolioValue(userId);
+    }
+
+    @GetMapping("/customer/{id}/last-day-portfolio-value")
+    public ResponseEntity<Double> getLastDayPortfolioValue(@PathVariable int id){
+        return holdingsService.getLastDayPortfolioValue(id);
+    }
+
+    @GetMapping("/customer/{id}/percent-change")
+    public ResponseEntity<Double> getPercentChange(@PathVariable int id){
+        return holdingsService.getPercentChange(id);
+    }
+
+    @PutMapping("/customer/{id}/last-day-portfolio-value")
+    public ResponseEntity<Double> setLastDayPortfolioValue(@PathVariable int id, @RequestBody Double value){
+        return holdingsService.setLastDayPortfolioValue(id, value);
     }
 
     @PostMapping("/add-cash/{userId}")

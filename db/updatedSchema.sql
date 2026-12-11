@@ -5,17 +5,18 @@ DROP TABLE IF EXISTS holdings CASCADE;
 DROP TABLE IF EXISTS order_log CASCADE;
 
 CREATE TABLE IF NOT EXISTS users (
-    user_id       SERIAL PRIMARY KEY,
-    first_name    VARCHAR(255) NOT NULL,
-    last_name     VARCHAR(255) NOT NULL,
-    email         VARCHAR(255) NOT NULL UNIQUE,
-    user_password VARCHAR(255) NOT NULL,
-    user_role     VARCHAR(10) NOT NULL 
-                  CHECK (user_role IN ('CUSTOMER', 'SUPPORT', 'COMMERCIAL', 'COMPLIANCE')),
-    cash          NUMERIC(20, 8) DEFAULT NULL,
-    created_at    TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    user_status   VARCHAR(10) NOT NULL DEFAULT 'ACTIVE'
-                  CHECK (user_status IN ('ACTIVE', 'SUSPENDED', 'CLOSED', 'PENDING'))
+    user_id                  SERIAL PRIMARY KEY,
+    first_name               VARCHAR(255) NOT NULL,
+    last_name                VARCHAR(255) NOT NULL,
+    email                    VARCHAR(255) NOT NULL UNIQUE,
+    user_password            VARCHAR(255) NOT NULL,
+    user_role                VARCHAR(10) NOT NULL 
+                             CHECK (user_role IN ('CUSTOMER', 'SUPPORT', 'COMMERCIAL', 'COMPLIANCE')),
+    cash                     NUMERIC(20, 8) DEFAULT NULL,
+    created_at               TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    user_status              VARCHAR(10) NOT NULL DEFAULT 'ACTIVE'
+                             CHECK (user_status IN ('ACTIVE', 'SUSPENDED', 'CLOSED', 'PENDING')),
+    last_day_portfolio_value NUMERIC(20, 8) DEFAULT NULL
 );
 
 CREATE TABLE IF NOT EXISTS instruments (

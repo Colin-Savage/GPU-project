@@ -1,9 +1,25 @@
-<main class="workspace-shell">
-	<header class="workspace-header">
-		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
-		<div class="header-right"><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
-	</header>
+<main class="commercial-shell">
+	<aside class="sidebar">
+		<a class="brand" [routerLink]="brandHomePath" aria-label="Golden Goo$e workspace home"><img class="brand-mark" src="favicon.ico" alt="small logo of a goose wearing a tophat" /><span class="brand-text"><span>GOLDEN</span><span>GOO<b>$</b>E</span></span></a>
+		<button type="button" class="commercial-menu-toggle" aria-label="Toggle navigation menu" [attr.aria-expanded]="mobileMenuOpen" (click)="mobileMenuOpen = !mobileMenuOpen"><span></span><span></span><span></span></button>
+		<nav aria-label="Support navigation">
+			<button type="button" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3" /><path d="M4 20v-1a6 6 0 0 1 12 0v1M17 11a3 3 0 0 0 0-6M19 14a5 5 0 0 1 2 4v2" /></svg>Customer Search</button>
+			<a routerLink="/glossary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z" /><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20M8 7h8M8 11h8" /></svg>Glossary</a>
+			<button type="button" class="logout sidebar-logout" (click)="logout()"><span>Log out</span><span aria-hidden="true">↗</span></button>
+		</nav>
+		@if (mobileMenuOpen) {
+			<div class="commercial-mobile-menu">
+				<nav aria-label="Mobile support navigation">
+					<button type="button" class="active" (click)="mobileMenuOpen = false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3" /><path d="M4 20v-1a6 6 0 0 1 12 0v1M17 11a3 3 0 0 0 0-6M19 14a5 5 0 0 1 2 4v2" /></svg>Customer Search</button>
+					<a routerLink="/glossary" (click)="mobileMenuOpen = false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z" /><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20M8 7h8M8 11h8" /></svg>Glossary</a>
+					<button type="button" class="mobile-logout" (click)="logout()"><span>Log out</span><span aria-hidden="true">↗</span></button>
+				</nav>
+				<span class="commercial-user">{{ userDisplayName }}</span>
+			</div>
+		}
+	</aside>
 
+	<section class="content">
 	<section class="support-content">
 		<div class="page-heading">
 			<div><p class="eyebrow">CUSTOMER CARE</p><h1>Support workspace</h1><p class="page-subtitle">Find an account to review its activity and portfolio.</p></div>
@@ -13,11 +29,11 @@
 		<form class="support-search" (ngSubmit)="searchUsers()">
 			<label class="visually-hidden" for="user-search">Search users</label>
 			<input id="user-search" name="searchTerm" type="search" [(ngModel)]="searchTerm" placeholder="Search by first name, last name, or email" autocomplete="off" />
-			<button type="submit"><span aria-hidden="true">⌕</span> Search</button>
+			<button type="submit" [disabled]="!searchTerm.trim()"><span aria-hidden="true">⌕</span> Search</button>
 		</form>
 
 		<section class="user-panel" aria-labelledby="user-panel-title">
-			<div class="panel-heading"><div><h2 id="user-panel-title">User accounts</h2><p>Search results for customer support</p></div>@if (hasSearched && !isLoading && !errorMessage) {<span class="result-count">{{ users.length }} USERS</span>}</div>
+			<div class="panel-heading"><div><h2 id="user-panel-title">User accounts</h2><p>Search results for customer support</p></div>@if (hasSearched && !isLoading && !errorMessage) {<span class="result-count">{{ users.length }} {{ users.length === 1 ? 'USER' : 'USERS' }}</span>}</div>
 			<div class="user-table-wrap">
 				@if (isLoading) {
 					<p class="empty-state" role="status">Searching accounts…</p>
@@ -39,5 +55,6 @@
 				}
 			</div>
 		</section>
+	</section>
 	</section>
 </main>

@@ -71,7 +71,7 @@ export class RegisterPage {
         this.errorMessage = error instanceof HttpErrorResponse
           ? error.status === 0
             ? 'Could not reach the server. Check that the backend is running and try again.'
-            : `Registration failed (${error.status}). Check the submitted details; the email may already be registered.`
+            : `Registration failed:(${error.status}). Check the submitted details.`
           : 'Registration failed. Check the submitted details and try again.';
         this.isSubmitting = false;
         this.cdr.markForCheck();

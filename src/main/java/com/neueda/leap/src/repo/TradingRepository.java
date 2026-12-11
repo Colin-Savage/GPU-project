@@ -31,6 +31,10 @@ public interface TradingRepository {
 
     Customer resetCustomerPassword(String email, String password);
 
+    Double getLastDayPortfolioValue(int userId);
+
+    Double setLastDayPortfolioValue(int userId, Double value);
+
     Customer changeAccountStatus(ChangeAccountStatusRequest change);
 
     // Instrument controller/service methods:

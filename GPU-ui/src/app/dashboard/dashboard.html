@@ -1,14 +1,24 @@
-<main class="workspace-shell">
-	<header class="workspace-header">
-		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="" /><span>GOLDEN GOO$E<span class="brand-dot">.</span></span></a>
+
+<main class="workspace-shell" [class.staff-layout]="isStaffUser">
+	@if (isStaffUser) { <app-staff-sidebar [supportParams]="supportQueryParams" activePage="dashboard" /> }
+	@if (!isStaffUser) {
+	<header class="workspace-header" style="background-color: #004d21;">
+		<a class="brand" [routerLink]="brandHomePath" aria-label="Workspace home"><img class="brand-mark" src="favicon.ico" alt="small logo of a goose wearing a tophat" /><span>GOLDEN GOO<span class="brand-dollar">$</span>E<span class="brand-dot">.</span></span></a>
 		<div class="header-right"><app-workspace-nav></app-workspace-nav><app-account-chip></app-account-chip><a class="logout-link" routerLink="/">Log out <span aria-hidden="true">↗</span></a></div>
 	</header>
+	}
 	<section class="dashboard-content">
-		<div class="page-heading"><div><p class="eyebrow">{{ currentDate }}</p></div>@if (isSupportView) {<span class="support-view-pill">Viewing {{ supportAccountName }}'s account • Support Mode</span>} @else {<div class="dashboard-badges"><span class="demo-pill"><i></i>@if (isCustomer) {<span class="market-hours">Market Hours: Closes 4:00 PM EST</span>}</span></div>}</div>
-		<section class="dashboard-layout" aria-label="Dashboard overview">
+		<div class="page-heading">
+			<h1>Home</h1>
+			@if (!isSupportView) {
+				<div class="dashboard-badges"><span class="demo-pill" [class.market-open]="marketIsOpen()" role="status" [attr.aria-label]="marketIsOpen() ? 'Live market status: open until 4:00 PM Eastern Time.' : 'Live market status: closed.'"><i aria-hidden="true"></i><span class="demo-pill-copy"><span>{{ currentDate }}</span><span class="market-hours">Market Hours: Closes 4:00 PM EST</span></span></span></div>
+			}
+			@if (isSupportView) {<span class="support-view-pill">Viewing&nbsp;<strong>{{ supportAccountName }}</strong>'s account • Support Mode</span>}
+		</div>
+		<section class="dashboard-layout" [class.support-view-layout]="isSupportView" aria-label="Dashboard overview">
 			<aside class="dashboard-left-column">
 				<article class="dashboard-search-card">
-					<div class="dashboard-search-heading"><h2>Find an instrument</h2><p>Search by ticker symbol, company name or asset class</p></div>
+					<div class="dashboard-search-heading"><h2>Find an instrument</h2><p>Search by ticker symbol, company name, or asset class</p></div>
 					<form class="dashboard-stock-search" (ngSubmit)="searchStocks()">
 						<label class="visually-hidden" for="dashboard-stock-search">Search instruments</label>
 						<input id="dashboard-stock-search" name="instrumentSearchTerm" type="search" [(ngModel)]="instrumentSearchTerm" (ngModelChange)="searchPerformed = false" placeholder="Search by ticker or company name" autocomplete="off" />
@@ -20,18 +30,18 @@
 						<select id="dashboard-results-limit" name="resultsLimit" [(ngModel)]="resultsLimit" (ngModelChange)="searchStocks()">
 							@for (option of limits; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
 						</select>
-						<button type="submit"><span aria-hidden="true">⌕</span> Search</button>
+						<button type="submit" [disabled]="!instrumentSearchTerm.trim()"><span aria-hidden="true">⌕</span> Search</button>
 					</form>
 					@if (searchPerformed && searchResults.length) {
 						<div class="dashboard-search-results" aria-label="Instrument search results">
 							@for (instrument of searchResults; track instrument.instrumentId) {
 								<div class="dashboard-instrument-result" [class.selected]="selectedInstrument?.instrumentId === instrument.instrumentId">
 									<button type="button" class="dashboard-instrument-select" (click)="selectInstrument(instrument)" [attr.aria-pressed]="selectedInstrument?.instrumentId === instrument.instrumentId">
-										<i>{{ instrument.symbol.charAt(0) }}</i><span><b>{{ instrument.symbol }}</b><small>{{ instrument.instrumentName }}</small><small>{{ instrument.assetClass }} · {{ instrument.exchange }} · {{ instrument.currency }}</small></span>
+										<i>{{ instrument.symbol }}</i><span><b>{{ instrument.instrumentName }}</b></span>
 									</button>
 									@if (selectedInstrument?.instrumentId === instrument.instrumentId) {
 										<div class="dashboard-instrument-action">
-											<span class="instrument-quote">@if (isLoadingInstrumentQuote) { Loading live price… } @else if (selectedInstrumentQuote !== null) { {{ selectedInstrumentQuote | currency:'USD' }} live price } @else { {{ instrumentQuoteError }} }</span>
+											<span class="instrument-quote">@if (isLoadingInstrumentQuote) { Loading live price… } @else if (selectedInstrumentQuote !== null) { {{ selectedInstrumentQuote | currency:'USD' }} live price @if (selectedInstrumentDailyChange) { <em [class.daily-change-negative]="(selectedInstrumentDailyChange.change ?? 0) < 0" [class.daily-change-positive]="(selectedInstrumentDailyChange.change ?? 0) >= 0">{{ formatSelectedInstrumentChange() }}</em> } } @else { {{ instrumentQuoteError }} }</span>
 											<button type="button" class="instrument-trade-button" [disabled]="isLoadingInstrumentQuote || selectedInstrumentQuote === null" (click)="openInstrument(instrument)" aria-label="Open {{ instrument.symbol }} on trade page">→</button>
 										</div>
 									}
@@ -48,29 +58,28 @@
 			<section class="dashboard-middle-column" aria-label="Account activity">
 				<section class="summary-grid" aria-label="Portfolio summary">
 					<article class="summary-card summary-combined">
-						<div class="summary-metric"><div class="card-heading"><span>Today's change</span><span class="mini-icon pale">↗</span></div><strong class="positive large">+$318.42</strong><p><span class="positive">+1.31%</span> <span>since market open</span></p><div class="card-footnote">Compared with previous close</div></div>
+						<div class="summary-metric"><div class="card-heading"><span>Today's change</span><span class="mini-icon pale">↗</span></div>@if (portfolioDailyChange !== null && portfolioChangeCurrency) {<strong class="large" [class.positive]="portfolioDailyChange >= 0" [class.daily-change-negative]="portfolioDailyChange < 0">{{ portfolioDailyChange | currency:portfolioChangeCurrency:'symbol':'1.2-2' }}</strong><p>@if (portfolioDailyChangePercent !== null) {<span [class.positive]="portfolioDailyChangePercent >= 0" [class.daily-change-negative]="portfolioDailyChangePercent < 0">{{ portfolioDailyChangePercent | percent:'1.2-2' }}</span>} @else {<span>Unavailable</span>} <span>vs. previous day market close</span></p>} @else {<strong class="large">Unavailable</strong><p><span>Complete quotes in one currency required</span></p>}<div class="card-footnote">Based on your portfolio holdings</div></div>
 						<div class="summary-metric"><div class="card-heading"><span>Cash balance</span><span class="mini-icon pale">$</span></div><strong>{{ cash | currency:'USD' }}</strong><p><span>Available to invest</span></p><div class="card-footnote">Cash balance on your account</div></div>
 					</article>
 				</section>
 				<article class="panel holdings-panel">
-					<div class="panel-title"><div><h2>My Holdings</h2><p>Your positions with current market prices</p></div><span class="holdings-count">{{ holdings.length }} {{ holdings.length === 1 ? 'POSITION' : 'POSITIONS' }}</span></div>
+					<div class="panel-title"><div><h2>My Holdings</h2><p>Your positions with today's current market prices</p></div><span class="holdings-count">{{ holdings.length }} {{ holdings.length === 1 ? 'POSITION' : 'POSITIONS' }}</span></div>
 					@if (isLoading) {
 						<p class="portfolio-message" role="status">Loading your holdings…</p>
 					} @else if (errorMessage) {
 						<p class="portfolio-message error-message" role="alert">Your holdings could not be loaded.</p>
 					} @else if (holdings.length) {
 						<div class="holdings-table-wrap">
-							<div class="holdings-table holdings-table-head"><span>ASSET</span><span>CLASS</span><span>CURRENCY</span><span>SHARES</span><span>PRICE</span><span>DAY CHANGE</span><span>DAY CHANGE %</span><span>MARKET VALUE</span></div>
+							<div class="holdings-table holdings-table-head"><span>ASSET</span><span>CLASS</span><span>SHARES</span><span>PRICE</span><span>CHANGE $</span><span>CHANGE %</span><span>MARKET VALUE</span></div>
 							@for (holding of holdings; track holding.instrumentId) {
 								<div class="holdings-table holdings-row">
 									<span class="holding-asset"><strong>{{ holding.ticker }}</strong>@if (holding.name) {<small>{{ holding.name }}</small>}</span>
 									<span>{{ holding.assetClass }}</span>
-									<span>{{ holding.currency }}</span>
 									<span>{{ holding.quantity | number:'1.0-4' }}</span>
-									<span>{{ holding.price !== null ? (holding.price | currency:holding.currency) : 'Unavailable' }}</span>
-									<span [class.daily-change-negative]="holding.dailyChange !== null && holding.dailyChange < 0" [class.daily-change-positive]="holding.dailyChange !== null && holding.dailyChange >= 0">{{ holding.dailyChange !== null ? (holding.dailyChange | currency:holding.currency) : 'Unavailable' }}</span>
+									<span>{{ holding.displayPrice !== null ? (holding.displayPrice | currency:holding.displayCurrency) : 'Unavailable' }}</span>
+									<span [class.daily-change-negative]="holding.displayDailyChange !== null && holding.displayDailyChange < 0" [class.daily-change-positive]="holding.displayDailyChange !== null && holding.displayDailyChange >= 0">{{ holding.displayDailyChange !== null ? (holding.displayDailyChange | currency:holding.displayCurrency) : 'Unavailable' }}</span>
 									<span [class.daily-change-negative]="holding.dailyChangePercent !== null && holding.dailyChangePercent < 0" [class.daily-change-positive]="holding.dailyChangePercent !== null && holding.dailyChangePercent >= 0">{{ holding.dailyChangePercent !== null ? ((holding.dailyChangePercent / 100) | percent:'1.2-2') : 'Unavailable' }}</span>
-									<strong>{{ holding.value !== null ? (holding.value | currency:holding.currency) : 'Unavailable' }}</strong>
+									<strong>{{ holding.displayValue !== null ? (holding.displayValue | currency:holding.displayCurrency) : 'Unavailable' }}</strong>
 								</div>
 							}
 						</div>
@@ -80,7 +89,7 @@
 				</article>
 			</section>
 			<article class="panel portfolio-panel">
-				<div class="panel-title"><div><h2>Portfolio breakdown</h2><p>{{ valueBased ? 'Holdings by market value' : 'Holdings by quantity (prices unavailable)' }}</p></div><span class="holdings-count">{{ holdingBreakdown.length }} {{ holdingBreakdown.length === 1 ? 'SLICE' : 'SLICES' }}</span></div>
+				<div class="panel-title"><div><h2>Portfolio breakdown</h2><p>{{ valueBased ? '' : 'Holdings by quantity (prices unavailable)' }}</p></div><span class="holdings-count">{{ holdingBreakdown.length }} {{ holdingBreakdown.length === 1 ? 'SLICE' : 'SLICES' }}</span></div>
 				@if (isLoading) {
 					<p class="portfolio-message" role="status">Loading your holdings…</p>
 				} @else if (errorMessage) {
@@ -88,14 +97,13 @@
 				} @else if (holdingBreakdown.length) {
 					<div class="chart-wrap">
 						<div class="pie-chart" [style.background]="chartBackground" role="img" aria-label="Portfolio allocation by instrument quantity">
-							<div class="chart-center">@if (valueBased) {<small>TOTAL VALUE</small><strong>{{ totalValue | currency:'USD':'symbol':'1.0-0' }}</strong>} @else {<small>TOTAL UNITS</small><strong>{{ totalQuantity | number:'1.0-2' }}</strong>}</div>
+							<div class="chart-center">@if (valueBased) {<small>TOTAL VALUE (USD)</small><strong>{{ totalValue | currency:'USD':'symbol':'1.0-0' }}</strong>} @else {<small>TOTAL UNITS</small><strong>{{ totalQuantity | number:'1.0-2' }}</strong>}</div>
 						</div>
 					</div>
 					<ul class="pie-legend" aria-label="Holdings ticker and color legend">
 						@for (slice of holdingBreakdown; track slice.instrumentId) {
 							<li class="legend-item">
 								<span class="legend-ticker"><i class="legend-swatch" [style.background-color]="slice.color" aria-hidden="true"></i><span class="legend-text"><b>{{ slice.ticker }}</b>@if (slice.name) {<small class="legend-name">{{ slice.name }}</small>}</span></span>
-								<span class="legend-quantity">@if (slice.value !== null) { {{ slice.value | currency:'USD':'symbol':'1.0-0' }} } @else { {{ slice.quantity | number:'1.0-2' }} units }</span>
 								<strong>{{ slice.percentage | number:'1.0-1' }}%</strong>
 							</li>
 						}
@@ -103,7 +111,7 @@
 				} @else {
 					<p class="portfolio-message">No holdings yet. Your instrument allocation will appear here after you add a position.</p>
 				}
-				<p class="chart-note">{{ valueBased ? 'Allocation is share quantity multiplied by the latest quote.' : 'Live quotes were unavailable, so allocation falls back to share quantity.' }}</p>
+				<p class="chart-note">{{ valueBased ? 'Allocation uses latest quotes converted to USD where needed.' : 'A quote or required FX rate was unavailable, so allocation falls back to share quantity.' }}</p>
 			</article>
 		</section>
 		<p class="dashboard-disclaimer">Demo portfolio and market data are illustrative only and do not represent real investments.</p>

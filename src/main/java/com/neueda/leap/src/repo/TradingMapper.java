@@ -29,7 +29,7 @@ public interface TradingMapper {
             @Result(property = "accountStatus", column = "user_status", id = true),
     })
 
-    @Select("SELECT * FROM users")
+    @Select("SELECT * FROM users WHERE user_role = 'CUSTOMER'")
     public List<Customer> getAllCustomers();
 
     // FIGURE OUT HOW TO HASH PASSWORDS
@@ -97,6 +97,17 @@ public interface TradingMapper {
             @Arg(column = "user_status", javaType = AccountStatusEnum.class),
     })
     Customer resetCustomerPassword(@Param("email") String email, @Param("password") String password);
+
+    @Select("SELECT last_day_portfolio_value FROM users WHERE user_id = #{userId}")
+    Double getLastDayPortfolioValue(int userId);
+
+    @Select("""
+        UPDATE users
+        SET last_day_portfolio_value = #{value}
+        WHERE user_id = #{userId}
+        RETURNING last_day_portfolio_value
+        """)
+    Double setLastDayPortfolioValue(@Param("userId") int userId, @Param("value") Double value);
 
     @Select("""
         UPDATE users

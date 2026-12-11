@@ -1,5 +1,6 @@
 package com.neueda.leap.src.DTOs;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.neueda.leap.src.Enums.AccountStatusEnum;
 import com.neueda.leap.src.Enums.RoleEnum;
 
@@ -65,6 +66,7 @@ public class Customer {
         this.createdAt = createdAt;
     }
 
+    @JsonIgnore
     public String getPassword() {
         return password;
     }

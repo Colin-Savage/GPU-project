@@ -91,6 +91,15 @@ class UsersServiceTest {
     }
 
     @Test
+    void validNamesAndEmailsAreAccepted() {
+        CustomerRequest request = new CustomerRequest("Mary-Jane", "O'Neil", "mary_jane+test2@mail.example.com",
+                "password", RoleEnum.CUSTOMER, null);
+        when(repository.createCustomer(request)).thenReturn(customer());
+
+        assertEquals(HttpStatus.CREATED, usersService.createCustomer(request).getStatusCode());
+    }
+
+    @Test
     void customerLookupsReturnFoundCustomersAndRejectMissingOnes() {
         Customer customer = customer();
         when(repository.getCustomerById(1)).thenReturn(customer);
@@ -104,6 +113,10 @@ class UsersServiceTest {
 
     private CustomerRequest request(String email, String password, RoleEnum role) {
         return new CustomerRequest("Ada", "Lovelace", email, password, role, null);
+    }
+
+    private CustomerRequest named(String firstName, String lastName) {
+        return new CustomerRequest(firstName, lastName, "ada@example.com", "password", RoleEnum.CUSTOMER, null);
     }
 
     private Customer customer() {

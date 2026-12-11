@@ -35,6 +35,7 @@ public class FauxnanceService {
 
 private static final Logger log = LoggerFactory.getLogger(FauxnanceService.class);
 private final String urlFront= "https://api.fauxnance.neueda.com/v1";
+private static final String HEADER = "X-API-KEY";
 private RestTemplate restTemplate = new RestTemplate();
 @Value("${spring.datasource.fauxnanceKey}")
 private String key;
@@ -51,7 +52,7 @@ private String key;
         String urlFinal = urlFront.concat("/quotes/").concat(symbol);
         
     HttpHeaders headers = new HttpHeaders();
-    headers.set("X-API-KEY", key);
+    headers.set(HEADER, key);
 
     HttpEntity<Void> request = new HttpEntity<>(headers);
 
@@ -73,7 +74,7 @@ private String key;
         String urlFinal = urlFront.concat("/quotes?symbols=").concat(symbols);
         
     HttpHeaders headers = new HttpHeaders();
-    headers.set("X-API-KEY", key);
+    headers.set(HEADER, key);
 
     HttpEntity<Void> request = new HttpEntity<>(headers);
 
@@ -84,4 +85,27 @@ private String key;
             String.class
     );
     }
-}
+
+    public ResponseEntity<?> candles(String symbol){
+        String urlFinal = urlFront.concat("/candles/").concat(symbol);
+
+        HttpHeaders headers = new HttpHeaders();
+    headers.set(HEADER, key);
+
+
+    HttpEntity<Void> request = new HttpEntity<>(headers);
+
+    try {
+        return restTemplate.exchange(
+                urlFinal,
+                HttpMethod.GET,
+                request,
+                String.class
+        );
+    } catch (HttpClientErrorException e) {
+        log.warn("{} unsupported for candles", symbol);
+        return ResponseEntity.status(e.getStatusCode()).body(symbol + " unsupported for live quote");
+    }
+    }
+
+    }

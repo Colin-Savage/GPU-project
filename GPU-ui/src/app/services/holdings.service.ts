@@ -18,6 +18,17 @@ export interface Instrument {
   assetClass: string;
 }
 
+export interface MarketCandle {
+  date: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  adjclose?: number;
+  volume?: number;
+  synthetic?: boolean;
+}
+
 export interface OrderLogEntry {
   orderLogId: number;
   userId: number;
@@ -72,6 +83,30 @@ export class HoldingsService {
     });
   }
 
+  getLastDayPortfolioValue(userId: number): Observable<number> {
+    return this.http.get<number>(`${this.apiUrl}/holdings/customer/${userId}/last-day-portfolio-value`, {
+      headers: this.authorizationHeaders,
+    });
+  }
+
+  getPercentChange(userId: number): Observable<number> {
+    return this.http.get<number>(`${this.apiUrl}/holdings/customer/${userId}/percent-change`, {
+      headers: this.authorizationHeaders,
+    });
+  }
+
+  setLastDayPortfolioValue(userId: number, value: number): Observable<number> {
+    return this.http.put<number>(`${this.apiUrl}/holdings/customer/${userId}/last-day-portfolio-value`, value, {
+      headers: this.authorizationHeaders,
+    });
+  }
+
+  getPortfolioValue(userId: number): Observable<number> {
+    return this.http.get<number>(`${this.apiUrl}/holdings/value/${userId}`, {
+      headers: this.authorizationHeaders,
+    });
+  }
+
   getOrderHistory(userId: number): Observable<OrderLogEntry[]> {
     return this.http.get<OrderLogEntry[]>(`${this.apiUrl}/logs/history/${userId}`, {
       headers: this.authorizationHeaders,
@@ -88,6 +123,13 @@ export class HoldingsService {
   getQuote(symbol: string): Observable<Record<string, unknown>> {
     return this.http.get<Record<string, unknown>>(
       `${this.apiUrl}/fauxnance/quote/${encodeURIComponent(symbol)}`,
+      { headers: this.authorizationHeaders },
+    );
+  }
+
+  getCandles(symbol: string): Observable<unknown> {
+    return this.http.get<unknown>(
+      `${this.apiUrl}/fauxnance/candles/${encodeURIComponent(symbol)}`,
       { headers: this.authorizationHeaders },
     );
   }

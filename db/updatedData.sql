@@ -9,10 +9,32 @@ INSERT INTO users (
     ('Hugo', 'Stigletz', 'hugo@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
     ('Bobbart', 'Goggert', 'bob@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
     ('Stacy', 'Sheep', 'stacy@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
-    ('Hunter', 'Brickers', 'hunt.brick@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
-    ('Support', 'Employee', 'support@support.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'SUPPORT', 0),
-    ('Compliance', 'Employee', 'compliance@compliance.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'COMPLIANCE', 0);
+    ('Joe', 'Bart', 'joe.bart@gmail.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 10000),
+    ('Support', 'Employee', 'support@support.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'SUPPORT', NULL),
+    ('Compliance', 'Employee', 'compliance@compliance.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'COMPLIANCE', NULL),
+    ('Commercial', 'Employee', 'commercial@commercial.com', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'COMMERCIAL', NULL),
+    ('Priya', 'Nair', 'priya.nair@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 82000.00000000),
+    ('Marcus', 'Johnson', 'marcus.johnson@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 140500.00000000),
+    ('Elena', 'Petrova', 'elena.petrova@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 31250.50000000),
+    ('Daniel', 'Okafor', 'daniel.okafor@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 18900.00000000),
+    ('Sofia', 'Alvarez', 'sofia.alvarez@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 47300.25000000),
+    ('Kenji', 'Tanaka', 'kenji.tanaka@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 9800.00000000),
+    ('Alex', 'Chen', 'alex.chen@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'SUPPORT', NULL),
+    ('Riley', 'Brooks', 'riley.brooks@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'COMPLIANCE', NULL);
 
+
+-- Stagger sign-up dates so the "New clients" chart varies by range (ids 2, 9 and 10 are not customers).
+-- Jamie is backdated to match her orders, which start 90 days ago.
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '20 days'  WHERE user_id = 1;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '6 days 23 hours' WHERE user_id = 2;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '6 days 22 hours' WHERE user_id = 3;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '6 days 12 hours' WHERE user_id = 4;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '6 days 20 hours' WHERE user_id = 5;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '6 days 12 hours' WHERE user_id = 6;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '6 days 22 hours' WHERE user_id = 7;
+UPDATE users SET created_at = date_trunc('day', CURRENT_TIMESTAMP) + (CURRENT_TIMESTAMP - date_trunc('day', CURRENT_TIMESTAMP)) * 0.10 WHERE user_id = 8;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '2 days'          WHERE user_id = 9;
+UPDATE users SET created_at = CURRENT_TIMESTAMP - INTERVAL '20 hours'        WHERE user_id = 10;
 
 -- ==========================================
 -- 2. INSTRUMENTS (generated from scripts/symbols.json; IDs the symbols used by the holdings/orders seeds)
@@ -1225,7 +1247,29 @@ INSERT INTO holdings (user_id, instrument_id, quantity) VALUES
     (1, 14, 50),   -- HDFCBANK.NS
     (1, 16, 2),    -- X:BTC-USD
     (1, 17, 14),   -- X:ETH-USD
-    (1, 18, 85);   -- X:SOL-USD
+    (1, 18, 85),   -- X:SOL-USD
+
+    -- Users 3-8: net quantity of their FILLED orders in section 4
+    (3, 6, 35),    -- Priya: NVDA
+    (3, 1, 40),    -- Priya: AAPL
+    (3, 7, 37),    -- Priya: TSLA
+    (3, 3, 30),    -- Priya: MSFT
+    (4, 16, 2),    -- Marcus: X:BTC-USD
+    (4, 17, 5),    -- Marcus: X:ETH-USD
+    (4, 18, 40),   -- Marcus: X:SOL-USD
+    (5, 4, 15),    -- Elena: GOOGL
+    (5, 5, 40),    -- Elena: AMZN
+    (5, 2, 15),    -- Elena: RELIANCE.NS
+    (5, 3, 5),     -- Elena: MSFT
+    (6, 8, 30),    -- Daniel: TM
+    (6, 9, 60),    -- Daniel: BP
+    (6, 10, 25),   -- Daniel: AZN
+    (6, 11, 60),   -- Daniel: UL
+    (7, 12, 10),   -- Sofia: TCS.NS
+    (7, 13, 30),   -- Sofia: INFY.NS
+    (7, 14, 25),   -- Sofia: HDFCBANK.NS
+    (8, 1, 5),     -- Kenji: AAPL
+    (8, 20, 200);  -- Kenji: X:DOT-USD
 
 -- ==========================================
 -- 4. ORDER LOG (Original for User 1 + Comprehensive History for User 2)
@@ -1270,3 +1314,421 @@ INSERT INTO order_log (
     (1, 6, 'SUBMITTED', NULL, 'SELL', 5, CURRENT_TIMESTAMP - INTERVAL '30 minutes', NULL, 141.25000000),
     (1, 20, 'SUBMITTED', NULL, 'BUY', 100, CURRENT_TIMESTAMP - INTERVAL '10 minutes', NULL, 7.15000000),
     (1, 1, 'SUBMITTED', NULL, 'BUY', 3, CURRENT_TIMESTAMP - INTERVAL '2 minutes', NULL, 195.80000000);
+
+-- Users 3-8: FILLED orders from earlier in the last 7 days (older than today).
+-- Executed 2 seconds after submission.
+INSERT INTO order_log (
+    user_id, instrument_id, status_id, reason, side, quantity, submitted_at, executed_at, price
+)
+SELECT t.user_id, t.instrument_id, 'FILLED', NULL, t.side, t.quantity,
+       CURRENT_TIMESTAMP - t.age, CURRENT_TIMESTAMP - t.age + INTERVAL '2 seconds', t.price
+FROM (VALUES
+    -- Priya Nair (3)
+    (3, 6,  'BUY',  40, 120.50000000,  INTERVAL '6 days 20 hours'),
+    (3, 1,  'BUY',  60, 178.00000000,  INTERVAL '6 days 2 hours'),
+    (3, 6,  'SELL', 15, 131.25000000,  INTERVAL '5 days 8 hours'),
+    (3, 7,  'BUY',  25, 215.00000000,  INTERVAL '4 days 3 hours'),
+    (3, 6,  'BUY',  10, 134.10000000,  INTERVAL '3 days 4 hours'),
+    (3, 1,  'SELL', 20, 191.40000000,  INTERVAL '26 hours'),
+    -- Marcus Johnson (4)
+    (4, 16, 'BUY',  1,  63800.00000000, INTERVAL '6 days 6 hours'),
+    (4, 17, 'BUY',  8,  3050.00000000,  INTERVAL '5 days 14 hours'),
+    (4, 17, 'SELL', 3,  3310.00000000,  INTERVAL '4 days 9 hours'),
+    (4, 18, 'BUY',  40, 150.20000000,   INTERVAL '2 days 6 hours'),
+    -- Elena Petrova (5)
+    (5, 4,  'BUY',  20, 163.40000000,  INTERVAL '6 days 15 hours'),
+    (5, 5,  'BUY',  30, 181.25000000,  INTERVAL '5 days 20 hours'),
+    (5, 4,  'SELL', 5,  170.00000000,  INTERVAL '3 days 12 hours'),
+    (5, 5,  'BUY',  10, 188.60000000,  INTERVAL '2 days'),
+    (5, 2,  'BUY',  15, 1425.00000000, INTERVAL '27 hours'),
+    -- Daniel Okafor (6)
+    (6, 8,  'BUY',  50, 196.00000000,  INTERVAL '6 days 10 hours'),
+    (6, 9,  'BUY',  100, 34.80000000,  INTERVAL '6 days 1 hour'),
+    (6, 8,  'SELL', 20, 205.50000000,  INTERVAL '5 days 3 hours'),
+    (6, 10, 'BUY',  25, 74.90000000,   INTERVAL '4 days 18 hours'),
+    (6, 9,  'SELL', 40, 36.10000000,   INTERVAL '3 days 2 hours'),
+    -- Sofia Alvarez (7)
+    (7, 12, 'BUY',  10, 3880.00000000, INTERVAL '6 days 18 hours'),
+    (7, 13, 'BUY',  40, 1590.00000000, INTERVAL '5 days 12 hours'),
+    (7, 14, 'BUY',  25, 1635.00000000, INTERVAL '2 days')
+) AS t(user_id, instrument_id, side, quantity, price, age);
+
+-- Users 3-8: FILLED orders timestamped TODAY. frac places each order that fraction of the way between
+-- midnight and now, so it is always today and never in the future, whenever the data is loaded.
+INSERT INTO order_log (
+    user_id, instrument_id, status_id, reason, side, quantity, submitted_at, executed_at, price
+)
+SELECT t.user_id, t.instrument_id, 'FILLED', NULL, t.side, t.quantity,
+       date_trunc('day', CURRENT_TIMESTAMP) + (CURRENT_TIMESTAMP - date_trunc('day', CURRENT_TIMESTAMP)) * t.frac,
+       date_trunc('day', CURRENT_TIMESTAMP) + (CURRENT_TIMESTAMP - date_trunc('day', CURRENT_TIMESTAMP)) * t.frac + INTERVAL '2 seconds',
+       t.price
+FROM (VALUES
+    (3, 7,  'BUY',  12, 240.80000000,  0.35),   -- Priya: TSLA
+    (3, 3,  'BUY',  30, 421.50000000,  0.80),   -- Priya: MSFT
+    (4, 16, 'BUY',  1,  65100.00000000, 0.55),  -- Marcus: X:BTC-USD
+    (5, 3,  'BUY',  5,  423.10000000,  0.90),   -- Elena: MSFT
+    (6, 11, 'BUY',  60, 59.70000000,   0.25),   -- Daniel: UL
+    (7, 13, 'SELL', 10, 1612.00000000, 0.70),   -- Sofia: INFY.NS
+    (8, 1,  'BUY',  5,  192.10000000,  0.60),   -- Kenji: AAPL
+    (8, 20, 'BUY',  200, 7.20000000,   0.85)    -- Kenji: X:DOT-USD
+) AS t(user_id, instrument_id, side, quantity, price, frac);
+
+-- Non-FILLED orders for the same users; the dashboard should ignore these.
+INSERT INTO order_log (
+    user_id, instrument_id, status_id, reason, side, quantity, submitted_at, executed_at, price
+) VALUES
+    (3, 6, 'ACCEPTED',  NULL,                        'BUY',  10, CURRENT_TIMESTAMP - INTERVAL '5 minutes',  NULL, 136.00000000),
+    (4, 16, 'REJECTED', 'SIX_INSUFFICIENT_FUNDS',    'BUY',  5,  CURRENT_TIMESTAMP - INTERVAL '1 hour',     NULL, 65500.00000000),
+    (6, 11, 'SUBMITTED', NULL,                       'SELL', 20, CURRENT_TIMESTAMP - INTERVAL '15 minutes', NULL, 60.10000000),
+    (7, 13, 'REJECTED', 'FOUR_INSUFFICIENT_QUANTITY', 'SELL', 500, CURRENT_TIMESTAMP - INTERVAL '8 hours',  NULL, 1620.00000000);
+
+-- ==========================================
+-- 5. GENERATED CLIENTS (80 customers, 1 day to 3 years old) WITH TRADES SPREAD ACROSS THEIR LIFETIME
+-- Everything is relative to the load time, so the data always ends at "now". setseed makes each load repeatable.
+-- Orders land on weekdays inside market hours (9:30 AM - 4 PM ET), prices drift upward over the 3 years,
+-- and holdings are derived from the generated FILLED orders so the two always agree.
+-- ==========================================
+SELECT setseed(0.42);
+
+-- Clients 1-6 sign up one per day over the last week, the rest spread from 7 days to 3 years (denser when recent).
+INSERT INTO users (first_name, last_name, email, user_password, user_role, cash, created_at)
+SELECT n.first_name, n.last_name, lower(n.first_name || '.' || n.last_name || '@example.test'),
+       '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER',
+       round((5000 + random() * 145000)::numeric, 2),
+       CURRENT_TIMESTAMP
+         - (CASE WHEN g.i <= 6 THEN g.i ELSE 7 + round(1088 * power((g.i - 7) / 73.0, 1.25))::int END) * INTERVAL '1 day'
+         - (CASE WHEN g.i = 1 THEN 0 ELSE random() * 12 END) * INTERVAL '1 hour'
+FROM generate_series(1, 80) AS g(i)
+CROSS JOIN LATERAL (SELECT
+    (ARRAY['Liam','Olivia','Noah','Emma','Oliver','Ava','Elijah','Sophia','Lucas','Isabella',
+           'Mason','Mia','Ethan','Amelia','Logan','Harper','James','Evelyn','Aiden','Abigail',
+           'Henry','Emily','Jacob','Ella','Wyatt','Scarlett','Owen','Grace','Caleb','Chloe',
+           'Isaac','Nora','Julian','Hazel','Leo','Zoe','Mateo','Layla','Nathan','Ruby'])[(g.i * 11) % 40 + 1] AS first_name,
+    (ARRAY['Anderson','Bennett','Carter','Delgado','Edwards','Fischer','Gallagher','Hayes','Iyer','Jensen',
+           'Kowalski','Lindqvist','Morales','Nakamura','Ortega','Patel','Quinn','Rossi','Sato','Thompson',
+           'Underwood','Vasquez','Walker','Xu','Yilmaz','Zhang','Abbott','Brennan','Cho','Dubois',
+           'Eriksen','Fernandez','Grant','Hoffman','Ito','Jackson','Kim'])[(g.i * 7) % 37 + 1] AS last_name
+) AS n
+ORDER BY g.i;
+
+-- The 80 clients just inserted are the highest user ids, in sign-up-index order.
+CREATE TEMP TABLE seed_clients AS
+SELECT u.user_id, u.created_at,
+       floor(extract(epoch FROM (CURRENT_TIMESTAMP - u.created_at)) / 86400)::int AS age_days,
+       row_number() OVER (ORDER BY u.user_id) AS idx
+FROM (SELECT user_id, created_at FROM users ORDER BY user_id DESC LIMIT 80) u;
+
+-- Tradable US equities and crypto the generated clients pick from. Each client favours 5 of these 15 (slot).
+CREATE TEMP TABLE seed_instruments (instrument_id INT, base NUMERIC, qty_lo INT, qty_hi INT, slot INT);
+INSERT INTO seed_instruments (instrument_id, base, qty_lo, qty_hi, slot) VALUES
+    (1,  190,      2,   40,   0),   -- AAPL
+    (3,  415,      1,   20,   1),   -- MSFT
+    (4,  165,      2,   40,   2),   -- GOOGL
+    (5,  188,      2,   40,   3),   -- AMZN
+    (6,  135,      5,   80,   4),   -- NVDA
+    (7,  235,      2,   40,   5),   -- TSLA
+    (8,  195,      2,   40,   6),   -- TM
+    (9,  36,       20,  200,  7),   -- BP
+    (10, 75,       5,   100,  8),   -- AZN
+    (11, 60,       5,   100,  9),   -- UL
+    (16, 64000,    1,   3,    10),  -- X:BTC-USD
+    (17, 3300,     1,   10,   11),  -- X:ETH-USD
+    (18, 150,      5,   80,   12),  -- X:SOL-USD
+    (19, 0.45,     200, 3000, 13),  -- X:ADA-USD
+    (20, 7.15,     20,  300,  14);  -- X:DOT-USD
+
+-- One row per planned BUY. Older clients trade more, and trades skew toward recent days.
+CREATE TEMP TABLE seed_plan AS
+SELECT c.user_id, c.created_at,
+       floor(c.age_days * power(random(), 1.3))::int AS days_ago,
+       ((c.idx * 3 + floor(random() * 5)::int * 4) % 15)::int AS slot,
+       random() AS r_time, random() AS r_price, random() AS r_qty
+FROM seed_clients c
+CROSS JOIN LATERAL generate_series(1, LEAST(40, 4 + c.age_days / 25)) AS n(k);
+
+-- Resolve each BUY to a weekday market-hours timestamp after the client signed up and not in the future.
+-- The r_* columns feed the optional SELL that follows (about 45 percent of buys are partly sold later).
+CREATE TEMP TABLE seed_buys AS
+SELECT s.user_id, s.instrument_id, s.qty, s.price, s.trade_day, s.trade_ts,
+       random() AS r_sell, random() AS r_gap, random() AS r_time2, random() AS r_price2, random() AS r_qty2
+FROM (
+    SELECT p.user_id, p.created_at, i.instrument_id,
+           i.qty_lo + floor(p.r_qty * (i.qty_hi - i.qty_lo + 1))::int AS qty,
+           round((i.base * (0.55 + 0.45 * (1 - p.days_ago / 1095.0)) * (0.94 + 0.12 * p.r_price))::numeric,
+                 CASE WHEN i.base < 1 THEN 4 ELSE 2 END) AS price,
+           d.trade_day,
+           ((d.trade_day + TIME '09:30') + power(p.r_time, 1.6) * INTERVAL '389 minutes') AT TIME ZONE 'America/New_York' AS trade_ts
+    FROM seed_plan p
+    JOIN seed_instruments i ON i.slot = p.slot
+    CROSS JOIN LATERAL (
+        SELECT x.d0 - CASE EXTRACT(ISODOW FROM x.d0)::int WHEN 6 THEN 1 WHEN 7 THEN 2 ELSE 0 END AS trade_day
+        FROM (SELECT (now() AT TIME ZONE 'America/New_York')::date - p.days_ago AS d0) x
+    ) d
+) s
+WHERE s.trade_ts > s.created_at AND s.trade_ts < now() - INTERVAL '1 minute';
+
+INSERT INTO order_log (user_id, instrument_id, status_id, reason, side, quantity, submitted_at, executed_at, price)
+SELECT user_id, instrument_id, 'FILLED', NULL, 'BUY', qty, trade_ts, trade_ts + INTERVAL '2 seconds', price
+FROM seed_buys;
+
+-- Each SELL is for at most the quantity of the BUY it follows, so holdings can never go negative.
+INSERT INTO order_log (user_id, instrument_id, status_id, reason, side, quantity, submitted_at, executed_at, price)
+SELECT x.user_id, x.instrument_id, 'FILLED', NULL, 'SELL', x.sell_qty, x.sell_ts, x.sell_ts + INTERVAL '2 seconds', x.sell_price
+FROM (
+    SELECT b.user_id, b.instrument_id,
+           GREATEST(1, floor(b.qty * (0.3 + 0.7 * b.r_qty2))::int) AS sell_qty,
+           round((i.base * (0.55 + 0.45 * (1 - ((now() AT TIME ZONE 'America/New_York')::date - d.sell_day) / 1095.0))
+                  * (0.94 + 0.12 * b.r_price2))::numeric, CASE WHEN i.base < 1 THEN 4 ELSE 2 END) AS sell_price,
+           ((d.sell_day + TIME '09:30') + power(b.r_time2, 1.6) * INTERVAL '389 minutes') AT TIME ZONE 'America/New_York' AS sell_ts
+    FROM seed_buys b
+    JOIN seed_instruments i ON i.instrument_id = b.instrument_id
+    CROSS JOIN LATERAL (
+        SELECT y.raw_day + CASE EXTRACT(ISODOW FROM y.raw_day)::int WHEN 6 THEN 2 WHEN 7 THEN 1 ELSE 0 END AS sell_day
+        FROM (SELECT b.trade_day + (1 + floor(b.r_gap * 90)::int) AS raw_day) y
+    ) d
+    WHERE b.r_sell < 0.45
+) x
+WHERE x.sell_ts < now() - INTERVAL '1 minute';
+
+INSERT INTO holdings (user_id, instrument_id, quantity)
+SELECT o.user_id, o.instrument_id, SUM(CASE o.side WHEN 'BUY' THEN o.quantity ELSE -o.quantity END)
+FROM order_log o
+WHERE o.status_id = 'FILLED' AND o.user_id IN (SELECT user_id FROM seed_clients)
+GROUP BY o.user_id, o.instrument_id
+HAVING SUM(CASE o.side WHEN 'BUY' THEN o.quantity ELSE -o.quantity END) > 0;
+
+DROP TABLE seed_buys;
+DROP TABLE seed_plan;
+DROP TABLE seed_instruments;
+DROP TABLE seed_clients;
+
+-- ==========================================
+-- 5b. DEMO CLIENTS WITH A YEAR OF HAND-DESIGNED TRADE HISTORY (password: pass)
+--   Margaret Whitfield: conservative - dividend/defensive names, buy and hold, large cash cushion
+--   Omar Haddad:        balanced     - diversified large caps plus a little ETH, periodic rebalancing
+--   Tyler Brooks:       aggressive   - TSLA/NVDA and crypto, frequent large swings in and out
+-- Loaded after the generated clients so they are not caught by the "80 highest ids" lookup above.
+-- Cash is the starting balance minus net trade cash flow; holdings are derived from the FILLED orders.
+-- ==========================================
+INSERT INTO users (first_name, last_name, email, user_password, user_role, cash, created_at) VALUES
+    ('Margaret', 'Whitfield', 'margaret.whitfield@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 150000, CURRENT_TIMESTAMP - INTERVAL '370 days'),
+    ('Omar', 'Haddad', 'omar.haddad@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 90000, CURRENT_TIMESTAMP - INTERVAL '370 days'),
+    ('Tyler', 'Brooks', 'tyler.brooks@example.test', '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.', 'CUSTOMER', 250000, CURRENT_TIMESTAMP - INTERVAL '370 days');
+
+-- mult nudges each fill price around the instrument's trend so the profiles show different P&L.
+CREATE TEMP TABLE demo_trades (client CHAR(1), symbol VARCHAR(32), side VARCHAR(4), qty INT, days_ago INT, mult NUMERIC);
+INSERT INTO demo_trades (client, symbol, side, qty, days_ago, mult) VALUES
+    -- Margaret (C)
+    ('C', 'UL',   'BUY',  150, 350, 1.00), ('C', 'BP',   'BUY',  300, 350, 1.00),
+    ('C', 'AZN',  'BUY',  120, 345, 1.00), ('C', 'TM',   'BUY',   60, 340, 1.00),
+    ('C', 'MSFT', 'BUY',   20, 330, 1.00), ('C', 'AAPL', 'BUY',   50, 300, 0.99),
+    ('C', 'UL',   'BUY',   80, 270, 1.01), ('C', 'AZN',  'BUY',   40, 240, 1.00),
+    ('C', 'BP',   'BUY',  200, 210, 0.98), ('C', 'MSFT', 'BUY',   10, 180, 1.02),
+    ('C', 'BP',   'SELL', 100, 150, 1.03), ('C', 'AAPL', 'BUY',   30, 120, 1.00),
+    ('C', 'TM',   'BUY',   30,  90, 1.01), ('C', 'UL',   'SELL',  50,  60, 1.02),
+    ('C', 'AZN',  'BUY',   25,  30, 1.00), ('C', 'MSFT', 'BUY',    5,  12, 1.00),
+    -- Omar (B)
+    ('B', 'AAPL', 'BUY',   40, 360, 1.00), ('B', 'MSFT', 'BUY',   15, 355, 1.00),
+    ('B', 'GOOGL','BUY',   40, 350, 0.98), ('B', 'AMZN', 'BUY',   30, 330, 1.00),
+    ('B', 'NVDA', 'BUY',   60, 300, 0.95), ('B', 'AZN',  'BUY',   50, 290, 1.00),
+    ('B', 'ETH',  'BUY',    3, 270, 0.95), ('B', 'TM',   'BUY',   25, 250, 1.00),
+    ('B', 'NVDA', 'SELL',  20, 225, 1.10), ('B', 'AAPL', 'BUY',   20, 210, 1.02),
+    ('B', 'GOOGL','BUY',   20, 195, 1.00), ('B', 'ETH',  'SELL',   1, 180, 1.08),
+    ('B', 'MSFT', 'BUY',    8, 165, 1.00), ('B', 'AMZN', 'SELL',  10, 150, 1.05),
+    ('B', 'NVDA', 'BUY',   25, 135, 1.00), ('B', 'AMZN', 'BUY',   15, 120, 0.98),
+    ('B', 'AAPL', 'SELL',  15, 105, 1.06), ('B', 'AZN',  'BUY',   30,  90, 1.00),
+    ('B', 'GOOGL','SELL',  15,  75, 1.04), ('B', 'ETH',  'BUY',    2,  60, 1.00),
+    ('B', 'NVDA', 'SELL',  20,  45, 1.05), ('B', 'AAPL', 'BUY',   10,  30, 1.00),
+    ('B', 'TM',   'SELL',  10,  18, 1.02), ('B', 'MSFT', 'BUY',    4,   7, 1.00),
+    -- Tyler (A)
+    ('A', 'TSLA', 'BUY',   60, 358, 0.95), ('A', 'NVDA', 'BUY',  120, 350, 1.05),
+    ('A', 'SOL',  'BUY',  200, 340, 0.90), ('A', 'ADA',  'BUY',15000, 330, 1.10),
+    ('A', 'ETH',  'BUY',    8, 320, 1.00), ('A', 'SOL',  'SELL',  80, 310, 1.20),
+    ('A', 'DOT',  'BUY', 1500, 300, 0.95), ('A', 'TSLA', 'SELL',  30, 285, 1.10),
+    ('A', 'BTC',  'BUY',    1, 275, 0.92), ('A', 'ADA',  'SELL',6000, 260, 1.15),
+    ('A', 'TSLA', 'BUY',   40, 250, 0.85), ('A', 'NVDA', 'SELL',  60, 240, 1.12),
+    ('A', 'SOL',  'BUY',  150, 228, 1.00), ('A', 'ETH',  'SELL',   4, 215, 0.90),
+    ('A', 'NVDA', 'BUY',   80, 200, 0.90), ('A', 'DOT',  'SELL', 600, 190, 1.20),
+    ('A', 'ADA',  'BUY',10000, 180, 0.90), ('A', 'TSLA', 'SELL',  50, 170, 0.95),
+    ('A', 'ETH',  'BUY',    6, 160, 1.05), ('A', 'SOL',  'SELL', 120, 150, 1.10),
+    ('A', 'TSLA', 'BUY',   70, 140, 1.00), ('A', 'BTC',  'SELL',   1, 120, 1.15),
+    ('A', 'SOL',  'BUY',  100, 110, 0.88), ('A', 'NVDA', 'SELL',  90, 100, 1.08),
+    ('A', 'DOT',  'BUY', 1000,  90, 1.00), ('A', 'ADA',  'SELL',9000,  80, 0.85),
+    ('A', 'BTC',  'BUY',    1,  70, 1.00), ('A', 'TSLA', 'SELL',  60,  60, 1.10),
+    ('A', 'NVDA', 'BUY',   60,  50, 0.95), ('A', 'ETH',  'SELL',   5,  40, 1.05),
+    ('A', 'ADA',  'BUY',12000,  30, 1.00), ('A', 'SOL',  'SELL', 110,  21, 0.92),
+    ('A', 'TSLA', 'BUY',   40,  14, 0.90), ('A', 'DOT',  'SELL', 800,   8, 1.10),
+    ('A', 'ETH',  'BUY',    4,   4, 1.00), ('A', 'NVDA', 'SELL',  40,   2, 1.00);
+
+CREATE TEMP TABLE demo_orders AS
+SELECT u.user_id, i.instrument_id, t.side, t.qty,
+       round((b.base * (0.85 + 0.15 * (1 - t.days_ago / 365.0)) * t.mult)::numeric,
+             CASE WHEN b.base < 1 THEN 4 ELSE 2 END) AS price,
+       (((d.trade_day + TIME '09:35') + ((t.days_ago * 37 + t.qty) % 330) * INTERVAL '1 minute')
+           AT TIME ZONE 'America/New_York') AS ts
+FROM demo_trades t
+JOIN (VALUES ('C', 'margaret.whitfield@example.test'), ('B', 'omar.haddad@example.test'),
+             ('A', 'tyler.brooks@example.test')) c(client, email) ON c.client = t.client
+JOIN users u ON u.email = c.email
+JOIN (VALUES ('AAPL', 190.0), ('MSFT', 415.0), ('GOOGL', 165.0), ('AMZN', 188.0), ('NVDA', 135.0),
+             ('TSLA', 235.0), ('TM', 195.0), ('BP', 36.0), ('AZN', 75.0), ('UL', 60.0),
+             ('BTC', 64000.0), ('ETH', 3300.0), ('SOL', 150.0), ('ADA', 0.45), ('DOT', 7.15)) b(sym, base)
+     ON b.sym = t.symbol
+JOIN instruments i ON i.symbol = CASE WHEN t.symbol IN ('BTC', 'ETH', 'SOL', 'ADA', 'DOT')
+                                      THEN 'X:' || t.symbol || '-USD' ELSE t.symbol END
+CROSS JOIN LATERAL (
+    SELECT x.d0 - CASE WHEN t.symbol IN ('BTC', 'ETH', 'SOL', 'ADA', 'DOT') THEN 0
+                       ELSE CASE EXTRACT(ISODOW FROM x.d0)::int WHEN 6 THEN 1 WHEN 7 THEN 2 ELSE 0 END END AS trade_day
+    FROM (SELECT (now() AT TIME ZONE 'America/New_York')::date - t.days_ago AS d0) x
+) d;
+
+INSERT INTO order_log (user_id, instrument_id, status_id, reason, side, quantity, submitted_at, executed_at, price)
+SELECT user_id, instrument_id, 'FILLED', NULL, side, qty, ts, ts + INTERVAL '2 seconds', price
+FROM demo_orders;
+
+INSERT INTO holdings (user_id, instrument_id, quantity)
+SELECT user_id, instrument_id, SUM(CASE side WHEN 'BUY' THEN qty ELSE -qty END)
+FROM demo_orders
+GROUP BY user_id, instrument_id
+HAVING SUM(CASE side WHEN 'BUY' THEN qty ELSE -qty END) > 0;
+
+UPDATE users u
+SET cash = u.cash - (SELECT SUM(CASE o.side WHEN 'BUY' THEN o.qty * o.price ELSE -o.qty * o.price END)
+                     FROM demo_orders o WHERE o.user_id = u.user_id)
+WHERE u.user_id IN (SELECT user_id FROM demo_orders);
+
+DROP TABLE demo_orders;
+DROP TABLE demo_trades;
+
+-- ==========================================
+-- 6. LAST DAY PORTFOLIO VALUE (customers only)
+-- Seeded as cash + holdings valued at each instrument's most recent FILLED price.
+-- ==========================================
+-- UPDATE users u
+-- SET last_day_portfolio_value = u.cash + COALESCE((
+--     SELECT SUM(h.quantity * (
+--         SELECT o.price FROM order_log o
+--         WHERE o.instrument_id = h.instrument_id AND o.status_id = 'FILLED'
+--         ORDER BY o.executed_at DESC NULLS LAST LIMIT 1))
+--     FROM holdings h
+--     WHERE h.user_id = u.user_id), 0)
+-- WHERE u.user_role = 'CUSTOMER';
+
+-- -- Demo clients: previous-day value is the current value backed out by a realistic one-day move
+-- -- (conservative +0.4%, balanced -0.8%, aggressive +3.2%), so the dashboard change stays small.
+-- UPDATE users u
+-- SET last_day_portfolio_value = round((u.last_day_portfolio_value / (1 + d.pct))::numeric, 2)
+-- FROM (VALUES ('margaret.whitfield@example.test', 0.004),
+--              ('omar.haddad@example.test', -0.008),
+--              ('tyler.brooks@example.test', 0.032)) d(email, pct)
+-- WHERE u.email = d.email;
+
+-- ==========================================
+-- 7. YEAR-LONG CLIENT SIGN-UP DISTRIBUTION AND TRADES
+-- 1,200 customer accounts with a varied daily sign-up count and two trades each.
+-- The varied daily counts support the New clients chart at every time range.
+-- ==========================================
+-- Convert accounts from the earlier synthetic naming scheme in-place on reruns.
+WITH old_seed AS (
+    SELECT user_id, substring(email FROM 'year-seed-client-([0-9]+)')::int AS n
+    FROM users
+    WHERE email LIKE 'year-seed-client-%@example.test'
+), named_seed AS (
+    SELECT user_id, n,
+           (ARRAY['Ava','Liam','Mia','Noah','Zoe','Ethan','Amara','Lucas','Isla','Caleb',
+                                    'Nina','Mateo','Layla','Owen','Sofia','Eli','Chloe','Aiden','Maya','Leo',
+                                    'Ruby','Julian','Aria','Theo','Elena','Miles','Naomi','Ezra','Grace','Kai',
+                  'Leah','Isaac','Clara','Felix','Ivy','Adam','Hazel','Nico','Emma','Jude'])[((n - 1) % 40) + 1] AS first_name,
+                     (ARRAY['Anderson','Bennett','Carter','Diaz','Edwards','Foster','Garcia','Hayes','Ibrahim','Jensen',
+                                    'Kim','Lopez','Morris','Nguyen','Owens','Patel','Quinn','Reed','Singh','Turner',
+                  'Usman','Vasquez','Walker','Xu','Young','Zhang','Brooks','Chen','Davis','Evans'])[((n - 1) / 40) + 1] AS last_name
+    FROM old_seed
+    WHERE n BETWEEN 1 AND 1200
+)
+UPDATE users u
+SET first_name = s.first_name,
+    last_name = s.last_name,
+    email = lower(s.first_name || '.' || s.last_name || s.n || '@example.test')
+FROM named_seed s
+WHERE u.user_id = s.user_id;
+
+WITH ranked_days AS (
+    SELECT d.day_offset,
+           row_number() OVER (ORDER BY md5(d.day_offset::text)) AS day_rank
+    FROM generate_series(0, 364) AS d(day_offset)
+), day_counts AS (
+    SELECT day_offset,
+           CASE
+               WHEN day_rank <= 10 THEN 14
+               WHEN day_rank <= 30 THEN 0
+               WHEN day_rank <= 60 THEN 2
+               WHEN day_rank <= 80 THEN 8
+               WHEN day_rank <= 350 THEN 3
+               ELSE 2
+           END AS signups
+    FROM ranked_days
+), day_ranges AS (
+    SELECT day_offset, signups,
+           sum(signups) OVER (ORDER BY day_offset) AS last_account
+    FROM day_counts
+), account_dates AS (
+    SELECT g.i,
+           CURRENT_TIMESTAMP
+             - (d.day_offset + (d.signups - (g.i - (d.last_account - d.signups))::numeric)
+                / (d.signups + 1)) * INTERVAL '1 day' AS created_at
+    FROM generate_series(1, 1200) AS g(i)
+    JOIN day_ranges d
+      ON d.signups > 0
+     AND g.i > d.last_account - d.signups
+     AND g.i <= d.last_account
+)
+INSERT INTO users (first_name, last_name, email, user_password, user_role, cash, created_at)
+SELECT n.first_name, n.last_name,
+       lower(n.first_name || '.' || n.last_name || a.i::text || '@example.test'),
+       '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.',
+       'CUSTOMER', 10000, a.created_at
+FROM account_dates a
+CROSS JOIN LATERAL (
+    SELECT (ARRAY['Ava','Liam','Mia','Noah','Zoe','Ethan','Amara','Lucas','Isla','Caleb',
+                  'Nina','Mateo','Layla','Owen','Sofia','Eli','Chloe','Aiden','Maya','Leo',
+                  'Ruby','Julian','Aria','Theo','Elena','Miles','Naomi','Ezra','Grace','Kai',
+                  'Leah','Isaac','Clara','Felix','Ivy','Adam','Hazel','Nico','Emma','Jude'])[((a.i - 1) % 40) + 1] AS first_name,
+           (ARRAY['Anderson','Bennett','Carter','Diaz','Edwards','Foster','Garcia','Hayes','Ibrahim','Jensen',
+                  'Kim','Lopez','Morris','Nguyen','Owens','Patel','Quinn','Reed','Singh','Turner',
+                  'Usman','Vasquez','Walker','Xu','Young','Zhang','Brooks','Chen','Davis','Evans'])[((a.i - 1) / 40) + 1] AS last_name
+) n
+-- Email includes the generated account number so repeated names remain unique.
+ON CONFLICT (email) DO UPDATE
+SET cash = EXCLUDED.cash,
+    created_at = EXCLUDED.created_at;
+
+-- Rebuild this generated cohort's history on every seed load, avoiding duplicate trades.
+CREATE TEMP TABLE seed_year_clients AS
+SELECT user_id, created_at,
+       row_number() OVER (ORDER BY email)::int AS client_idx
+FROM users
+WHERE email ~ '[0-9]+@example\.test$';
+
+DELETE FROM order_log
+WHERE user_id IN (SELECT user_id FROM seed_year_clients);
+
+-- Two filled trades per generated client, using only instruments marked tradable.
+-- Trade timestamps follow each client's signup; amounts/prices are synthetic but positive.
+INSERT INTO order_log (user_id, instrument_id, status_id, reason, side, quantity, submitted_at, executed_at, price)
+SELECT c.user_id, i.instrument_id, 'FILLED', NULL, 'BUY',
+       1 + ((c.client_idx + t.trade_idx * 3) % 10),
+       c.created_at + (CURRENT_TIMESTAMP - c.created_at) * t.time_fraction,
+       c.created_at + (CURRENT_TIMESTAMP - c.created_at) * t.time_fraction + INTERVAL '2 seconds',
+       round((20 + i.instrument_id * 11.25)::numeric, 2)
+FROM seed_year_clients c
+CROSS JOIN (VALUES (1, 0.35::numeric), (2, 0.75::numeric)) AS t(trade_idx, time_fraction)
+JOIN LATERAL (
+    SELECT instrument_id
+    FROM instruments
+    WHERE tradable
+    ORDER BY instrument_id
+    OFFSET ((c.client_idx * 2 + t.trade_idx) % (SELECT count(*) FROM instruments WHERE tradable))
+    LIMIT 1
+) i ON TRUE;
+
+DROP TABLE seed_year_clients;

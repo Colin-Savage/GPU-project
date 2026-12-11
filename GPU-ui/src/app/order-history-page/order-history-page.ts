@@ -5,7 +5,9 @@ import { forkJoin, switchMap } from 'rxjs';
 import { AccountChip } from '../account-chip/account-chip';
 import { AuthService } from '../services/auth.service';
 import { HoldingsService, OrderLogEntry } from '../services/holdings.service';
+import { MarketStatusService } from '../services/market-status.service';
 import { WorkspaceNav } from '../workspace-nav/workspace-nav';
+import { StaffSidebar } from '../staff-sidebar/staff-sidebar';
 
 interface OrderRow extends OrderLogEntry {
   symbol: string;
@@ -13,15 +15,19 @@ interface OrderRow extends OrderLogEntry {
 }
 
 @Component({
-  imports: [RouterLink, AccountChip, WorkspaceNav, DatePipe, CurrencyPipe],
+  imports: [RouterLink, AccountChip, WorkspaceNav, StaffSidebar, DatePipe, CurrencyPipe],
   selector: 'app-order-history-page',
   styleUrl: './order-history-page.css',
   templateUrl: './order-history-page.html',
 })
 export class OrderHistoryPage implements OnInit {
+  readonly currentDate = new Intl.DateTimeFormat('en-US', {
+    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
+  }).format(new Date()).toUpperCase();
   private readonly auth = inject(AuthService);
   private readonly holdingsService = inject(HoldingsService);
   private readonly route = inject(ActivatedRoute);
+  readonly marketIsOpen = inject(MarketStatusService).isOpen;
 
   readonly orders = signal<OrderRow[]>([]);
   readonly isLoading = signal(true);
@@ -33,6 +39,10 @@ export class OrderHistoryPage implements OnInit {
 
   get isCustomer(): boolean {
     return this.auth.userRole === 'CUSTOMER';
+  }
+
+  get isStaffUser(): boolean {
+    return this.auth.userRole === 'SUPPORT' || this.auth.userRole === 'COMPLIANCE';
   }
 
   get brandHomePath(): string {
@@ -126,7 +136,12 @@ export class OrderHistoryPage implements OnInit {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `order-history-${new Date().toISOString().slice(0, 10)}.csv`;
+    const profile = this.auth.userProfile;
+    const [firstName, lastName] = this.isSupportView()
+      ? [this.route.snapshot.queryParamMap.get('supportFirstName')?.trim(), this.route.snapshot.queryParamMap.get('supportLastName')?.trim()]
+      : [profile?.firstName, profile?.lastName];
+    const today = new Date().toISOString().slice(0, 10);
+    link.download = `history-${lastName || 'Customer'}-${firstName || 'Account'}-${today}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }

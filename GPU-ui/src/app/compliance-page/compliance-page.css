@@ -1,5 +1,13 @@
 @import '../support-page/support-page.css';
 
+.content { padding-top: 0; }
+.support-content { padding-top: 0; }
+.commercial-shell > .sidebar nav button.logout.sidebar-logout { background-color: #b42318; color: #fff; }
+.commercial-shell > .sidebar nav button.logout.sidebar-logout:hover { background-color: #a61b1b; color: #fff; }
+.sidebar nav .sidebar-logout { display: flex; min-height: 42px; align-items: center; justify-content: space-between; margin-top: 2px; padding: 0 14px; border-radius: 8px; background: #b42318; color: #fff; font: 600 14px 'Manrope', sans-serif; }
+.sidebar nav .sidebar-logout:hover { background: #a61b1b; color: #fff; }
+.commercial-mobile-menu nav button.mobile-logout { justify-content: space-between; border: 0; background: #b42318; color: #fff; }
+.commercial-mobile-menu nav button.mobile-logout:hover { background: #a61b1b; color: #fff; }
 .user-table { grid-template-columns: minmax(180px, 1.3fr) minmax(150px, 1fr) minmax(100px, .5fr); }
 .user-actions { justify-content: flex-end; }
 .user-actions button:last-child { border: 0; background: #176b4a; color: #fff; }

@@ -1,19 +1,21 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { AccountChip } from '../account-chip/account-chip';
+import { Router, RouterLink } from '@angular/router';
 import { SupportCustomer, SupportCustomerService } from '../services/support-customer.service';
 import { AuthService } from '../services/auth.service';
 
 @Component({
-  imports: [FormsModule, RouterLink, AccountChip],
+  imports: [FormsModule, RouterLink],
   selector: 'app-compliance-page',
   styleUrl: './compliance-page.css',
   templateUrl: './compliance-page.html',
 })
 export class CompliancePage {
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly router = inject(Router);
   protected readonly brandHomePath: string;
+  protected mobileMenuOpen = false;
+  protected userDisplayName = 'Account';
   protected searchTerm = '';
   protected users: SupportCustomer[] = [];
   protected hasSearched = false;
@@ -21,8 +23,16 @@ export class CompliancePage {
   protected errorMessage = '';
   private searchSequence = 0;
 
-  constructor(private readonly supportCustomerService: SupportCustomerService, auth: AuthService) {
+  constructor(private readonly supportCustomerService: SupportCustomerService, private readonly auth: AuthService) {
     this.brandHomePath = auth.userRole === 'COMPLIANCE' ? '/compliance' : auth.userRole === 'SUPPORT' ? '/support' : '/dashboard';
+    this.userDisplayName = auth.userProfile
+      ? `${auth.userProfile.firstName} ${auth.userProfile.lastName}`
+      : 'Account';
+  }
+
+  protected logout(): void {
+    this.auth.logout();
+    void this.router.navigateByUrl('/login');
   }
 
   protected complianceParams(user: SupportCustomer): { supportUserId: number; supportFirstName: string; supportLastName: string } {

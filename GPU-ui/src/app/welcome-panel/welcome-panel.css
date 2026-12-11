@@ -101,12 +101,36 @@
 	line-height: 1.75;
 }
 
+.age-disclaimer {
+	margin: 0;
+	color: #606d60;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
 .hero-actions {
 	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
 	flex-wrap: wrap;
 	gap: 14px;
 	margin-top: auto;
 	padding-top: 28px;
+}
+
+.hero-action-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 14px 20px;
+}
+
+.hero-slogan {
+	margin: 0;
+	color: #104b2b;
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: .02em;
 }
 
 .button {
@@ -200,7 +224,7 @@
 		font-size: clamp(21px, 6.4vw, 36px);
 	}
 
-	.hero-actions { margin-top: 12px; padding-top: 0; }
+	.hero-actions { margin-top: 10px; padding-top: 0; }
 
 	.hero-description {
 		font-size: 14px;

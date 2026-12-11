@@ -8,7 +8,7 @@
       <p class="timeout-count" aria-hidden="true"><strong>{{ timeout.secondsLeft() }}</strong> seconds remaining</p>
       <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{ timeout.announcement() }}</div>
       <div class="timeout-actions">
-        <button type="button" class="timeout-secondary" (click)="timeout.logout()">Logout</button>
+        <button type="button" class="timeout-secondary" (click)="timeout.logout()">Log out <span aria-hidden="true">↗</span></button>
         <button #stillHere type="button" class="timeout-primary" (click)="timeout.restart()">I'm still here</button>
       </div>
     </div>
