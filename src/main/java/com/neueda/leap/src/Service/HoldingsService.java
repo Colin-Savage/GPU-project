@@ -216,6 +216,10 @@ public class HoldingsService {
             default:
                 throw new IllegalOrderException("no side");
         }
+        duplicateOrderCheck(order, user, log);
+    }
+
+    private void duplicateOrderCheck(OrderRequest order, Customer user, LogEntry log){
         List<LogResponse> orderHistory =  this.repository.getUserHistory(user.getClientId());
         if (orderHistory != null && !orderHistory.isEmpty()){
             LogResponse latestOrder = orderHistory.getFirst();
