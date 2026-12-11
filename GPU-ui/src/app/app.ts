@@ -1,10 +1,11 @@
 import { Component, ElementRef, effect, signal, viewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SessionTimeoutService } from './services/session-timeout.service';
+import { GooseTips } from './goose-tips/goose-tips';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, GooseTips],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

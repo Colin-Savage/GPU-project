@@ -1,0 +1,17 @@
+@if (visible()) {
+  <div class="goose-tips-widget" (keydown.escape)="close()">
+    <div class="goose-live" aria-live="polite" aria-atomic="true">
+      @if (tip() !== null) {
+        <div class="goose-bubble" role="group" aria-label="Goose tip">
+          <p>{{ tip() }}</p>
+          <button type="button" class="goose-bubble-close" aria-label="Close goose tip" (click)="close()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+      }
+    </div>
+    <button #fab type="button" class="goose-fab" aria-label="Show a goose tip" (click)="showTip()">
+      <img src="favicon.ico" alt="" />
+    </button>
+  </div>
+}

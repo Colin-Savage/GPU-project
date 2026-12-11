@@ -1,4 +1,5 @@
 <router-outlet />
+<app-goose-tips />
 
 @if (timeout.secondsLeft() !== null) {
   <div class="timeout-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="timeout-title" aria-describedby="timeout-desc" (keydown)="trapFocus($event)">

@@ -1,4 +1,4 @@
-import { CurrencyPipe, DecimalPipe, PercentPipe } from '@angular/common';
+﻿import { CurrencyPipe, DecimalPipe, PercentPipe } from '@angular/common';
 import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -10,6 +10,7 @@ import { AuthService } from '../services/auth.service';
 import { DevCashService } from '../services/dev-cash.service';
 import { MarketStatusService } from '../services/market-status.service';
 import { CustomerIdentity, Holding, HoldingsService, Instrument } from '../services/holdings.service';
+import { randomGooseTip } from '../goose-tips/goose-tips.data';
 import { catchError, forkJoin, map, Observable, of, switchMap, tap, timeout } from 'rxjs';
 
 interface HoldingSlice {
@@ -79,6 +80,7 @@ export class Dashboard implements OnInit {
   resultsLimit = '10';
   searchPerformed = false;
   instrumentsError = '';
+  currentTip = '';
   selectedInstrument: Instrument | null = null;
   selectedInstrumentQuote: number | null = null;
   selectedInstrumentDailyChange: { change: number | null; changePercent: number | null } | null = null;
@@ -236,6 +238,10 @@ export class Dashboard implements OnInit {
     this.isLoadingInstrumentQuote = false;
     this.instrumentQuoteError = '';
     this.searchPerformed = true;
+  }
+
+  getATip(): void {
+    this.currentTip = randomGooseTip();
   }
 
   selectInstrument(instrument: Instrument): void {
@@ -457,7 +463,7 @@ export class Dashboard implements OnInit {
     const toSlice = (entry: (typeof entries)[number], index: number): HoldingSlice => {
       const instrument = instrumentsById.get(entry.instrumentId);
       const isIndianStock = isIndianMarketSymbol(instrument?.symbol ?? '');
-      const displayCurrency = isIndianStock ? 'USD' : instrument?.currency ?? '—';
+      const displayCurrency = isIndianStock ? 'USD' : instrument?.currency ?? 'â€”';
       const conversionRate = isIndianStock && usdInrRate !== null && Number.isFinite(usdInrRate) && usdInrRate > 0
         ? 1 / usdInrRate
         : isIndianStock ? null : 1;
@@ -467,8 +473,8 @@ export class Dashboard implements OnInit {
         instrumentId: entry.instrumentId,
         ticker: instrument?.symbol || `Instrument ${entry.instrumentId}`,
         name: instrument?.instrumentName ?? '',
-        assetClass: instrument?.assetClass ?? '—',
-        currency: instrument?.currency ?? '—',
+        assetClass: instrument?.assetClass ?? 'â€”',
+        currency: instrument?.currency ?? 'â€”',
         quantity: entry.quantity,
         price,
         dailyChange,
@@ -495,8 +501,8 @@ export class Dashboard implements OnInit {
         instrumentId: -1,
         ticker: `Other (${folded.length})`,
         name: 'Smaller holdings',
-        assetClass: '—',
-        currency: '—',
+        assetClass: 'â€”',
+        currency: 'â€”',
         quantity: folded.reduce((total, entry) => total + entry.quantity, 0),
         price: null,
         dailyChange: null,
