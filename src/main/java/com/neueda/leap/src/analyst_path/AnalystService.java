@@ -31,6 +31,10 @@ public class AnalystService {
     private TradingRepository repository;
     private final JdbcTemplate primaryJdbc;
     private final TransactionTemplate primaryReadTx;
+    private final String users = "users";
+    private final String instruments = "instruments";
+    private final String holdings = "holdings";
+    private final String order_log = "order_log";
 
     // Unqualified JdbcTemplate / PlatformTransactionManager resolve to the @Primary (goldenGooseDb) beans
     public AnalystService(AnalystMapper mapper, TradingRepository repository,
@@ -48,18 +52,18 @@ public class AnalystService {
     @Transactional("analystTxManager")
     public ResponseEntity<Map<String, Integer>> updateDatabase() {
         Map<String, List<Map<String, Object>>> snapshot = primaryReadTx.execute(status -> Map.of(
-                "users", primaryJdbc.queryForList("SELECT * FROM users"),
-                "instruments", primaryJdbc.queryForList("SELECT * FROM instruments"),
-                "holdings", primaryJdbc.queryForList("SELECT * FROM holdings"),
-                "order_log", primaryJdbc.queryForList("SELECT * FROM order_log")));
+                users, primaryJdbc.queryForList("SELECT * FROM users"),
+                instruments, primaryJdbc.queryForList("SELECT * FROM instruments"),
+                holdings, primaryJdbc.queryForList("SELECT * FROM holdings"),
+                order_log, primaryJdbc.queryForList("SELECT * FROM order_log")));
 
         mapper.clearAllTables();
 
         Map<String, Integer> counts = new LinkedHashMap<>();
-        counts.put("users", insertInChunks(snapshot.get("users"), mapper::insertUsers));
-        counts.put("instruments", insertInChunks(snapshot.get("instruments"), mapper::insertInstruments));
-        counts.put("holdings", insertInChunks(snapshot.get("holdings"), mapper::insertHoldings));
-        counts.put("order_log", insertInChunks(snapshot.get("order_log"), mapper::insertOrderLogs));
+        counts.put(users, insertInChunks(snapshot.get(users), mapper::insertUsers));
+        counts.put(instruments, insertInChunks(snapshot.get(instruments), mapper::insertInstruments));
+        counts.put(holdings, insertInChunks(snapshot.get(holdings), mapper::insertHoldings));
+        counts.put(order_log, insertInChunks(snapshot.get(order_log), mapper::insertOrderLogs));
 
         mapper.resetUserSequence();
         mapper.resetInstrumentSequence();

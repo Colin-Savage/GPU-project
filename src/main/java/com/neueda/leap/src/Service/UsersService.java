@@ -26,7 +26,7 @@ public class UsersService {
     private static final Pattern EMAIL_PATTERN = Pattern.compile("[A-Za-z](?:[A-Za-z0-9._+@-]*[A-Za-z0-9])?");
     private static final Pattern CONSECUTIVE_PUNCTUATION = Pattern.compile("[._+@-]{2}");
     private TradingRepository repository;
-    private final Double PROMOTIONAL_CASH = 10000.00;
+    private static final Double PROMOTIONAL_CASH = 10000.00;
 
     private final PasswordEncoder passwordEncoder;
 
@@ -56,7 +56,7 @@ public class UsersService {
     private String isValidRegistration(String firstName, String lastName, String email, String password) {
         String message = "";
         if (firstName == null || lastName == null || email == null || password == null) {
-            message = "Cannot have empty fields.";
+            return "Cannot have empty fields.";
         }
         if(password.length() < 8){
             message = "Password must be at least 8 characters.";
