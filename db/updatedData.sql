@@ -1622,3 +1622,113 @@ DROP TABLE demo_trades;
 --              ('omar.haddad@example.test', -0.008),
 --              ('tyler.brooks@example.test', 0.032)) d(email, pct)
 -- WHERE u.email = d.email;
+
+-- ==========================================
+-- 7. YEAR-LONG CLIENT SIGN-UP DISTRIBUTION AND TRADES
+-- 1,200 customer accounts with a varied daily sign-up count and two trades each.
+-- The varied daily counts support the New clients chart at every time range.
+-- ==========================================
+-- Convert accounts from the earlier synthetic naming scheme in-place on reruns.
+WITH old_seed AS (
+    SELECT user_id, substring(email FROM 'year-seed-client-([0-9]+)')::int AS n
+    FROM users
+    WHERE email LIKE 'year-seed-client-%@example.test'
+), named_seed AS (
+    SELECT user_id, n,
+           (ARRAY['Ava','Liam','Mia','Noah','Zoe','Ethan','Amara','Lucas','Isla','Caleb',
+                                    'Nina','Mateo','Layla','Owen','Sofia','Eli','Chloe','Aiden','Maya','Leo',
+                                    'Ruby','Julian','Aria','Theo','Elena','Miles','Naomi','Ezra','Grace','Kai',
+                  'Leah','Isaac','Clara','Felix','Ivy','Adam','Hazel','Nico','Emma','Jude'])[((n - 1) % 40) + 1] AS first_name,
+                     (ARRAY['Anderson','Bennett','Carter','Diaz','Edwards','Foster','Garcia','Hayes','Ibrahim','Jensen',
+                                    'Kim','Lopez','Morris','Nguyen','Owens','Patel','Quinn','Reed','Singh','Turner',
+                  'Usman','Vasquez','Walker','Xu','Young','Zhang','Brooks','Chen','Davis','Evans'])[((n - 1) / 40) + 1] AS last_name
+    FROM old_seed
+    WHERE n BETWEEN 1 AND 1200
+)
+UPDATE users u
+SET first_name = s.first_name,
+    last_name = s.last_name,
+    email = lower(s.first_name || '.' || s.last_name || s.n || '@example.test')
+FROM named_seed s
+WHERE u.user_id = s.user_id;
+
+WITH ranked_days AS (
+    SELECT d.day_offset,
+           row_number() OVER (ORDER BY md5(d.day_offset::text)) AS day_rank
+    FROM generate_series(0, 364) AS d(day_offset)
+), day_counts AS (
+    SELECT day_offset,
+           CASE
+               WHEN day_rank <= 10 THEN 14
+               WHEN day_rank <= 30 THEN 0
+               WHEN day_rank <= 60 THEN 2
+               WHEN day_rank <= 80 THEN 8
+               WHEN day_rank <= 350 THEN 3
+               ELSE 2
+           END AS signups
+    FROM ranked_days
+), day_ranges AS (
+    SELECT day_offset, signups,
+           sum(signups) OVER (ORDER BY day_offset) AS last_account
+    FROM day_counts
+), account_dates AS (
+    SELECT g.i,
+           CURRENT_TIMESTAMP
+             - (d.day_offset + (d.signups - (g.i - (d.last_account - d.signups))::numeric)
+                / (d.signups + 1)) * INTERVAL '1 day' AS created_at
+    FROM generate_series(1, 1200) AS g(i)
+    JOIN day_ranges d
+      ON d.signups > 0
+     AND g.i > d.last_account - d.signups
+     AND g.i <= d.last_account
+)
+INSERT INTO users (first_name, last_name, email, user_password, user_role, cash, created_at)
+SELECT n.first_name, n.last_name,
+       lower(n.first_name || '.' || n.last_name || a.i::text || '@example.test'),
+       '$2a$12$I0Wa1PBHy2xmKbMOxzLSveJEHdge1dcE825Aa6pPG6WExcsJ3j/b.',
+       'CUSTOMER', 10000, a.created_at
+FROM account_dates a
+CROSS JOIN LATERAL (
+    SELECT (ARRAY['Ava','Liam','Mia','Noah','Zoe','Ethan','Amara','Lucas','Isla','Caleb',
+                  'Nina','Mateo','Layla','Owen','Sofia','Eli','Chloe','Aiden','Maya','Leo',
+                  'Ruby','Julian','Aria','Theo','Elena','Miles','Naomi','Ezra','Grace','Kai',
+                  'Leah','Isaac','Clara','Felix','Ivy','Adam','Hazel','Nico','Emma','Jude'])[((a.i - 1) % 40) + 1] AS first_name,
+           (ARRAY['Anderson','Bennett','Carter','Diaz','Edwards','Foster','Garcia','Hayes','Ibrahim','Jensen',
+                  'Kim','Lopez','Morris','Nguyen','Owens','Patel','Quinn','Reed','Singh','Turner',
+                  'Usman','Vasquez','Walker','Xu','Young','Zhang','Brooks','Chen','Davis','Evans'])[((a.i - 1) / 40) + 1] AS last_name
+) n
+-- Email includes the generated account number so repeated names remain unique.
+ON CONFLICT (email) DO UPDATE
+SET cash = EXCLUDED.cash,
+    created_at = EXCLUDED.created_at;
+
+-- Rebuild this generated cohort's history on every seed load, avoiding duplicate trades.
+CREATE TEMP TABLE seed_year_clients AS
+SELECT user_id, created_at,
+       row_number() OVER (ORDER BY email)::int AS client_idx
+FROM users
+WHERE email ~ '[0-9]+@example\.test$';
+
+DELETE FROM order_log
+WHERE user_id IN (SELECT user_id FROM seed_year_clients);
+
+-- Two filled trades per generated client, using only instruments marked tradable.
+-- Trade timestamps follow each client's signup; amounts/prices are synthetic but positive.
+INSERT INTO order_log (user_id, instrument_id, status_id, reason, side, quantity, submitted_at, executed_at, price)
+SELECT c.user_id, i.instrument_id, 'FILLED', NULL, 'BUY',
+       1 + ((c.client_idx + t.trade_idx * 3) % 10),
+       c.created_at + (CURRENT_TIMESTAMP - c.created_at) * t.time_fraction,
+       c.created_at + (CURRENT_TIMESTAMP - c.created_at) * t.time_fraction + INTERVAL '2 seconds',
+       round((20 + i.instrument_id * 11.25)::numeric, 2)
+FROM seed_year_clients c
+CROSS JOIN (VALUES (1, 0.35::numeric), (2, 0.75::numeric)) AS t(trade_idx, time_fraction)
+JOIN LATERAL (
+    SELECT instrument_id
+    FROM instruments
+    WHERE tradable
+    ORDER BY instrument_id
+    OFFSET ((c.client_idx * 2 + t.trade_idx) % (SELECT count(*) FROM instruments WHERE tradable))
+    LIMIT 1
+) i ON TRUE;
+
+DROP TABLE seed_year_clients;

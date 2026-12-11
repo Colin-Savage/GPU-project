@@ -148,7 +148,12 @@ export class CommercialPage implements OnInit {
   protected readonly fullDate = formatFullDate;
   protected readonly hourTick = (date: Date): string => hourLabel(date.getHours());
   protected readonly hourTooltip = (date: Date): string => `${formatDay(date)}, ${hourLabel(date.getHours())}`;
-  readonly range = signal<RangeId>('week');
+  readonly range = signal<RangeId>('year');
+
+  protected selectView(view: 'dashboard' | 'analytics'): void {
+    this.range.set('year');
+    this.view.set(view);
+  }
 
   private readonly rangeDays = computed(() => RANGES.find((r) => r.id === this.range())!.days);
   protected readonly rangeLabel = computed(() => RANGES.find((r) => r.id === this.range())!.label.toLowerCase());
@@ -296,6 +301,32 @@ export class CommercialPage implements OnInit {
   });
 
   readonly signupBars = computed<ChartBar[]>(() => {
+    const selectedRange = this.range();
+    if (selectedRange === '6m' || selectedRange === 'year') {
+      const monthCount = selectedRange === '6m' ? 6 : 12;
+      const currentMonth = new Date();
+      currentMonth.setDate(1);
+      currentMonth.setHours(0, 0, 0, 0);
+      const months = Array.from({ length: monthCount }, (_, index) => {
+        const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - (monthCount - 1 - index), 1);
+        return { date, key: `${date.getFullYear()}-${date.getMonth()}` };
+      });
+      const monthKeys = new Set(months.map((month) => month.key));
+      const counts = new Map<string, number>();
+      for (const customer of this.customers()) {
+        const created = new Date(customer.createdAt);
+        const key = `${created.getFullYear()}-${created.getMonth()}`;
+        if (monthKeys.has(key) && created <= new Date()) {
+          counts.set(key, (counts.get(key) ?? 0) + 1);
+        }
+      }
+      return months.map(({ date, key }) => ({
+        label: date.toLocaleDateString('en-US', { month: 'short' }),
+        detail: date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+        value: counts.get(key) ?? 0,
+      }));
+    }
+
     const counts = new Map<string, number>();
     for (const c of this.customers()) {
       const key = this.bucketKey(new Date(c.createdAt));
