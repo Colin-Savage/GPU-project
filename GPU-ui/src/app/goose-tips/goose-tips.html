@@ -1,4 +1,5 @@
 @if (visible()) {
+  <span class="">
   <div class="goose-tips-widget" (keydown.escape)="close()">
     <div class="goose-live" aria-live="polite" aria-atomic="true">
       @if (tip() !== null) {
@@ -14,4 +15,5 @@
       <img src="favicon.ico" alt="" />
     </button>
   </div>
+  </span>
 }
