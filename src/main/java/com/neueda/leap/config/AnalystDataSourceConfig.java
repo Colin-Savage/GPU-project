@@ -80,9 +80,11 @@ public class AnalystDataSourceConfig {
     public DataSource analystDataSource(
             @Qualifier("analystDataSourceProperties") DataSourceProperties properties) {
         DataSource dataSource = properties.initializeDataSourceBuilder().build();
-        // Schema only, no data, matching the main database's schema script
+        // Initialize the analyst database with the same development seed as the main database.
         ResourceDatabasePopulator populator =
-                new ResourceDatabasePopulator(new FileSystemResource("db/updatedSchema.sql"));
+                new ResourceDatabasePopulator(
+                        new FileSystemResource("db/updatedSchema.sql"),
+                        new FileSystemResource("db/updatedData.sql"));
         populator.execute(dataSource);
         return dataSource;
     }

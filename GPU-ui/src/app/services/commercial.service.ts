@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
-import { Instrument, OrderLogEntry } from './holdings.service';
+import { Holding, Instrument, OrderLogEntry } from './holdings.service';
 
 export interface AdminCustomer {
   clientId: number;
@@ -20,15 +20,19 @@ export class CommercialService {
   private readonly auth = inject(AuthService);
 
   getAllCustomers(): Observable<AdminCustomer[]> {
-    return this.http.get<AdminCustomer[]>(`${this.apiUrl}/admin/all-customers`, { headers: this.headers });
+    return this.http.get<AdminCustomer[]>(`${this.apiUrl}/analyst/all-customers`, { headers: this.headers });
   }
 
   getAllLogs(): Observable<OrderLogEntry[]> {
-    return this.http.get<OrderLogEntry[]>(`${this.apiUrl}/admin/all-logs`, { headers: this.headers });
+    return this.http.get<OrderLogEntry[]>(`${this.apiUrl}/analyst/all-logs`, { headers: this.headers });
   }
 
   getInstruments(): Observable<Instrument[]> {
-    return this.http.get<Instrument[]>(`${this.apiUrl}/instruments`, { headers: this.headers });
+    return this.http.get<Instrument[]>(`${this.apiUrl}/analyst/all-instruments`, { headers: this.headers });
+  }
+
+  getHoldings(userId: number): Observable<Holding[]> {
+    return this.http.get<Holding[]>(`${this.apiUrl}/analyst/holdings/${userId}`, { headers: this.headers });
   }
 
   getQuotes(symbols: string[]): Observable<unknown> {

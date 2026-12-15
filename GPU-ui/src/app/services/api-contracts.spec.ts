@@ -144,9 +144,10 @@ describe('frontend API contracts', () => {
   it('calls commercial endpoints with authorization and encodes quote symbols', () => {
     const commercial = TestBed.inject(CommercialService);
     const requests: Array<[string, () => void]> = [
-      ['/api/admin/all-customers', () => commercial.getAllCustomers().subscribe()],
-      ['/api/admin/all-logs', () => commercial.getAllLogs().subscribe()],
-      ['/api/instruments', () => commercial.getInstruments().subscribe()],
+      ['/api/analyst/all-customers', () => commercial.getAllCustomers().subscribe()],
+      ['/api/analyst/all-logs', () => commercial.getAllLogs().subscribe()],
+      ['/api/analyst/all-instruments', () => commercial.getInstruments().subscribe()],
+      ['/api/analyst/holdings/42', () => commercial.getHoldings(42).subscribe()],
       [
         '/api/fauxnance/quotes/AAPL,FX%3AUSDINR',
         () => commercial.getQuotes(['AAPL', 'FX:USDINR']).subscribe(),

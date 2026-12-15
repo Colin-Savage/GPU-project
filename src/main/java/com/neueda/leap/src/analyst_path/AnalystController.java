@@ -25,6 +25,26 @@ public class AnalystController {
         this.analystService = analystService;
     }
 
+    @GetMapping("/all-customers")
+    public ResponseEntity<List<Customer>> getAllCustomers() {
+        return new ResponseEntity<>(analystService.getAllCustomers(), HttpStatus.OK);
+    }
+
+    @GetMapping("/all-instruments")
+    public ResponseEntity<List<InstrumentResponse>> getAllInstruments() {
+        return new ResponseEntity<>(analystService.getAllInstruments(), HttpStatus.OK);
+    }
+
+    @GetMapping("/holdings/{userId}")
+    public ResponseEntity<List<HoldingResponse>> getHoldingsByUserId(@PathVariable int userId) {
+        return new ResponseEntity<>(analystService.getHoldingsByUserId(userId), HttpStatus.OK);
+    }
+
+    @GetMapping("/all-logs")
+    public ResponseEntity<List<LogResponse>> getAllLogs() {
+        return analystService.getAllLogs();
+    }
+
     @PutMapping("/update-database")
     public ResponseEntity<java.util.Map<String, Integer>> updateDatabase() {
         return analystService.updateDatabase();
