@@ -7,6 +7,7 @@ import com.neueda.leap.src.Service.TradingService;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +24,26 @@ public class AnalystController {
 
     public AnalystController(AnalystService analystService){
         this.analystService = analystService;
+    }
+
+    @GetMapping("/all-customers")
+    public ResponseEntity<List<Customer>> getAllCustomers() {
+        return new ResponseEntity<>(analystService.getAllCustomers(), HttpStatus.OK);
+    }
+
+    @GetMapping("/all-instruments")
+    public ResponseEntity<List<InstrumentResponse>> getAllInstruments() {
+        return new ResponseEntity<>(analystService.getAllInstruments(), HttpStatus.OK);
+    }
+
+    @GetMapping("/holdings/{userId}")
+    public ResponseEntity<List<HoldingResponse>> getHoldingsByUserId(@PathVariable int userId) {
+        return new ResponseEntity<>(analystService.getHoldingsByUserId(userId), HttpStatus.OK);
+    }
+
+    @GetMapping("/all-logs")
+    public ResponseEntity<List<LogResponse>> getAllLogs() {
+        return analystService.getAllLogs();
     }
 
     @PutMapping("/update-database")

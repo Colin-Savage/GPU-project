@@ -1,14 +1,14 @@
 import { CurrencyPipe, DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of, switchMap } from 'rxjs';
 import { BarChart } from '../charts/bar-chart';
 import { ChartBar, ChartSeries } from '../charts/chart-utils';
 import { LineChart } from '../charts/line-chart';
 import { formatCompactUsd, formatDay, formatFullDate, formatUsd } from '../format';
 import { AuthService } from '../services/auth.service';
 import { AdminCustomer, CommercialService } from '../services/commercial.service';
-import { Holding, HoldingsService, Instrument, OrderLogEntry } from '../services/holdings.service';
+import { Holding, Instrument, OrderLogEntry } from '../services/holdings.service';
 
 const RANGES = [
   { id: 'day', label: 'Day', days: 1 },
@@ -98,7 +98,6 @@ const signedPercent = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2,
 })
 export class CommercialPage implements OnInit {
   private readonly api = inject(CommercialService);
-  private readonly holdingsApi = inject(HoldingsService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected mobileMenuOpen = false;
@@ -377,7 +376,7 @@ export class CommercialPage implements OnInit {
     this.portfolioSlices.set([]);
     this.portfolioError.set('');
     this.portfolioLoading.set(true);
-    this.holdingsApi.getHoldings(client.clientId).subscribe({
+    this.api.getHoldings(client.clientId).subscribe({
       next: (holdings: Holding[]) => {
         if (this.selectedPortfolio()?.clientId !== client.clientId) {
           return;
@@ -435,11 +434,19 @@ export class CommercialPage implements OnInit {
   }
 
   ngOnInit(): void {
-    forkJoin({
-      customers: this.api.getAllCustomers(),
-      logs: this.api.getAllLogs(),
-      instruments: this.api.getInstruments(),
-    }).subscribe({
+    this.api
+      .refreshDatabase()
+      .pipe(
+        catchError(() => of(null)),
+        switchMap(() =>
+          forkJoin({
+            customers: this.api.getAllCustomers(),
+            logs: this.api.getAllLogs(),
+            instruments: this.api.getInstruments(),
+          }),
+        ),
+      )
+      .subscribe({
       next: ({ customers, logs, instruments }) => {
         this.customers.set(customers.filter((c) => !c.role || c.role === 'CUSTOMER'));
         this.instruments.set(instruments);

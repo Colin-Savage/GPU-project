@@ -16,6 +16,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.neueda.leap.src.DTOs.FilterLogHistory;
+import com.neueda.leap.src.DTOs.Customer;
+import com.neueda.leap.src.DTOs.HoldingResponse;
 import com.neueda.leap.src.DTOs.InstrumentResponse;
 import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.Enums.AccountStatusEnum;
@@ -82,6 +84,18 @@ public class AnalystService {
 
     public ResponseEntity<List<LogResponse>> getAllLogs(){
         return new ResponseEntity<>(mapper.getAllLogs(), HttpStatus.OK);
+    }
+
+    public List<Customer> getAllCustomers() {
+        return mapper.getAllCustomers();
+    }
+
+    public List<InstrumentResponse> getAllInstruments() {
+        return mapper.getAllInstruments();
+    }
+
+    public List<HoldingResponse> getHoldingsByUserId(int userId) {
+        return mapper.getHoldingsByUserId(userId);
     }
 
     public ResponseEntity<List<LogResponse>> filterLogs(FilterLogHistory filter){

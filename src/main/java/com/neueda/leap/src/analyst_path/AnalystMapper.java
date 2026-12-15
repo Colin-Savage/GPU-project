@@ -7,6 +7,8 @@ import java.util.Map;
 import org.apache.ibatis.annotations.*;
 
 import com.neueda.leap.src.DTOs.HoldingResponse;
+import com.neueda.leap.src.DTOs.Customer;
+import com.neueda.leap.src.DTOs.InstrumentResponse;
 import com.neueda.leap.src.DTOs.LogEntry;
 import com.neueda.leap.src.DTOs.LogResponse;
 import com.neueda.leap.src.DTOs.OrderRequest;
@@ -14,6 +16,40 @@ import com.neueda.leap.src.Enums.OrderSideEnum;
 
 @Mapper
 public interface AnalystMapper {
+
+    @Results(id = "AnalystCustomerMap", value = {
+            @Result(property = "clientId", column = "user_id", id = true),
+            @Result(property = "firstName", column = "first_name"),
+            @Result(property = "lastName", column = "last_name"),
+            @Result(property = "email", column = "email"),
+            @Result(property = "password", column = "user_password"),
+            @Result(property = "role", column = "user_role"),
+            @Result(property = "cash", column = "cash"),
+            @Result(property = "createdAt", column = "created_at"),
+            @Result(property = "accountStatus", column = "user_status"),
+    })
+    // Column order must match Customer's all-args constructor, which MyBatis uses for auto-mapping
+    @Select("SELECT user_id, first_name, last_name, email, user_password, user_role, cash, created_at, user_status FROM users WHERE user_role = 'CUSTOMER'")
+    List<Customer> getAllCustomers();
+
+    @Results(id = "AnalystInstrumentMap", value = {
+            @Result(property = "instrumentId", column = "instrument_id", id = true),
+            @Result(property = "symbol", column = "symbol"),
+            @Result(property = "instrumentName", column = "instrument_name"),
+            @Result(property = "exchange", column = "exchange"),
+            @Result(property = "currency", column = "currency"),
+            @Result(property = "assetClass", column = "asset_class"),
+    })
+    @Select("SELECT instrument_id, symbol, instrument_name, asset_class, exchange, currency FROM instruments")
+    List<InstrumentResponse> getAllInstruments();
+
+    @Results(id = "AnalystHoldingMap", value = {
+            @Result(property = "userId", column = "user_id", id = true),
+            @Result(property = "instrumentId", column = "instrument_id", id = true),
+            @Result(property = "quantity", column = "quantity"),
+    })
+    @Select("SELECT user_id, instrument_id, quantity FROM holdings WHERE user_id = #{userId}")
+    List<HoldingResponse> getHoldingsByUserId(int userId);
 
     @Select("""
         INSERT INTO order_log (user_id, instrument_id, status_id, reason, side, quantity, submitted_at, executed_at, price)
