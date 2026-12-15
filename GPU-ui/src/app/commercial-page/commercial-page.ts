@@ -1,7 +1,7 @@
 import { CurrencyPipe, DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of, switchMap } from 'rxjs';
 import { BarChart } from '../charts/bar-chart';
 import { ChartBar, ChartSeries } from '../charts/chart-utils';
 import { LineChart } from '../charts/line-chart';
@@ -434,11 +434,19 @@ export class CommercialPage implements OnInit {
   }
 
   ngOnInit(): void {
-    forkJoin({
-      customers: this.api.getAllCustomers(),
-      logs: this.api.getAllLogs(),
-      instruments: this.api.getInstruments(),
-    }).subscribe({
+    this.api
+      .refreshDatabase()
+      .pipe(
+        catchError(() => of(null)),
+        switchMap(() =>
+          forkJoin({
+            customers: this.api.getAllCustomers(),
+            logs: this.api.getAllLogs(),
+            instruments: this.api.getInstruments(),
+          }),
+        ),
+      )
+      .subscribe({
       next: ({ customers, logs, instruments }) => {
         this.customers.set(customers.filter((c) => !c.role || c.role === 'CUSTOMER'));
         this.instruments.set(instruments);

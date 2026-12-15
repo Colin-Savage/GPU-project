@@ -27,6 +27,10 @@ export class CommercialService {
     return this.http.get<OrderLogEntry[]>(`${this.apiUrl}/analyst/all-logs`, { headers: this.headers });
   }
 
+  refreshDatabase(): Observable<unknown> {
+    return this.http.put(`${this.apiUrl}/analyst/update-database`, null, { headers: this.headers });
+  }
+
   getInstruments(): Observable<Instrument[]> {
     return this.http.get<Instrument[]>(`${this.apiUrl}/analyst/all-instruments`, { headers: this.headers });
   }
