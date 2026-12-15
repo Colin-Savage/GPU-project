@@ -22,10 +22,14 @@ public interface AnalystMapper {
             @Result(property = "firstName", column = "first_name"),
             @Result(property = "lastName", column = "last_name"),
             @Result(property = "email", column = "email"),
+            @Result(property = "password", column = "user_password"),
             @Result(property = "role", column = "user_role"),
+            @Result(property = "cash", column = "cash"),
             @Result(property = "createdAt", column = "created_at"),
+            @Result(property = "accountStatus", column = "user_status"),
     })
-    @Select("SELECT user_id, first_name, last_name, email, user_role, created_at FROM users WHERE user_role = 'CUSTOMER'")
+    // Column order must match Customer's all-args constructor, which MyBatis uses for auto-mapping
+    @Select("SELECT user_id, first_name, last_name, email, user_password, user_role, cash, created_at, user_status FROM users WHERE user_role = 'CUSTOMER'")
     List<Customer> getAllCustomers();
 
     @Results(id = "AnalystInstrumentMap", value = {
