@@ -41,6 +41,7 @@ services:
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-n3u3d4!}
       JWT_SHARED_SECRET: ${JWT_SHARED_SECRET:-local-development-only-secret-change-this-32bytes}
+      APP_CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://d2vc838rufw337.cloudfront.net,http://localhost:4200,http://127.0.0.1:4200}
       FAUXNANCE_KEY: ${FAUXNANCE_KEY:-}
       MAIL_HOST: ${MAIL_HOST:-}
       MAIL_PORT: ${MAIL_PORT:-587}

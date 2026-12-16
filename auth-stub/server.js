@@ -4,12 +4,13 @@ const jwt = require('jsonwebtoken');
 const app = express();
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin === 'http://localhost:4200') {
+  console.log(origin)
+  // if (origin === 'https://d2vc838rufw337.cloudfront.net') {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  }
+  // }
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
