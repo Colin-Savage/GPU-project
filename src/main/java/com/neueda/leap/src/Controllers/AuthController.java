@@ -23,8 +23,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @RestController
 public class AuthController {
+    private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
     private final UsersService usersService;
     private final JwtEncoder jwtEncoder;
 
@@ -39,6 +43,7 @@ public class AuthController {
     @PostMapping("/auth/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
         if (request.email() == null || request.password() == null) {
+            logger.warn("auth_login outcome=rejected reason=missing_credentials");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
@@ -46,8 +51,10 @@ public class AuthController {
         if (customer == null
                 || !passwordEncoder.matches(request.password(), customer.getPassword())
                 || customer.getAccountStatus() != AccountStatusEnum.ACTIVE) {
+            logger.warn("auth_login outcome=rejected reason=invalid_credentials_or_inactive_account");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
+        logger.info("auth_login outcome=authenticated role={}", customer.getRole());
 
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
@@ -61,6 +68,7 @@ public class AuthController {
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        logger.info("jwt_provision outcome=issued expiresInSeconds=3600 role={}", customer.getRole());
 
         return ResponseEntity.ok(new LoginResponse(token));
     }

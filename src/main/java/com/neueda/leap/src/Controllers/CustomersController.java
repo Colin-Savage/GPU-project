@@ -23,12 +23,15 @@ import jakarta.validation.Valid;
 import com.neueda.leap.src.DTOs.*;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 
 @RestController 
 @RequestMapping()
 public class CustomersController {
+    private static final Logger logger = LoggerFactory.getLogger(CustomersController.class);
 
     private UsersService usersService;
     @Autowired
@@ -41,6 +44,9 @@ public class CustomersController {
     @PostMapping("/customer")
     public ResponseEntity<Customer> createCustomer(@RequestBody CustomerRequest request) {
         ResponseEntity<Customer> response = usersService.createCustomer(request);
+        logger.info("customer_registration outcome={} status={}",
+                response.getStatusCode().is2xxSuccessful() ? "success" : "rejected",
+                response.getStatusCode().value());
         return response;
     }
     
