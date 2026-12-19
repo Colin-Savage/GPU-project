@@ -51,61 +51,66 @@ private String key;
     public ResponseEntity<?> quote(String symbol){
         String urlFinal = urlFront.concat("/quotes/").concat(symbol);
         
-    HttpHeaders headers = new HttpHeaders();
-    headers.set(HEADER, key);
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(HEADER, key);
 
-    HttpEntity<Void> request = new HttpEntity<>(headers);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
 
-    try {
-        return restTemplate.exchange(
+        try {
+            return restTemplate.exchange(
                 urlFinal,
                 HttpMethod.GET,
                 request,
                 String.class
-        );
-    } catch (HttpClientErrorException e) {
-        log.warn("{} unsupported for live quote", symbol);
-        return ResponseEntity.status(e.getStatusCode()).body(symbol + " unsupported for live quote");
-    }
+            );
+        } catch (HttpClientErrorException e) {
+            log.warn("{} unsupported for live quote", symbol);
+            return ResponseEntity.status(e.getStatusCode()).body(symbol + " unsupported for live quote");
+        }
     }
 
 
      public ResponseEntity<?> quotes(String symbols){
         String urlFinal = urlFront.concat("/quotes?symbols=").concat(symbols);
         
-    HttpHeaders headers = new HttpHeaders();
-    headers.set(HEADER, key);
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(HEADER, key);
 
-    HttpEntity<Void> request = new HttpEntity<>(headers);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
 
-    return restTemplate.exchange(
-            urlFinal,
-            HttpMethod.GET,
-            request,
-            String.class
-    );
+        try {
+            return restTemplate.exchange(
+                urlFinal,
+                HttpMethod.GET,
+                request,
+                String.class
+            );
+        } catch (HttpClientErrorException e) {
+            log.warn("{} unsupported for live quote", symbols);
+            return ResponseEntity.status(e.getStatusCode()).body(symbols + " unsupported for live quote");
+        }
     }
 
     public ResponseEntity<?> candles(String symbol){
         String urlFinal = urlFront.concat("/candles/").concat(symbol);
 
         HttpHeaders headers = new HttpHeaders();
-    headers.set(HEADER, key);
+        headers.set(HEADER, key);
 
 
-    HttpEntity<Void> request = new HttpEntity<>(headers);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
 
-    try {
-        return restTemplate.exchange(
+        try {
+            return restTemplate.exchange(
                 urlFinal,
                 HttpMethod.GET,
                 request,
                 String.class
-        );
-    } catch (HttpClientErrorException e) {
-        log.warn("{} unsupported for candles", symbol);
-        return ResponseEntity.status(e.getStatusCode()).body(symbol + " unsupported for live quote");
-    }
+            );
+        } catch (HttpClientErrorException e) {
+            log.warn("{} unsupported for candles", symbol);
+            return ResponseEntity.status(e.getStatusCode()).body(symbol + " unsupported for live quote");
+        }
     }
 
-    }
+}
