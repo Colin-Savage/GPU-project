@@ -4,8 +4,8 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_DB: goldenGooseDb
-      POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-n3u3d4!}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -22,7 +22,7 @@ services:
     restart: "no"
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-n3u3d4!}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
     volumes:
       - ./db/init-analyst-db.sh:/init-analyst-db.sh:ro
     entrypoint: ["sh", "/init-analyst-db.sh"]
@@ -38,9 +38,9 @@ services:
     restart: unless-stopped
     environment:
       DB_HOST: postgres
-      DB_USER: ${DB_USER:-postgres}
-      DB_PASSWORD: ${DB_PASSWORD:-n3u3d4!}
-      JWT_SHARED_SECRET: ${JWT_SHARED_SECRET:-local-development-only-secret-change-this-32bytes}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SHARED_SECRET: ${JWT_SHARED_SECRET}
       APP_CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://d2vc838rufw337.cloudfront.net,http://localhost:4200,http://127.0.0.1:4200}
       FAUXNANCE_KEY: ${FAUXNANCE_KEY:-}
       MAIL_HOST: ${MAIL_HOST:-}
